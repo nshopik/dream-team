@@ -28,6 +28,8 @@ deduplicates their reports itself (step 4).
 - On Codex → name the domain task `domain`.
 - On Codex → name each other lens task `lens_<role>` with underscores in the role name.
 - Without a named Dream Team lens → use [bundled agent prompts](role-fallback.md).
+- Ask each question to the user per the `chat-questions.md` file in brainstorm's base
+  directory, beside its advertised `SKILL.md`.
 - Pass Claude model and effort fields only to Claude Agent calls.
 
 ## 1. Pick the mode and scope

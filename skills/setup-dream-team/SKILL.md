@@ -19,6 +19,9 @@ It changes no code; the filed issue goes through `craft-it`. It marks an own clo
 `dream-team.own` key; in an upstream clone it only writes `.dream-team/TRACKER.md` and adds
 `.dream-team/` and `AGENTS.local.md` and `CLAUDE.local.md` to the git exclude file.
 
+- Ask each question to the user per the `chat-questions.md` file in brainstorm's base
+  directory, beside its advertised `SKILL.md`.
+
 ## Checks
 
 - At least one open milestone is numbered `M<n>`, or `YY.MM` for a version milestone

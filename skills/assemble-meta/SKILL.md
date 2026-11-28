@@ -18,6 +18,8 @@ One Meta issue per invocation.
 - Before step 1, call the Skill tool with `dream-team:craft-it`; read it as a reference, do not
   run it.
 - Each "craft-it step N" below runs as written there, with the Meta issue's number as `<n>`.
+- Ask each AskUserQuestion step per the `chat-questions.md` file in brainstorm's base
+  directory, beside its advertised `SKILL.md`.
 
 You are the orchestrator, as in craft-it: **you do not write the change**. Your only edits
 are craft-it's step-5 edits. Lab work is yours, per craft-it.

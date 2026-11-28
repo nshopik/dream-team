@@ -18,6 +18,8 @@ the numbers.
 - An open tracker milestone is not numbered `M<n>`, `YY.MM` or `v<major>.<minor>` (SemVer past
   1.0) → stop before drafting and tell the user the repo may not be set up for dream-team, naming
   `setup-dream-team`.
+- Ask each question to the user per the `chat-questions.md` file in brainstorm's base
+  directory, beside its advertised `SKILL.md`.
 
 ## Rules
 

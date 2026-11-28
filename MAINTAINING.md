@@ -128,6 +128,8 @@ Planning stays explicit, at issue size, because you review every plan.
   `lab-runner` alike, and `qa-review/references/`, which holds the style guides those prompts
   read. `qa-review` owns `role-fallback.md` and the per-host reviewer dispatch lines; other
   skills point at them there.
+- `brainstorm` owns `chat-questions.md`, the chat question template; other skills point at it
+  there.
 - `.dream-team/TRACKER.md` and `docs/CONVENTIONS.md` are copies of `setup-dream-team`'s
   `tracker-local.md` and `repo-conventions.md` template; a clone keeps its copy until setup runs
   again, so a change to either file gets a CHANGELOG `**Upgrade note:**` to re-run setup.

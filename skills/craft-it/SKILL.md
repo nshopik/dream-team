@@ -46,8 +46,8 @@ assumption.
   record.
 
 - When the host supplies no scratchpad → create one temporary directory for this run.
-- For an AskUserQuestion step → use the host's user-input tool when available.
-- Without a user-input tool → ask the same questions in chat and wait for the reply.
+- Ask each AskUserQuestion step per the `chat-questions.md` file in brainstorm's base
+  directory, beside its advertised `SKILL.md`.
 
 ## Harness tools
 

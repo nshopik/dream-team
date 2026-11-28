@@ -20,6 +20,8 @@ One issue per invocation.
 
 - Never start the build.
 - Create no label, and write no AI disclaimer line.
+- Ask each question to the user per the `chat-questions.md` file in brainstorm's base
+  directory, beside its advertised `SKILL.md`.
 
 ## Untriaged
 
