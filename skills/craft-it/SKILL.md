@@ -239,31 +239,10 @@ remote's default branch unless the project's `CLAUDE.md` or `AGENTS.md` names an
   notes when resolving the opt-in.
 - The project's line and the global one disagree → the project's wins, including a project line
   that turns it off.
-- The selected opt-in reads `External reviewer: codex` on any host but Codex CLI → set
-  `externalReview` to the first command below.
-- The selected opt-in reads `External reviewer: codex` on Codex CLI → set `externalReview` to the
-  second command below.
+- The selected opt-in reads `External reviewer: codex` → read
+  [`external-review.md`](external-review.md) and set `externalReview` to its command for this host.
+- The selected opt-in reads `External reviewer: none` → leave `externalReview` unset.
 - The selected opt-in supplies a custom shell command → set `externalReview` to that command.
-
-```sh
-codex --ask-for-approval never exec --sandbox read-only --ephemeral \
-  'Review the diff on stdin. A review panel already covered design, failure modes, tests and
-  the domain; find what it missed. Look for what breaks under stress: untrusted or malformed
-  input, partial failure and half-done setup or teardown, timeouts and deadlines, restarts,
-  concurrency, and zero, empty or maximum values. Report only what you can point to in the code.
-  Tag each finding [critical], [important], [nit] or [question] and give its file and line.
-  End with the last line exactly VERDICT: CLEAN or VERDICT: FINDINGS.'
-```
-
-```sh
-claude -p 'Review the diff on stdin. A review panel already covered design, failure modes, tests
-  and the domain; find what it missed. Look for what breaks under stress: untrusted or malformed
-  input, partial failure and half-done setup or teardown, timeouts and deadlines, restarts,
-  concurrency, and zero, empty or maximum values. Report only what you can point to in the code.
-  Tag each finding [critical], [important], [nit] or [question] and give its file and line.
-  End with the last line exactly VERDICT: CLEAN or VERDICT: FINDINGS.' \
-  --strict-mcp-config --setting-sources project --disable-slash-commands --tools Read,Grep,Glob
-```
 
 Then report, before the workflow returns or subagent-loop stage 1 starts:
 
