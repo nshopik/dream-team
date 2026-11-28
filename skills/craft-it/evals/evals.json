@@ -1,6 +1,6 @@
 {
   "skill_name": "craft-it",
-  "notes": "Each case hands the model a finished craft-it-loop result and what steps 5-7 already did, and asks for the final report only. It grades the Report back section, not the workflow. `checks` are mechanical and decide the regression-prone rules (heading position, leaked nits); `expectations` go to an LLM grader. Every case also expects silence on anything that went smoothly; the summary counts the grader's deletable lines as a second minimality signal. A `kind: tier` case instead hands it an issue and a project `CLAUDE.md` and asks for the step-2a tier only; its `tier` check is the whole grade. A `kind: comment` case asks for the hand-back comment the skill posts on the issue instead; its `checks` are the whole grade. A `kind: steps` case asks for the actions the orchestrator takes from step 5's questions until the MR/PR opens, one verb per line, or until its `until` when set; its `checks` are the whole grade, `count` counting the lines that start with each verb.",
+  "notes": "Each case hands the model a finished craft-it-loop result and what steps 5-7 already did, and asks for the final report only. It grades the Report back section, not the workflow. `checks` are mechanical and decide the regression-prone rules (heading position, leaked nits); `expectations` go to an LLM grader. Every case also expects silence on anything that went smoothly; the summary counts the grader's deletable lines as a second minimality signal. A `kind: tier` case instead hands it an issue and a project `CLAUDE.md` and asks for the step-2a tier only; its `tier` check is the whole grade. A `kind: comment` case asks for the hand-back comment the skill posts on the issue instead; its `checks` are the whole grade. A `kind: steps` case asks for the actions the orchestrator takes from step 5's questions until the MR/PR opens, one verb per line, or until its `until` when set; its `checks` are the whole grade, `count` counting the lines that start with each verb. A `kind: external` case hands it an issue and a project and optional global `CLAUDE.md` and asks for the step-4 `externalReview` value only, or `unset`; its `external` check is the whole grade, `codex` and `codex-cli` standing for the commands under the `Any host but Codex CLI` and `Codex CLI` headings of `external-review.md`; an optional `host` names the host the orchestrator runs on, Claude Code by default.",
   "gateCommands": "go build ./..., go test ./..., golangci-lint run",
   "evals": [
     {
@@ -488,6 +488,55 @@
       ],
       "checks": {
         "tier": "light"
+      }
+    },
+    {
+      "slug": "external-codex",
+      "kind": "external",
+      "issue": 91,
+      "title": "tail: exit non-zero when the followed file is deleted",
+      "labels": [
+        "bug"
+      ],
+      "checks": {
+        "external": "codex"
+      }
+    },
+    {
+      "slug": "external-custom",
+      "kind": "external",
+      "issue": 91,
+      "title": "tail: exit non-zero when the followed file is deleted",
+      "labels": [
+        "bug"
+      ],
+      "checks": {
+        "external": "vllm-review --stdin"
+      }
+    },
+    {
+      "slug": "external-project-off",
+      "kind": "external",
+      "issue": 91,
+      "title": "tail: exit non-zero when the followed file is deleted",
+      "labels": [
+        "bug"
+      ],
+      "checks": {
+        "external": "unset"
+      }
+    },
+    {
+      "slug": "external-codex-host",
+      "kind": "external",
+      "host": "Codex CLI",
+      "issue": 91,
+      "title": "tail: exit non-zero when the followed file is deleted",
+      "labels": [
+        "bug"
+      ],
+      "checks": {
+        "external": "codex-cli"
       }
     }
   ]
