@@ -17,6 +17,7 @@ All notable changes to this plugin are documented in this file. The format is ba
 - **Breaking:** A custom `External reviewer: <command>` must end its output with the line `VERDICT: CLEAN` or `VERDICT: FINDINGS`; `craft-it` reports a review without one as degraded and uses none of its findings.
 - `qa-review` prints each finding's status icon right after its ID.
 - `craft-it` ends with its fixed report layout and keeps the closing line when it is the whole report.
+- `brainstorm`, `scope-issue`, `scope-spec`, `craft-it`, `assemble-meta`, `setup-dream-team`, `triage-issue`, `cut-milestones`, `qa-review` and `milestone-close` ask their questions with AskUserQuestion on Claude Code, and in chat in one fixed numbered layout with a recommended answer each on other harnesses or when the user's `CLAUDE.md` or `AGENTS.md` asks for it.
 
 - `setup-dream-team` writes a `docs/CONVENTIONS.md` and a `## Doc conventions` block in an own clone's `CLAUDE.md`, replacing its `Repo layout:` line or the layout lines it declares.
 - `craft-it-loop`'s domain lens takes `qa-review`'s domain wording and runs in a project that names no reference source: it names the project's domain, checks the diff against what a change in that domain must get right, and raises as questions what only the owner can settle.

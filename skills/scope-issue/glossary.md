@@ -7,7 +7,8 @@ The project's agreed terms, kept in the glossary file `docs/CONVENTIONS.md` name
 
 - `GLOSSARY.md` exists → read it before writing; use its terms, never a word under `_Avoid_:`.
 - A thing with no glossary term → the field-standard word, or a plain phrase.
-- No field word or plain phrase fits → propose a term and its definition with AskUserQuestion, and
+- No field word or plain phrase fits → propose a term and its definition with AskUserQuestion, per
+  the `chat-questions.md` file in brainstorm's base directory, beside its advertised `SKILL.md`;
   use it only after the user's OK.
 - A proposed term awaits the user's OK → show no issue text and no glossary entry in that reply.
 - A term the user coined or OK'd in the conversation → approved; do not re-ask.

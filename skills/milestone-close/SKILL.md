@@ -21,6 +21,8 @@ and filed issue.
   advertised `SKILL.md`.
 - Without named Dream Team agents → use the `role-fallback.md` file in qa-review's base
   directory, beside its advertised `SKILL.md`.
+- Ask each question to the user per the `chat-questions.md` file in brainstorm's base
+  directory, beside its advertised `SKILL.md`.
 
 ## 1. Read the milestone
 

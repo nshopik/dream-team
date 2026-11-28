@@ -11,15 +11,14 @@ description: >-
 
 # brainstorm
 
-- On Codex, handle each AskUserQuestion step with the host's user-input tool when available.
-- On Codex without that tool, ask the same questions in chat and wait for the reply before taking the gated action.
+- Before the first round, read [chat-questions.md](chat-questions.md); ask every round per it.
 
 ## 1. Grill
 
 - Map the idea as a design tree: each decision branches into the decisions that depend on it.
 - Ask in rounds; a round holds every decision whose prerequisites are settled.
 - A question that depends on another still open in this round → a later round.
-- Number each question and give its recommended answer, via AskUserQuestion.
+- Number each question and give its recommended answer, per [chat-questions.md](chat-questions.md).
 - A round over 4 questions → several AskUserQuestion calls in the same turn.
 - After each round's answers, recompute the next round from what they settled.
 - A fact the code, docs, tracker or tools can answer → dispatch a subagent to find it; never
