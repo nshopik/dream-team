@@ -65,7 +65,7 @@ description: >-
 - `:lenses` only for a reviewer whose subagents each return a report.
 - Write the prompt so the reviewer reviews `<base-sha>..<head-sha>`; `{base}` alone is a base
   ref only to qa-review; another reviewer may read a bare SHA as one commit.
-- An external reviewer whose review runs on another model, such as `/vllm-review` on pi → add
+- A reviewer whose review runs on another model, such as `/vllm-review` on pi → add
   `shown=<that model>`, such as `shown=qwen3-coder`; `model=` still sets the Claude session's model.
 - A reviewer differing only in model or effort needs its own prefix, such as `qa-opus-4-6`, and
   its own `model=` or `effort=` field; one `run.sh` call can hold all such reviewers.

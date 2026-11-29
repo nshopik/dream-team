@@ -8,6 +8,7 @@
     "./skills/build-rules/",
     "./skills/craft-it/",
     "./skills/cut-milestones/",
+    "./skills/external-review/",
     "./skills/milestone-close/",
     "./skills/qa-review/",
     "./skills/scope-commit/",

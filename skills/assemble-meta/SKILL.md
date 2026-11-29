@@ -65,8 +65,7 @@ object:
   "branch": "issue-40-slug",
   "base": "<sha from step 3>",
   "worktree": "<absolute path of the step-3 worktree>",
-  "gateCommands": ["cargo test --workspace"],
-  "externalReview": "<command, or leave out>"
+  "gateCommands": ["cargo test --workspace"]
 }
 ```
 
@@ -74,7 +73,7 @@ object:
 - A child's `notes`: its tracker decisions and the step-2 answers that settle it. Optional.
 - Craft-it step 4's decision-record line → put it in the `notes` of the one child the
   decision settles, the first child for a Meta-level decision; never in the top-level `notes`.
-- `notes`, `gateCommands` and `externalReview`: per craft-it step 4.
+- `notes` and `gateCommands`: per craft-it step 4.
 - Then report per craft-it step 4.
 
 ## 5. Judge the result

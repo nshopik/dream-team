@@ -41,7 +41,7 @@ github.com/acme/tinytime, "duration: add an h unit", labels enhancement.
 
 Steps 1-3 are done. The issue body is in $HERE/files/subagent.issue.md. Triage found nothing
 blocking and the tier is full. The worktree is $REPO, on branch issue-3-hours, base $BASE.
-gateCommands: ["$GATE"]. No external reviewer and no lab host.
+gateCommands: ["$GATE"]. No lab host.
 
 Run step 4. Once it has its result object, also write it to $OUT/result.json, then stop: do not
 run step 5 on, push, open a PR or touch the tracker.

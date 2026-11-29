@@ -52,8 +52,7 @@ as it reads a workflow return.
 1. Implement: `implPrompt`, `IMPL_SCHEMA`.
 2. Gate.
 3. Review, every reviewer at once: the three `LENSES` with `lensPrompt` and stage 1's
-   `redEvidence`, the domain lens with `domainPrompt`, and with `externalReview` set the
-   external reviewer with `externalPrompt` and `EXTERNAL_SCHEMA`; `VERDICT_SCHEMA` otherwise.
+   `redEvidence`, and the domain lens with `domainPrompt`, each with `VERDICT_SCHEMA`.
 4. Fix rounds, below.
 5. Write the result `<loop>`'s last `return` builds to `<scratchpad>/craft-it-result.json`.
 

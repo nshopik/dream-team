@@ -50,14 +50,6 @@ These examples use Claude Code syntax. For other hosts, see the
 - **Upstream or untracked one-off:** `/dream-team:brainstorm`
 - **Not sure:** `/dream-team:ask-team`
 
-To have `craft-it` also run an outside reviewer, add `External reviewer: codex` or
-`External reviewer: <command>` to your `CLAUDE.md` or `AGENTS.md`; the command reads the diff on
-stdin and ends its output with `VERDICT: CLEAN` or `VERDICT: FINDINGS`. `External reviewer: none`
-turns it off, e.g. in a project file over a global one. On Codex, `codex` runs Claude Code
-instead; set `network_access = true` under `[sandbox_workspace_write]` in `~/.codex/config.toml`
-so Claude Code can reach the Anthropic API from Codex's sandbox. The setting gives every command
-in that sandbox network access, not only the reviewer.
-
 Run `setup-dream-team` in each clone, and again after an upgrade note asks for it. In your own
 project or fork it marks the clone with `git config --local dream-team.own true` and writes
 `docs/CONVENTIONS.md`; in an upstream clone it writes the local tracker rules to
@@ -114,6 +106,8 @@ walkthrough is in [`WORKFLOW.md`](skills/ask-team/WORKFLOW.md).
   retro candidates, or with `all` the friction repeated across past `craft-it-loop` runs.
 - **[qa-review](skills/qa-review/SKILL.md)**: reviews a branch or audits a repo with parallel
   read-only lenses.
+- **[external-review](skills/external-review/SKILL.md)**: reviews the branch diff against the
+  default branch with Codex or a command you name, and prints that reviewer's findings.
 - **[review-bench](skills/review-bench/SKILL.md)**: benchmarks code reviewers against qa-review on
   one pull request and prints a score table.
 

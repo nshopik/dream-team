@@ -1,11 +1,9 @@
 #!/usr/bin/env bash
-# Baseline runner for the craft-it report, step-2a tier, step-4 externalReview and step-5 actions.
+# Baseline runner for the craft-it report, step-2a tier and step-5 actions.
 # Two phases:
 #   generate — one headless claude per case, writes the final report from a canned workflow result,
 #              or a `kind: tier` case's tier from a canned issue and project CLAUDE.md, or a
-#              `kind: steps` case's step-5 question actions, or a `kind: external` case's
-#              step-4 externalReview from a canned issue, a project CLAUDE.md and an optional
-#              global one
+#              `kind: steps` case's step-5 question actions
 #   grade    — mechanical `checks` from evals.json, then one headless claude per report case
 #              scoring the `expectations`
 #
@@ -25,7 +23,7 @@ PLUGIN=$(cd ../../.. && pwd)
 # Prompt goes on stdin: --allowed-tools is variadic and swallows a trailing argument.
 ask() {
   claude -p --model "$MODEL" --plugin-dir "$PLUGIN" --setting-sources project,local \
-    --permission-mode dontAsk --allowed-tools "${TOOLS:-Read,Grep,Glob,Skill}"
+    --permission-mode dontAsk --allowed-tools Read,Grep,Glob,Skill
 }
 
 # One case's generate prompt, filled from evals.json and its result fixture.
@@ -44,21 +42,6 @@ The issue body is in {here}/files/{slug}.issue.md and the project's CLAUDE.md is
 
 Use only the Read, Grep, Glob and Skill tools. Make only the step-2a tier decision. Output the
 tier alone on the first line — research, light or full — then one line naming what decided it.""")
-    sys.exit()
-if e.get('kind') == 'external':
-    glob = f"{here}/files/{slug}.global.CLAUDE.md"
-    glob = (f"the global CLAUDE.md is {glob}" if os.path.exists(glob)
-            else "there is no global CLAUDE.md")
-    print(f"""Use the dream-team:craft-it skill. You are its orchestrator on issue #{e['issue']}
-of github.com/acme/flowlog, "{e['title']}", labels {', '.join(e['labels'])}, on {e.get('host', 'Claude Code')}.
-
-The issue body is in {here}/files/external.issue.md, the project's CLAUDE.md is
-{here}/files/{slug}.CLAUDE.md and {glob} — read them. There is no AGENTS.md and no local
-notes file. Steps 1-3 are done.
-
-Use only the Read and Skill tools. Make only the step-4 `externalReview` decision.
-Output the `externalReview` value alone, exactly as you would pass it, or the word unset when
-you leave it out. No preamble, no code fence.""")
     sys.exit()
 kind, steps = e.get('kind'), ''
 if 'result' in e:
@@ -105,11 +88,8 @@ PY
 }
 
 generate() {
-  local slug=$1 tools=Read,Grep,Glob,Skill
-  # External cases get no search tools, so only SKILL.md can lead the model to external-review.md.
-  python3 -c "import json, sys; sys.exit(any(e['slug'] == sys.argv[1] and e.get('kind') ==
-    'external' for e in json.load(open('evals.json'))['evals']))" "$slug" || tools=Read,Skill
-  case_prompt "$slug" | TOOLS=$tools ask > "$OUT/$slug.md"
+  local slug=$1
+  case_prompt "$slug" | ask > "$OUT/$slug.md"
   defence "$OUT/$slug.md"
   printf '%-20s %4s words\n' "$slug" "$(wc -w < "$OUT/$slug.md")"
 }
@@ -145,18 +125,6 @@ res = []
 if 'tier' in c:
     named = ''.join(re.findall(r'[a-z]+', text.lower())[:1])
     res.append((f'tier {c["tier"]} (named {named!r})', named == c['tier']))
-    json.dump([{'check': k, 'pass': v} for k, v in res], open(sys.argv[2].replace('.md', '.checks.json'), 'w'), indent=1)
-    sys.exit()
-if 'external' in c:
-    # `codex` and `codex-cli` name the commands under their external-review.md headings;
-    # whitespace, line breaks and one pair of wrapping backticks may differ.
-    want = c['external']
-    head = {'codex': 'Any host but Codex CLI', 'codex-cli': 'Codex CLI'}.get(want)
-    if head:
-        want = re.search(rf'## {head}\n+```sh\n(.*?)```', open('../external-review.md').read(), re.S)[1]
-    flat = lambda s: ' '.join(s.replace('\\\n', ' ').split())
-    got = flat(text).removeprefix('`').removesuffix('`')
-    res.append((f'externalReview {want[:30]!r}', got == flat(want)))
     json.dump([{'check': k, 'pass': v} for k, v in res], open(sys.argv[2].replace('.md', '.checks.json'), 'w'), indent=1)
     sys.exit()
 if c.get('assumptions'):
@@ -214,7 +182,7 @@ grade() {
   local slug=$1
   check "$slug"
   python3 -c "import json, sys; sys.exit(any(e['slug'] == sys.argv[1] and e.get('kind') in
-    ('tier', 'comment', 'steps', 'external') for e in json.load(open('evals.json'))['evals']))" "$slug" || return 0
+    ('tier', 'comment', 'steps') for e in json.load(open('evals.json'))['evals']))" "$slug" || return 0
   ask <<EOF > "$OUT/$slug.grade.json"
 You are grading one craft-it final report against a fixed expectation list. Be adversarial:
 a pass on a report that breaks a rule is worse than useless. Judge only what the expectations
@@ -286,7 +254,7 @@ for slug in sys.argv[2:]:
     kp = sum(c['pass'] for c in ck)
     fails = [c['check'] for c in ck if not c['pass']]
     try:
-        g = {'expectations': [], 'correct': 0, 'applicable': 0} if kinds[slug] in ('tier', 'comment', 'steps', 'external') else json.load(open(out / f'{slug}.grade.json'))
+        g = {'expectations': [], 'correct': 0, 'applicable': 0} if kinds[slug] in ('tier', 'comment', 'steps') else json.load(open(out / f'{slug}.grade.json'))
         fails += [x['text'][:50] for x in g['expectations'] if x['verdict'] == 'FAIL']
     except Exception as e:
         g = {'correct': 0, 'applicable': 0}

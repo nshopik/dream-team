@@ -4,7 +4,7 @@ export const meta = {
   phases: [
     { title: 'Implement', detail: 'one agent writes the change and commits' },
     { title: 'Gate', detail: 'the orchestrator-supplied gate commands with a build-fix loop (sonnet, low); re-runs after every fix agent' },
-    { title: 'Review', detail: 'the three qa-review lenses plus a generic domain lens on every review (opus); opt-in external review command, its findings checked by one agent' },
+    { title: 'Review', detail: 'the three qa-review lenses plus a generic domain lens on every review (opus)' },
     { title: 'Fix', detail: 'blocking findings only; the reviewers that failed re-review their findings, and every live reviewer reviews the fix diff the fixer committed' },
   ],
 }
@@ -23,7 +23,6 @@ const NOTES = untag(String(A.notes || ''))
 const BRANCH = String(A.branch || '')
 const BASE = String(A.base || '')
 const GATE_COMMANDS = Array.isArray(A.gateCommands) ? A.gateCommands.map(String).filter(Boolean) : []
-const EXTERNAL = String(A.externalReview || '')
 const STOP_AFTER_GATE = A.stopAfterGate === true
 const START_AT_REVIEW = A.startAtReview === true
 const WORKTREE = String(A.worktree || '')
@@ -112,15 +111,6 @@ const VERDICT_SCHEMA = {
         },
       },
     },
-  },
-}
-
-const EXTERNAL_SCHEMA = {
-  ...VERDICT_SCHEMA,
-  required: [...VERDICT_SCHEMA.required, 'ran'],
-  properties: {
-    ...VERDICT_SCHEMA.properties,
-    ran: { type: 'boolean', description: 'false when the command is not found, exits non-zero, or ends without a `VERDICT: CLEAN` or `VERDICT: FINDINGS` line' },
   },
 }
 
@@ -336,20 +326,6 @@ function domainPrompt() {
   ].join('\n')
 }
 
-function externalPrompt() {
-  return [
-    CONTEXT,
-    '',
-    'Get a second opinion on the branch diff from an external reviewer, then check it.',
-    'Run this once, as one Bash call from the repo root:',
-    `  set -o pipefail; git diff ${BASE}..HEAD | ${EXTERNAL}`,
-    'The command is not found or exits non-zero → return ran false, no findings, and the exit status or error as summary.',
-    'It exits 0 but its last output line is not exactly `VERDICT: CLEAN` or `VERDICT: FINDINGS` → return ran false, no findings, and as summary `no VERDICT line, last line: ` followed by that line quoted.',
-    'Otherwise return ran true. Check each finding it prints against the code: return only the ones that hold, and drop the rest with the reason in the summary.',
-    REVIEW_RULES,
-  ].join('\n')
-}
-
 const fixDiffRule = (sha) => `Review the fix diff, \`git diff ${sha}..HEAD\`: raise a new finding only on a line it adds or changes or on a defect it newly reaches or worsens, and none elsewhere — a fresh sweep each round makes this loop never converge.`
 
 function reReviewPrompt(prior, fix, sha, round) {
@@ -493,15 +469,13 @@ if (STOP_AFTER_GATE) {
 const gates = [
   ...LENSES.map((t) => ({ key: t, type: t, prompt: () => lensPrompt(t, impl.redEvidence) })),
   { key: 'domain', type: 'generic', prompt: domainPrompt },
-  // A re-review does not re-run the command.
-  ...(EXTERNAL ? [{ key: 'external', type: 'generic', prompt: externalPrompt, schema: EXTERNAL_SCHEMA }] : []),
 ]
 log(`Review: ${gates.length} reviewers — ${gates.map((g) => g.key).join(', ')}`)
 
 phase('Review')
 const state = new Map()
 const initial = await parallel(gates.map((g) => () =>
-  agentR(g.prompt(), { label: `review:${g.key}`, phase: 'Review', schema: g.schema || VERDICT_SCHEMA, ...reviewerRoster(g.type) })))
+  agentR(g.prompt(), { label: `review:${g.key}`, phase: 'Review', schema: VERDICT_SCHEMA, ...reviewerRoster(g.type) })))
 // Nits, questions and pre-existing findings are kept as raised, a question until a re-review resolves it by number:
 // a re-review verdict replaces the gate's state and lists outstanding findings, so it would drop them.
 const nits = []
@@ -511,11 +485,6 @@ const preExisting = []
 let doneWhen
 const ofKind = (v, g, k) => v.findings.filter((f) => (f.preExisting ? 'preExisting' : f.severity) === k).map((f) => ({ ...f, gate: g.key }))
 const record = (g, v) => {
-  if (v?.ran === false) {
-    MISSING_TYPES.add(g.key)
-    log(`Review: external review command failed — skipped: ${v.summary}`)
-    v = { ...v, findings: [] }
-  }
   state.set(g.key, v || deadReviewer(g.key))
   if (!v) return
   if (g.key === 'domain' && doneWhen === undefined) doneWhen = v.summary
@@ -578,7 +547,7 @@ while (true) {
   }
 
   const priors = new Map(reReviewed.map((g) => [g.key, priorOf(state.get(g.key), g.key)]))
-  const passed = fix?.committed ? gates.filter((g) => !state.get(g.key).dead && !failed.includes(g) && state.get(g.key).ran !== false) : []
+  const passed = fix?.committed ? gates.filter((g) => !state.get(g.key).dead && !failed.includes(g)) : []
   const again = await parallel([
     ...reReviewed.map((g) => () => {
       const s = state.get(g.key)
@@ -592,7 +561,7 @@ while (true) {
     ...retry.map((g) => () => agentR(g.prompt(), {
       label: `review:${g.key}:retry${round}`,
       phase: 'Fix',
-      schema: g.schema || VERDICT_SCHEMA,
+      schema: VERDICT_SCHEMA,
       ...reviewerRoster(g.type),
     })),
     ...passed.map((g) => () => agentR(fixDiffPrompt(g, fix, fixDiff, round), {

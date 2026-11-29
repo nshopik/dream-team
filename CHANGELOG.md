@@ -10,11 +10,11 @@ All notable changes to this plugin are documented in this file. The format is ba
 - `craft-it` runs on Claude Code without the Workflow tool: the main session dispatches the `craft-it-loop` stages as subagents, runs every `gateCommands` entry itself after each writing agent, and returns the same result.
 - Dream Team installs as a Codex CLI plugin with `codex plugin marketplace add nshopik/dream-team` and `codex plugin add dream-team@dream-team`, with its skills and convention hooks.
 - pi, OpenCode and other harnesses the skills CLI supports install the skills with `npx skills add nshopik/dream-team --global`, and `craft-it`, `qa-review`, `milestone-close` and `triage-issue` dispatch through each host's subagent tool with the bundled role prompts.
-- `craft-it` runs Codex as an external reviewer, or Claude Code when it runs on Codex, when the project or global `CLAUDE.md` or `AGENTS.md` has the line `External reviewer: codex`.
+- The `external-review` skill reviews the current branch's diff against the default branch with Codex, or Claude Code when it runs on Codex, or with a custom command that reads the diff on stdin, and prints the findings without changing anything; it takes the reviewer from its argument or from an `External reviewer:` line in `CLAUDE.md` or `AGENTS.md`.
 
 ### Changed
 
-- **Breaking:** A custom `External reviewer: <command>` must end its output with the line `VERDICT: CLEAN` or `VERDICT: FINDINGS`; `craft-it` reports a review without one as degraded and uses none of its findings.
+- **Breaking:** `craft-it` and `assemble-meta` no longer run an external reviewer; the `External reviewer:` line in `CLAUDE.md` or `AGENTS.md` configures `external-review` instead.
 - `qa-review` prints each finding's status icon right after its ID.
 - `craft-it` ends with its fixed report layout and keeps the closing line when it is the whole report.
 - `brainstorm`, `scope-issue`, `scope-spec`, `craft-it`, `assemble-meta`, `setup-dream-team`, `triage-issue`, `cut-milestones`, `qa-review` and `milestone-close` ask their questions with AskUserQuestion on Claude Code, and in chat in one fixed numbered layout with a recommended answer each on other harnesses or when the user's `CLAUDE.md` or `AGENTS.md` asks for it.
