@@ -4,8 +4,9 @@
 `../<name>/` path or a `${CLAUDE_PLUGIN_ROOT}/skills/` path. Load the other skill by
 name instead. Also fails on a `](x)` link, a backticked `./x` path or a "`x` file in
 <skill>'s base directory" mention that names no file, on a `](x.md#anchor)` link whose
-anchor names no heading, on a `skills/*/reference/` folder, and on an eval prompt whose inlined
-`.dream-team/TRACKER.md` differs from `skills/setup-dream-team/tracker-local.md`.
+anchor names no heading, on a `skills/*/reference/` folder, on an eval prompt whose inlined
+`.dream-team/TRACKER.md` differs from `skills/setup-dream-team/tracker-local.md`, and on an
+external-review `codex.md` host heading with no ```sh block under it.
 
 usage: python3 test_skill_links.py
 """
@@ -81,5 +82,9 @@ for path in subprocess.run(['git', 'ls-files', 'evals/*/prompt.md'], capture_out
                             open(path).read(), re.S):
         if block.strip() != tracker:
             bad.append(f'{path}: inlined TRACKER.md differs from tracker-local.md')
+codex = open('skills/external-review/codex.md').read()
+for host in ('Any host but Codex CLI', 'Codex CLI'):
+    if not re.search(rf'^## {host}\n+```sh\n', codex, re.M):
+        bad.append(f'skills/external-review/codex.md: no `## {host}` heading over a ```sh block')
 print('\n'.join(bad) or 'PASS skill links')
 sys.exit(1 if bad else 0)
