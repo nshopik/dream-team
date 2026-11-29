@@ -216,8 +216,7 @@ remote's default branch unless the project's `CLAUDE.md` or `AGENTS.md` names an
   "notes": "<what the description does not carry>",
   "branch": "issue-42-slug",
   "base": "<sha from step 3>",
-  "gateCommands": ["cargo build --workspace", "cargo test --workspace", "cargo clippy --workspace"],
-  "externalReview": "<command, or leave out>"
+  "gateCommands": ["cargo build --workspace", "cargo test --workspace", "cargo clippy --workspace"]
 }
 ```
 
@@ -232,29 +231,17 @@ remote's default branch unless the project's `CLAUDE.md` or `AGENTS.md` names an
   checkout — CI config first, `CLAUDE.md`, `AGENTS.md` and README second. The mechanical gate
   runs exactly these after the implementation and after every fix commit. Leave out lab work.
   Required.
-- `externalReview`: a shell command that reads a diff on stdin and prints findings, then a last
-  line of `VERDICT: CLEAN` or `VERDICT: FINDINGS`. Default unset.
-- The opt-in is an `External reviewer:` line in `AGENTS.md` or `CLAUDE.md`.
-- Include the global and project `AGENTS.md` or `CLAUDE.md` and the corresponding ignored local
-  notes when resolving the opt-in.
-- The project's line and the global one disagree → the project's wins, including a project line
-  that turns it off.
-- The selected opt-in reads `External reviewer: codex` → read
-  [`external-review.md`](external-review.md) and set `externalReview` to its command for this host.
-- The selected opt-in reads `External reviewer: none` → leave `externalReview` unset.
-- The selected opt-in supplies a custom shell command → set `externalReview` to that command.
 
 Then report, before the workflow returns or subagent-loop stage 1 starts:
 
-- Two bullets, the label in bold: the branch, and whether `externalReview` is set.
-- After them, 1-2 sentences on what the change builds, from the issue.
-- Nothing before the bullets or after the sentences.
+- One bullet, the label in bold: the branch.
+- After it, 1-2 sentences on what the change builds, from the issue.
+- Nothing before the bullet or after the sentences.
 
 Layout:
 
 ```
 - **Branch:** `issue-42-slug`
-- **External reviewer:** `yes`|`no`
 
 <1-2 sentences: what the change builds.>
 ```

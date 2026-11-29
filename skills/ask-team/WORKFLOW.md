@@ -161,8 +161,8 @@ changes it makes inline.
   agent proposes which issues stay off it for you to confirm. "assemble-meta" on it ships them as
   one MR; the issues that need a lab run, credentials or your call run through craft-it, and
   milestone close stays your gate before M5.
-- You: check the branch and external-reviewer lines, any assumptions at the top of the report,
-  the MR, and any `**Pipeline:**` follow-up.
+- You: check the branch line, any assumptions at the top of the report, the MR, and any
+  `**Pipeline:**` follow-up.
 
 ### 4. You read the MR
 

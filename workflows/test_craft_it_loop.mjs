@@ -1,4 +1,4 @@
-// What craft-it-loop does with each externalReview arg, which lenses review, and the prompt rules agents get, and how assemble-meta-loop runs it per child, through stub agents; no claude call.
+// What craft-it-loop does with each reviewer's verdict, which lenses review, and the prompt rules agents get, and how assemble-meta-loop runs it per child, through stub agents; no claude call.
 // Usage: node test_craft_it_loop.mjs
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
@@ -9,11 +9,11 @@ const args = { issue: '1', branch: 'issue-1', base: 'abc1234', gateCommands: ['t
 
 // Every other reviewer passes, so the run ends after Review or its fix rounds.
 // gateFails: gate runs that fail before one passes.
-// externalRuns: the external reviewer's replies, the first to its review, the rest to its re-reviews and full-review retries, in call order.
+// archRuns: the architect lens's replies, the first to its review, the rest to its re-reviews and full-review retries, in call order; it passes when unset.
 // domainRuns: the same for the domain reviewer, fix-diff reviews included, which passes once they run out. fixes: fix-round replies, then defaults.
 // status: the gate's `git status --porcelain` lines; the nth gate run reports head gate<n>. nullOnce: labels whose next call returns null, once per listing.
 // throwFor: agent types whose dispatch throws. extra: more loop args.
-async function run({ gateFails = 0, externalReview, externalRuns = [], domainRuns = [], fixes = [], redEvidence = '', implement = { committed: true, summary: '' }, status = [], nullOnce = [], throwFor = [], extra = {} } = {}) {
+async function run({ gateFails = 0, archRuns, domainRuns = [], fixes = [], redEvidence = '', implement = { committed: true, summary: '' }, status = [], nullOnce = [], throwFor = [], extra = {} } = {}) {
   const labels = []
   const prompts = {}
   const types = {}
@@ -34,14 +34,14 @@ async function run({ gateFails = 0, externalReview, externalRuns = [], domainRun
     if (opts.phase === 'Implement') return { ...implement, redEvidence }
     if (opts.label.startsWith('build-fix:')) return { committed: true, summary: '' }
     if (opts.phase === 'Gate') return { passed: gateFails-- <= 0, summary: '', changedFiles: [], status, head: `gate${++gateRuns}` }
-    if (/^(re-)?review:external/.test(opts.label)) return externalRuns.shift()
+    if (archRuns && /^(re-)?review:dream-team:architect-reviewer/.test(opts.label)) return archRuns.shift()
     if (/^((re-)?review|fixdiff):domain/.test(opts.label) && domainRuns.length) return domainRuns.shift()
-    if (opts.label.startsWith('fix:')) return fixes.shift() || { committed: true, addressed: ['external'], disputed: [], summary: '' }
+    if (opts.label.startsWith('fix:')) return fixes.shift() || { committed: true, addressed: ['architect'], disputed: [], summary: '' }
     if (opts.phase === 'Review' || opts.label.startsWith('fixdiff:')) return { summary: '', findings: [] }
     throw new Error(`unexpected agent ${opts.label}`)
   }
   const result = await new AsyncFunction('args', 'agent', 'phase', 'log', 'parallel', body)(
-    { ...args, externalReview, ...extra }, agent, () => {}, () => {}, (fns) => Promise.all(fns.map((f) => f())))
+    { ...args, ...extra }, agent, () => {}, () => {}, (fns) => Promise.all(fns.map((f) => f())))
   assert.ok(!JSON.stringify(result).includes('stub friction'), 'friction stays out of the result')
   return { result, labels, prompts, types, schemas }
 }
@@ -98,20 +98,19 @@ const lensLabels = ['architect-reviewer', 'sre-engineer', 'test-coverage-reviewe
   console.log(`PASS ${name}`)
 }
 
-const cmd = 'vllm-review --stdin'
-const extFinding = { severity: 'important', description: 'off-by-one in the retry count', file: 'retry.js' }
+const ARCH = 'dream-team:architect-reviewer'
+const blockFinding = { severity: 'important', description: 'off-by-one in the retry count', file: 'retry.js' }
 const fixup = 'as `fixup! <subject of the commit it repairs>`'
 const preexisting = 'An edit that repairs a defect already present on the base commit, one no branch commit caused, is one plain commit in the repo\'s commit convention'
 const red = '--- FAIL: TestRotateKeepsN (0.00s)\n    rotate_test.go:41: kept 4 files, want 5'
-const claudeCmd = "claude -p 'Review the diff on stdin.' --disable-slash-commands --tools Read,Grep,Glob"
-const extOnce = () => ({ externalReview: cmd, externalRuns: [{ ran: true, summary: '', findings: [extFinding] }, { summary: '', findings: [], resolved: [extFinding] }] })
+const archOnce = () => ({ archRuns: [{ summary: '', findings: [blockFinding] }, { summary: '', findings: [], resolved: [blockFinding] }] })
 // The fixer disputes, its re-review dies once, then answers; a second fixer call changes nothing and fails the run.
-const deadDispute = () => ({ externalReview: cmd, externalRuns: [{ ran: true, summary: '', findings: [extFinding] }, undefined, undefined, { summary: '', findings: [], resolved: [] }],
+const deadDispute = () => ({ archRuns: [{ summary: '', findings: [blockFinding] }, undefined, undefined, { summary: '', findings: [], resolved: [] }],
   fixes: [{ committed: false, addressed: [], disputed: [dispute], summary: '' }, { committed: false, addressed: [], disputed: [], summary: '' }] })
 // Domain passes, then its fix-diff review raises a blocking finding and a nit; its round-2 re-review resolves the finding.
-const fixDiffBlocks = () => ({ externalReview: cmd, externalRuns: [{ ran: true, summary: '', findings: [extFinding] }, { summary: '', findings: [], resolved: [extFinding] }],
-  domainRuns: [{ summary: '', findings: [] }, { summary: '', findings: [{ ...extFinding, file: 'main.js' }, { severity: 'nit', description: 'rename n', file: 'main.js' }] },
-    { summary: '', findings: [], resolved: [{ ...extFinding, file: 'main.js' }] }] })
+const fixDiffBlocks = () => ({ archRuns: [{ summary: '', findings: [blockFinding] }, { summary: '', findings: [], resolved: [blockFinding] }],
+  domainRuns: [{ summary: '', findings: [] }, { summary: '', findings: [{ ...blockFinding, file: 'main.js' }, { severity: 'nit', description: 'rename n', file: 'main.js' }] },
+    { summary: '', findings: [], resolved: [{ ...blockFinding, file: 'main.js' }] }] })
 const promptRows = [
   { name: 'implementer stops at the Done-when checks', label: 'impl:#1', rule: 'stop once each of its checks holds and every gate command is green' },
   { name: 'implementer splits only independent changes', label: 'impl:#1', rule: 'commit each change separately under its own subject' },
@@ -120,7 +119,7 @@ const promptRows = [
   { name: 'gate is read-only and lists its allowed commands', label: 'gate:#1', rule: 'The gate is read-only. Run only the commands written below — `git status`, the gate commands, `git diff`, `git rev-parse` — each once, in order.' },
   { name: 'build-fix commits fixups', label: 'build-fix:#1:r1', rule: fixup, opts: { gateFails: 1 } },
   { name: 'build-fix commits a pre-existing defect plainly', label: 'build-fix:#1:r1', rule: preexisting, opts: { gateFails: 1 } },
-  { name: 'fix round commits fixups', label: 'fix:#1:r1', rule: fixup, opts: { externalReview: cmd, externalRuns: [{ ran: true, summary: '', findings: [extFinding] }, { summary: '', findings: [], resolved: [extFinding] }] } },
+  { name: 'fix round commits fixups', label: 'fix:#1:r1', rule: fixup, opts: { archRuns: [{ summary: '', findings: [blockFinding] }, { summary: '', findings: [], resolved: [blockFinding] }] } },
   { name: 'test lens checks red evidence', label: 'review:dream-team:test-coverage-reviewer', rule: red, opts: { redEvidence: red } },
   { name: 'startAtReview test lens checks the red evidence it is given', label: 'review:dream-team:test-coverage-reviewer', rule: red, opts: { extra: { startAtReview: true, redEvidence: red } } },
   { name: 'domain lens names the project domain', label: 'review:domain', rule: 'name this project\'s main domain in one line, as its CLAUDE.md, AGENTS.md, README', absent: 'raise no finding' },
@@ -130,32 +129,29 @@ const promptRows = [
   { name: 'implementer loads build-rules', label: 'impl:#1', rule: 'Load the `dream-team:build-rules` skill', absent: 'table-driven' },
   { name: 'implementer loads scope-commit', label: 'impl:#1', rule: 'load the `scope-commit` skill' },
   { name: 'build-fix loads build-rules', label: 'build-fix:#1:r1', rule: 'Load the `dream-team:build-rules` skill', opts: { gateFails: 1 } },
-  { name: 'fix round loads build-rules', label: 'fix:#1:r1', rule: 'Load the `dream-team:build-rules` skill', opts: { externalReview: cmd, externalRuns: [{ ran: true, summary: '', findings: [extFinding] }, { summary: '', findings: [], resolved: [extFinding] }] } },
+  { name: 'fix round loads build-rules', label: 'fix:#1:r1', rule: 'Load the `dream-team:build-rules` skill', opts: { archRuns: [{ summary: '', findings: [blockFinding] }, { summary: '', findings: [], resolved: [blockFinding] }] } },
   { name: 'retry after a null result checks earlier commits', label: 'impl:#1', rule: 'may already have committed part of it', opts: { nullOnce: ['impl:#1'] } },
   { name: 'lens may rate a question', label: 'review:dream-team:architect-reviewer', rule: 'as question: it goes to the user unless a re-review answers it, and never blocks the MR' },
   { name: 'lens reports nits, never fixes them', label: 'review:dream-team:architect-reviewer', rule: 'A nit is reported, never fixed or re-reviewed' },
   { name: 'lens marks only a defect the change leaves alone as pre-existing', label: 'review:dream-team:architect-reviewer', rule: 'the change neither introduces, newly reaches nor worsens it', preExistingIn: 'findings' },
   { name: 'lens rates a defect the change worsens like any other', label: 'review:dream-team:architect-reviewer', rule: 'is a normal finding, rated and blocking like any other' },
-  { name: 'external reply without a verdict line did not run', label: 'review:external', rule: 'its last output line is not exactly `VERDICT: CLEAN` or `VERDICT: FINDINGS` → return ran false, no findings, and as summary `no VERDICT line, last line: `', opts: extOnce() },
-  { name: 'external command is piped verbatim', label: 'review:external', rule: `| ${claudeCmd}`, opts: { ...extOnce(), externalReview: claudeCmd } },
-  { name: 'external reviewer may mark a finding pre-existing', label: 'review:external', rule: 'the change neither introduces, newly reaches nor worsens it', opts: extOnce(), preExistingIn: 'findings' },
-  { name: 'fix-diff review raises a defect the fix newly reaches', label: 'fixdiff:dream-team:sre-engineer:r1', rule: 'or on a defect it newly reaches or worsens', opts: extOnce(), preExistingIn: 'findings' },
-  { name: 're-review raises a defect the fix newly reaches', label: 're-review:external:r1', rule: 'or on a defect it newly reaches or worsens', opts: extOnce(), preExistingIn: 'added' },
+  { name: 'fix-diff review raises a defect the fix newly reaches', label: 'fixdiff:dream-team:sre-engineer:r1', rule: 'or on a defect it newly reaches or worsens', opts: archOnce(), preExistingIn: 'findings' },
+  { name: 're-review raises a defect the fix newly reaches', label: `re-review:${ARCH}:r1`, rule: 'or on a defect it newly reaches or worsens', opts: archOnce(), preExistingIn: 'added' },
   { name: 'lens reads the diff through git', label: 'review:dream-team:sre-engineer', rule: '`git diff abc1234..HEAD`' },
   { name: 'domain lens reads the diff through git', label: 'review:domain', rule: '`git diff abc1234..HEAD`' },
-  { name: 'dead re-review is retried against the fix it missed', label: 're-review:external:r2', rule: `Disputed: ${dispute.finding}`, opts: deadDispute() },
-  { name: 'fix round lists no nits', label: 'fix:#1:r1', rule: 'Fix round 1', absent: 'rename n', schemaNits: false, opts: { externalReview: cmd,
-    externalRuns: [{ ran: true, summary: '', findings: [extFinding] }, { summary: '', findings: [], resolved: [extFinding] }],
+  { name: 'dead re-review is retried against the fix it missed', label: `re-review:${ARCH}:r2`, rule: `Disputed: ${dispute.finding}`, opts: deadDispute() },
+  { name: 'fix round lists no nits', label: 'fix:#1:r1', rule: 'Fix round 1', absent: 'rename n', schemaNits: false, opts: {
+    archRuns: [{ summary: '', findings: [blockFinding] }, { summary: '', findings: [], resolved: [blockFinding] }],
     domainRuns: [{ summary: '', findings: [{ severity: 'nit', description: 'rename n', file: 'a.js' }] }] } },
   { name: 're-review numbers its prior findings', label: 're-review:domain:r1', rule: '2. [question] should a timeout count as a retry?', preExistingIn: 'resolved',
     opts: { domainRuns: [verdict({ severity: 'question', description: 'should a timeout count as a retry?' }, worsened), { summary: '', findings: [], resolved: [{ ...worsened, finding: 1 }] }] } },
-  { name: 're-review reads the fix diff', label: 're-review:external:r1', rule: '`git diff gate1..HEAD`', opts: extOnce() },
-  { name: 'passed reviewer reviews the fix diff', label: 'fixdiff:dream-team:sre-engineer:r1', rule: '`git diff gate1..HEAD`', opts: extOnce() },
+  { name: 're-review reads the fix diff', label: `re-review:${ARCH}:r1`, rule: '`git diff gate1..HEAD`', opts: archOnce() },
+  { name: 'passed reviewer reviews the fix diff', label: 'fixdiff:dream-team:sre-engineer:r1', rule: '`git diff gate1..HEAD`', opts: archOnce() },
   { name: 'fix-diff nit stays out of the next fix round', label: 'fix:#1:r2', rule: 'Fix round 2', absent: 'rename n', opts: fixDiffBlocks() },
-  { name: 're-review reads the diff through git', label: 're-review:external:r1', rule: '`git diff abc1234..HEAD`', opts: extOnce() },
-  { name: 'round-2 fix diff starts at the round-1 fix', label: 'fixdiff:external:r2', rule: '`git diff gate2..HEAD`', opts: fixDiffBlocks() },
+  { name: 're-review reads the diff through git', label: `re-review:${ARCH}:r1`, rule: '`git diff abc1234..HEAD`', opts: archOnce() },
+  { name: 'round-2 fix diff starts at the round-1 fix', label: `fixdiff:${ARCH}:r2`, rule: '`git diff gate2..HEAD`', opts: fixDiffBlocks() },
   { name: 'round-2 re-review reads the round-2 fix diff', label: 're-review:domain:r2', rule: '`git diff gate2..HEAD`', opts: fixDiffBlocks() },
-  { name: 'dead re-review reads the fix it missed', label: 're-review:external:r2', rule: '`git diff gate1..HEAD`', opts: deadDispute() },
+  { name: 'dead re-review reads the fix it missed', label: `re-review:${ARCH}:r2`, rule: '`git diff gate1..HEAD`', opts: deadDispute() },
 ]
 
 for (const row of promptRows) {
@@ -175,96 +171,86 @@ for (const row of promptRows) {
 
 const question = { severity: 'question', description: 'should a timeout count as a retry?', file: 'retry.js' }
 const nit = { severity: 'nit', description: 'rename n to retries', file: 'retry.js' }
-const externalRows = [
-  { name: 'external review unset', opts: {},
-    reviewer: false, agents: 0, degraded: [], fixRounds: 0, resolved: [], prompts: [] },
-  { name: 'external blocking finding fixed in one round',
-    opts: { externalReview: cmd, externalRuns: [{ ran: true, summary: '', findings: [extFinding] }, { summary: '', findings: [], resolved: [extFinding] }] },
-    reviewer: true, agents: 2, degraded: [], fixRounds: 1, resolved: [{ ...extFinding, gate: 'external', round: 1 }], prompts: ['review:external'] },
-  { name: 'external reply has no verdict line',
-    opts: { externalReview: cmd, externalRuns: [{ ran: false, summary: 'no VERDICT line, last line: "off-by-one in retry.js"', findings: [] }] },
-    reviewer: true, agents: 1, degraded: ['external'], fixRounds: 0, resolved: [], prompts: ['review:external'] },
-  { name: 'external command fails',
-    opts: { externalReview: cmd, externalRuns: [{ ran: false, summary: 'exit 127', findings: [] }] },
-    reviewer: true, agents: 1, degraded: ['external'], fixRounds: 0, resolved: [], prompts: ['review:external'] },
+const reviewRows = [
+  { name: 'blocking finding fixed in one round',
+    opts: { archRuns: [{ summary: '', findings: [blockFinding] }, { summary: '', findings: [], resolved: [blockFinding] }] },
+    agents: 2, degraded: [], fixRounds: 1, resolved: [{ ...blockFinding, gate: ARCH, round: 1 }] },
   { name: 'retried reviewer finding goes to the next fix round, not the dispute hand-back',
-    opts: { externalReview: cmd, externalRuns: [undefined, undefined, { ran: true, summary: '', findings: [extFinding] }, { summary: '', findings: [], resolved: [extFinding] }],
-      domainRuns: [{ summary: '', findings: [{ ...extFinding, file: 'main.js' }] }, { summary: '', findings: [], resolved: [] }],
+    opts: { archRuns: [undefined, undefined, { summary: '', findings: [blockFinding] }, { summary: '', findings: [], resolved: [blockFinding] }],
+      domainRuns: [{ summary: '', findings: [{ ...blockFinding, file: 'main.js' }] }, { summary: '', findings: [], resolved: [] }],
       fixes: [{ committed: false, addressed: [], disputed: [dispute], summary: '' }] },
-    reviewer: true, agents: 4, degraded: [], fixRounds: 2, resolved: [{ ...extFinding, gate: 'external', round: 2 }], prompts: ['review:external', 'review:external:retry1'] },
+    agents: 4, degraded: [], fixRounds: 2, resolved: [{ ...blockFinding, gate: ARCH, round: 2 }] },
   { name: 'dead re-review of a dispute is re-reviewed, not handed back or re-fixed', opts: deadDispute(),
-    reviewer: true, agents: 4, degraded: [], fixRounds: 2, resolved: [], prompts: ['review:external'] },
+    agents: 4, degraded: [], fixRounds: 2, resolved: [] },
   { name: 'reviewer question returned, not fixed', opts: { domainRuns: [verdict(question)] },
-    reviewer: false, agents: 0, degraded: [], fixRounds: 0, resolved: [], prompts: [], questions: [{ ...question, gate: 'domain' }] },
+    degraded: [], fixRounds: 0, resolved: [], questions: [{ ...question, gate: 'domain' }] },
   { name: 'nit only: reported, no fix agent and no extra gate run', opts: { domainRuns: [verdict(nit)] },
-    reviewer: false, agents: 0, degraded: [], fixRounds: 0, resolved: [], prompts: [], nitFindings: [{ ...nit, gate: 'domain' }],
+    degraded: [], fixRounds: 0, resolved: [], nitFindings: [{ ...nit, gate: 'domain' }],
     fixGate: ['gate:#1'] },
   { name: 'nit beside a blocking finding is reported, not fixed',
-    opts: { ...extOnce(), domainRuns: [verdict(nit)] },
-    reviewer: true, agents: 2, degraded: [], fixRounds: 1, resolved: [{ ...extFinding, gate: 'external', round: 1 }], prompts: ['review:external'],
+    opts: { ...archOnce(), domainRuns: [verdict(nit)] },
+    agents: 2, degraded: [], fixRounds: 1, resolved: [{ ...blockFinding, gate: ARCH, round: 1 }],
     nitFindings: [{ ...nit, gate: 'domain' }], fixGate: ['gate:#1', 'fix:#1:r1', 'gate:#1:fix1'] },
   { name: 'nit added on a re-review is reported, not fixed',
     opts: { domainRuns: [verdict(worsened), { summary: '', findings: [], resolved: [worsened], added: [nit] }] },
-    reviewer: false, agents: 0, degraded: [], fixRounds: 1, resolved: [{ ...worsened, gate: 'domain', round: 1 }], prompts: [],
+    degraded: [], fixRounds: 1, resolved: [{ ...worsened, gate: 'domain', round: 1 }],
     nitFindings: [{ ...nit, gate: 'domain' }] },
   { name: 'passed reviewer\'s fix-diff finding blocks the next round',
     opts: fixDiffBlocks(),
-    reviewer: true, agents: 3, degraded: [], fixRounds: 2, prompts: ['review:external'],
-    resolved: [{ ...extFinding, gate: 'external', round: 1 }, { ...extFinding, file: 'main.js', gate: 'domain', round: 2 }],
-    nitFindings: [{ severity: 'nit', description: 'rename n', file: 'main.js', gate: 'domain' }], fixdiff: ['fixdiff:domain:r1', 'fixdiff:external:r2'] },
-  { name: 'dead fix-diff review keeps the gate\'s pass', opts: { ...extOnce(), nullOnce: ['fixdiff:domain:r1'] },
-    reviewer: true, agents: 2, degraded: [], fixRounds: 1, resolved: [{ ...extFinding, gate: 'external', round: 1 }], prompts: ['review:external'] },
+    agents: 3, degraded: [], fixRounds: 2,
+    resolved: [{ ...blockFinding, gate: ARCH, round: 1 }, { ...blockFinding, file: 'main.js', gate: 'domain', round: 2 }],
+    nitFindings: [{ severity: 'nit', description: 'rename n', file: 'main.js', gate: 'domain' }], fixdiff: ['fixdiff:domain:r1', `fixdiff:${ARCH}:r2`] },
+  { name: 'dead fix-diff review keeps the gate\'s pass', opts: { ...archOnce(), nullOnce: ['fixdiff:domain:r1'] },
+    agents: 2, degraded: [], fixRounds: 1, resolved: [{ ...blockFinding, gate: ARCH, round: 1 }] },
   { name: 'pre-existing finding returned without a fix round', opts: { domainRuns: [verdict(pre)] },
-    reviewer: false, agents: 0, degraded: [], fixRounds: 0, resolved: [], prompts: [], preExisting: [{ ...pre, gate: 'domain' }] },
+    degraded: [], fixRounds: 0, resolved: [], preExisting: [{ ...pre, gate: 'domain' }] },
   { name: 'pre-existing nit and question reach neither nitFindings nor questions',
     opts: { domainRuns: [verdict({ ...nit, preExisting: true }, { ...question, preExisting: true })] },
-    reviewer: false, agents: 0, degraded: [], fixRounds: 0, resolved: [], prompts: [],
+    degraded: [], fixRounds: 0, resolved: [],
     preExisting: [{ ...nit, preExisting: true, gate: 'domain' }, { ...question, preExisting: true, gate: 'domain' }] },
   { name: 'pre-existing finding survives the re-review that replaces its gate',
     opts: { domainRuns: [verdict(worsened, pre), { summary: '', findings: [], resolved: [worsened] }] },
-    reviewer: false, agents: 0, degraded: [], fixRounds: 1, resolved: [{ ...worsened, gate: 'domain', round: 1 }], prompts: [], preExisting: [{ ...pre, gate: 'domain' }] },
+    degraded: [], fixRounds: 1, resolved: [{ ...worsened, gate: 'domain', round: 1 }], preExisting: [{ ...pre, gate: 'domain' }] },
   { name: 'Done-when report survives the re-review that replaces its gate',
     opts: { domainRuns: [{ summary: 'bullet 1 holds', findings: [worsened] }, { summary: 'fixed', findings: [], resolved: [worsened] }] },
-    reviewer: false, agents: 0, degraded: [], fixRounds: 1, resolved: [{ ...worsened, gate: 'domain', round: 1 }], prompts: [], doneWhen: 'bullet 1 holds' },
+    degraded: [], fixRounds: 1, resolved: [{ ...worsened, gate: 'domain', round: 1 }], doneWhen: 'bullet 1 holds' },
   { name: 'pre-existing finding added on a re-review is returned, not fixed',
     opts: { domainRuns: [verdict(worsened), { summary: '', findings: [], resolved: [worsened], added: [pre] }] },
-    reviewer: false, agents: 0, degraded: [], fixRounds: 1, resolved: [{ ...worsened, gate: 'domain', round: 1 }], prompts: [], preExisting: [{ ...pre, gate: 'domain' }] },
+    degraded: [], fixRounds: 1, resolved: [{ ...worsened, gate: 'domain', round: 1 }], preExisting: [{ ...pre, gate: 'domain' }] },
   { name: 'prior finding a re-review re-marks pre-existing is returned, not lost',
     opts: { domainRuns: [verdict(worsened), { summary: '', findings: [pre], resolved: [] }] },
-    reviewer: false, agents: 0, degraded: [], fixRounds: 1, resolved: [], prompts: [], preExisting: [{ ...pre, gate: 'domain' }] },
+    degraded: [], fixRounds: 1, resolved: [], preExisting: [{ ...pre, gate: 'domain' }] },
   { name: 'question a re-review resolves leaves questions for resolved',
     opts: { domainRuns: [verdict(pre, question, worsened), { summary: '', findings: [], resolved: [{ ...worsened, finding: 1 }, { ...question, finding: 2 }] }] },
-    reviewer: false, agents: 0, degraded: [], fixRounds: 1, prompts: [], preExisting: [{ ...pre, gate: 'domain' }],
+    degraded: [], fixRounds: 1, preExisting: [{ ...pre, gate: 'domain' }],
     resolved: [{ ...worsened, gate: 'domain', round: 1 }, { ...question, gate: 'domain', round: 1 }] },
   { name: 'question reworded in round 1 and resolved in round 2 leaves questions',
     opts: { domainRuns: [verdict(worsened, question), { summary: '', findings: [worsened, { ...question, description: 'does a timeout count as a retry?' }], resolved: [] },
       { summary: '', findings: [], resolved: [{ ...worsened, finding: 1 }, { ...question, finding: 2 }] }] },
-    reviewer: false, agents: 0, degraded: [], fixRounds: 2, prompts: [],
+    degraded: [], fixRounds: 2,
     resolved: [{ ...worsened, gate: 'domain', round: 2 }, { ...question, gate: 'domain', round: 2 }] },
   { name: 'question added on a re-review and resolved in the next leaves questions',
     opts: { domainRuns: [verdict(worsened), { summary: '', findings: [worsened], resolved: [], added: [question] },
       { summary: '', findings: [], resolved: [{ ...worsened, finding: 1 }, { ...question, finding: 2 }] }] },
-    reviewer: false, agents: 0, degraded: [], fixRounds: 2, prompts: [],
+    degraded: [], fixRounds: 2,
     resolved: [{ ...worsened, gate: 'domain', round: 2 }, { ...question, gate: 'domain', round: 2 }] },
   { name: 'question one reviewer resolves stays for the other that asked it',
-    opts: { externalReview: cmd, externalRuns: [{ ran: true, summary: '', findings: [question] }],
+    opts: { archRuns: [{ summary: '', findings: [question] }],
       domainRuns: [verdict(worsened, question), { summary: '', findings: [], resolved: [{ ...worsened, finding: 1 }, { ...question, finding: 2 }] }] },
-    reviewer: true, agents: 2, degraded: [], fixRounds: 1, prompts: ['review:external'],
-    resolved: [{ ...worsened, gate: 'domain', round: 1 }, { ...question, gate: 'domain', round: 1 }], questions: [{ ...question, gate: 'external' }] },
+    agents: 2, degraded: [], fixRounds: 1,
+    resolved: [{ ...worsened, gate: 'domain', round: 1 }, { ...question, gate: 'domain', round: 1 }], questions: [{ ...question, gate: ARCH }] },
   { name: 'question a re-review neither resolves nor repeats stays in questions',
     opts: { domainRuns: [verdict(worsened, question), { summary: '', findings: [], resolved: [{ ...worsened, finding: 1 }] }] },
-    reviewer: false, agents: 0, degraded: [], fixRounds: 1, prompts: [],
+    degraded: [], fixRounds: 1,
     resolved: [{ ...worsened, gate: 'domain', round: 1 }], questions: [{ ...question, gate: 'domain' }] },
-  { name: 'pre-existing finding from a fix-diff review is returned, not fixed', opts: { ...extOnce(), domainRuns: [verdict(), verdict(pre)] },
-    reviewer: true, agents: 2, degraded: [], fixRounds: 1, resolved: [{ ...extFinding, gate: 'external', round: 1 }], prompts: ['review:external'], preExisting: [{ ...pre, gate: 'domain' }] },
+  { name: 'pre-existing finding from a fix-diff review is returned, not fixed', opts: { ...archOnce(), domainRuns: [verdict(), verdict(pre)] },
+    agents: 2, degraded: [], fixRounds: 1, resolved: [{ ...blockFinding, gate: ARCH, round: 1 }], preExisting: [{ ...pre, gate: 'domain' }] },
 ]
 
-for (const row of externalRows) {
+for (const row of reviewRows) {
   const { result, labels, prompts } = await run(row.opts)
   assert.equal(result.ok, true, row.name)
-  assert.equal(result.reviewers.includes('external'), row.reviewer, `${row.name}: reviewers`)
-  assert.equal(labels.filter((l) => l.includes(':external')).length, row.agents, `${row.name}: external agents`)
-  assert.deepEqual(Object.keys(prompts).filter((l) => prompts[l].includes(`| ${cmd}`) && prompts[l].includes('set -o pipefail;')), row.prompts, `${row.name}: command runs`)
+  if (row.agents) assert.equal(labels.filter((l) => l.includes(ARCH)).length, row.agents, `${row.name}: architect agents`)
   assert.deepEqual(result.degraded, row.degraded, row.name)
   assert.equal(result.fixRounds, row.fixRounds, row.name)
   assert.deepEqual(result.resolved, row.resolved, row.name)
@@ -276,30 +262,30 @@ for (const row of externalRows) {
   assert.equal(result.doneWhen, row.doneWhen || '', `${row.name}: doneWhen`)
   if (row.fixGate) assert.deepEqual(labels.filter((l) => /^(fix|gate):/.test(l)), row.fixGate, `${row.name}: fix and gate runs`)
   assert.ok(!labels.some((l) => l.startsWith('re-review:')) || row.fixRounds, `${row.name}: no re-review`)
-  if (row.fixdiff) assert.deepEqual(labels.filter((l) => /^fixdiff:(domain|external)/.test(l)), row.fixdiff, `${row.name}: fix-diff reviews`)
+  if (row.fixdiff) assert.deepEqual(labels.filter((l) => /^fixdiff:(domain|dream-team:architect-reviewer)/.test(l)), row.fixdiff, `${row.name}: fix-diff reviews`)
   console.log(`PASS ${row.name}`)
 }
 
-const stuck = { summary: '', findings: [extFinding], resolved: [] }
+const stuck = { summary: '', findings: [blockFinding], resolved: [] }
 const handBackRows = [
-  { name: 'hand-back carries untracked paths', opts: { status: ['?? coverage.out'], externalRuns: [{ ran: true, summary: '', findings: [extFinding] }, stuck, stuck, stuck] },
+  { name: 'hand-back carries untracked paths', opts: { status: ['?? coverage.out'], archRuns: [{ summary: '', findings: [blockFinding] }, stuck, stuck, stuck] },
     untracked: ['coverage.out'], dead: [] },
-  { name: 'dead re-review keeps its findings and is re-reviewed', opts: { externalRuns: [{ ran: true, summary: '', findings: [extFinding] }] },
-    untracked: [], dead: ['external'] },
-  { name: 'held dispute hands back', opts: { externalRuns: [{ ran: true, summary: '', findings: [extFinding] }, stuck],
+  { name: 'dead re-review keeps its findings and is re-reviewed', opts: { archRuns: [{ summary: '', findings: [blockFinding] }] },
+    untracked: [], dead: [ARCH] },
+  { name: 'held dispute hands back', opts: { archRuns: [{ summary: '', findings: [blockFinding] }, stuck],
     domainRuns: [verdict(question, pre)], fixes: [{ committed: false, addressed: [], disputed: [dispute], summary: '' }] }, untracked: [], dead: [],
     questions: [{ ...question, gate: 'domain' }], preExisting: [{ ...pre, gate: 'domain' }] },
 ]
 
 for (const row of handBackRows) {
-  const { result, labels } = await run({ externalReview: cmd, ...row.opts })
+  const { result, labels } = await run({ ...row.opts })
   assert.equal(result.handBack, true, row.name)
-  assert.deepEqual(result.blocking, [{ ...extFinding, gate: 'external' }], `${row.name}: blocking`)
+  assert.deepEqual(result.blocking, [{ ...blockFinding, gate: ARCH }], `${row.name}: blocking`)
   assert.deepEqual(result.deadReviewers, row.dead, `${row.name}: deadReviewers`)
   assert.deepEqual(result.untrackedPaths, row.untracked, `${row.name}: untrackedPaths`)
   assert.deepEqual(result.questions, row.questions || [], `${row.name}: questions`)
   assert.deepEqual(result.preExisting, row.preExisting || [], `${row.name}: preExisting`)
-  assert.ok(!labels.some((l) => l.startsWith('review:external:retry')), `${row.name}: no full-review retry`)
+  assert.ok(!labels.some((l) => l.startsWith(`review:${ARCH}:retry`)), `${row.name}: no full-review retry`)
   console.log(`PASS ${row.name}`)
 }
 
@@ -396,10 +382,10 @@ async function runMeta(children, { fail = [], conflicts = {}, stale = {}, badWor
 const before = (events, a, b) => events.indexOf(a) >= 0 && events.indexOf(a) < events.indexOf(b)
 const metaRows = [
   { name: 'meta: blocked child starts after its blocker lands, two at once', children: [child('13', ['11']), child('12', [], { notes: 'keep 5' }), child('11')],
-    opts: { extra: { externalReview: 'ext-cmd', notes: 'shared' }, red: { 11: 'FAIL a', 13: 'FAIL c' } },
+    opts: { extra: { notes: 'shared' }, red: { 11: 'FAIL a', 13: 'FAIL c' } },
     order: ['11', '12', '13'], bases: ['base0', 'base0', 'land11'], ontos: ['base0', 'land11', 'land12'], ok: true, done: ['11', '12', '13'], failed: [], skipped: [],
     together: ['11', '12'], after: [['land 11', 'start 13']], reviewBody: ['#11', '#12', '#13'],
-    kidNotes: { 11: 'shared', 12: 'shared\nkeep 5' }, reviewNotes: 'shared\n#12: keep 5', externalReview: 'ext-cmd', redEvidence: '#11: FAIL a\n#13: FAIL c' },
+    kidNotes: { 11: 'shared', 12: 'shared\nkeep 5' }, reviewNotes: 'shared\n#12: keep 5', redEvidence: '#11: FAIL a\n#13: FAIL c' },
   { name: 'meta: three independent children, no more than two at once', children: [child('11'), child('12'), child('13')],
     order: ['11', '12', '13'], bases: ['base0', 'base0', 'land11'], ontos: ['base0', 'land11', 'land12'], ok: true, done: ['11', '12', '13'], failed: [], skipped: [],
     together: ['11', '12'], after: [['end 11', 'start 13']], reviewBody: ['#11', '#12', '#13'] },
@@ -460,7 +446,6 @@ for (const row of metaRows) {
   assert.deepEqual(kids.map((c) => c.base), row.bases, `${row.name}: bases`)
   assert.deepEqual(ontos, row.ontos, `${row.name}: each landing rebases onto the one before`)
   assert.deepEqual(removes.sort(), row.removes || [...new Set(kids.map((c) => c.issue))].sort().map((i) => `remove:#${i}`), `${row.name}: worktrees removed`)
-  assert.ok(kids.every((c) => !c.externalReview), `${row.name}: no externalReview per child`)
   for (const [id, notes] of Object.entries(row.kidNotes || {})) assert.equal(kids.find((c) => c.issue === id).notes, notes, `${row.name}: #${id} notes`)
   assert.equal(result.ok, row.ok, row.name)
   assert.deepEqual(result.children.map((c) => c.issue), row.done, `${row.name}: children`)
@@ -476,7 +461,6 @@ for (const row of metaRows) {
     for (const id of ['#11', '#12', '#13']) assert.equal(reviews[0].body.includes(id), row.reviewBody.includes(id), `${row.name}: review body ${id}`)
     if (row.reviewStage) assert.equal(result.review.stage, row.reviewStage, `${row.name}: review stage`)
     if (row.reviewNotes) assert.equal(reviews[0].notes, row.reviewNotes, `${row.name}: review notes`)
-    if (row.externalReview) assert.equal(reviews[0].externalReview, row.externalReview, `${row.name}: review externalReview`)
     if (row.redEvidence) assert.equal(reviews[0].redEvidence, row.redEvidence, `${row.name}: review redEvidence`)
   } else {
     assert.equal(reviews.length, 0, `${row.name}: no review`)
