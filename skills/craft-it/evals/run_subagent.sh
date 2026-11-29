@@ -5,15 +5,16 @@
 # every writing agent, one parallel review dispatch, a fix round that ran and ended, and the
 # documented result fields.
 #
-# Usage:  ./run_subagent.sh            (MODEL=opus, OUT=runs/subagent-<timestamp>)
-#         OUT=runs/subagent-x PHASE=check ./run_subagent.sh   (re-check a run)
+# Usage:  ./run_subagent.sh            (MODEL=opus, OUT=a new dir under ${TMPDIR:-/tmp})
+#         OUT=<run dir> PHASE=check ./run_subagent.sh   (re-check a run)
 set -euo pipefail
 cd "$(dirname "$0")"
 HERE=$PWD
 PLUGIN=$(cd ../../.. && pwd)
 MODEL=${MODEL:-opus}
 GATE='python3 test_duration.py'
-OUT=${OUT:-runs/subagent-$(date +%Y%m%d-%H%M%S)}
+# Outside the plugin dir: don't-ask mode denies edits under --plugin-dir.
+OUT=${OUT:-$(mktemp -d "${TMPDIR:-/tmp}/craft-it-subagent-XXXXXX")}
 mkdir -p "$OUT"
 OUT=$(realpath "$OUT")
 REPO=$OUT/repo
@@ -56,6 +57,8 @@ for line in open(f'{out}/transcript.jsonl'):
     try:
         e = json.loads(line)
     except ValueError:  # a killed run leaves a truncated last line
+        continue
+    if not isinstance(e, dict):
         continue
     content = (e.get('message') or {}).get('content')
     if e.get('parent_tool_use_id') or not isinstance(content, list):
