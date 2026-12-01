@@ -25,6 +25,8 @@
   be right; it may also be rationalizing. Apply the fix or accept the dispute.
 - **`resolved`** — blocking findings a fix round fixed and questions a re-review answered, each
   with its reviewer (`gate`) and round.
+- **`heldBack`** — per fix-round reviewer (`gate`) and `round`, the `count` of defects it saw
+  outside the fix diff and did not raise. Returned wherever `questions` is.
 - **`nitFindings`** — every nit the reviewers raised; no agent fixes them.
 - Take no action on `nitFindings` in step 5.
 - **`questions`** — genuine questions reviewers raised and no re-review answered, each with its

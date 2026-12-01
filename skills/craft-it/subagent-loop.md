@@ -82,10 +82,10 @@ Each round, numbered from 1:
      `RE_REVIEW_SCHEMA`; a dead one gets the fix it missed.
    - Each dead reviewer with no findings → its stage-5 prompt again.
    - Each other live reviewer, when the fixer committed → `fixDiffPrompt` on the fix diff only,
-     `VERDICT_SCHEMA`.
+     `FIX_DIFF_SCHEMA`.
 9. Merge the replies as `<loop>`'s round does: `findings` plus `added` replace a re-reviewer's
    verdict, its blocking `resolved` entries and answered questions go to `resolved` with the
-   round.
+   round, and a non-zero `heldBack` goes to `heldBack` with the reviewer and round.
 10. A re-review with no result → that reviewer is dead and keeps its findings; a fix-diff review
     with no result keeps its pass.
 11. The fixer addressed nothing, disputed something, and a re-review that returned still holds a

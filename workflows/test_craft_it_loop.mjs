@@ -147,6 +147,8 @@ const promptRows = [
     opts: { domainRuns: [verdict({ severity: 'question', description: 'should a timeout count as a retry?' }, worsened), { summary: '', findings: [], resolved: [{ ...worsened, finding: 1 }] }] } },
   { name: 're-review reads the fix diff', label: `re-review:${ARCH}:r1`, rule: '`git diff gate1..HEAD`', opts: archOnce() },
   { name: 'passed reviewer reviews the fix diff', label: 'fixdiff:dream-team:sre-engineer:r1', rule: '`git diff gate1..HEAD`', opts: archOnce() },
+  { name: 'fix-diff review counts what it held back', label: 'fixdiff:dream-team:sre-engineer:r1', rule: 'Return under heldBack', required: 'heldBack', opts: archOnce() },
+  { name: 're-review counts what it held back', label: `re-review:${ARCH}:r1`, rule: 'Return under heldBack', required: 'heldBack', opts: archOnce() },
   { name: 'fix-diff nit stays out of the next fix round', label: 'fix:#1:r2', rule: 'Fix round 2', absent: 'rename n', opts: fixDiffBlocks() },
   { name: 're-review reads the diff through git', label: `re-review:${ARCH}:r1`, rule: '`git diff abc1234..HEAD`', opts: archOnce() },
   { name: 'round-2 fix diff starts at the round-1 fix', label: `fixdiff:${ARCH}:r2`, rule: '`git diff gate2..HEAD`', opts: fixDiffBlocks() },
@@ -159,7 +161,8 @@ for (const row of promptRows) {
   assert.equal(result.ok, true, row.name)
   assert.ok(prompts[row.label].includes(row.rule), row.name)
   if (row.absent) assert.ok(!prompts[row.label].includes(row.absent), `${row.name}: no ${row.absent}`)
-  if ('schemaNits' in row) assert.equal('nits' in schemas[row.label].properties, row.schemaNits, `${row.name}: nits in schema`)
+  if (row.required) assert.ok(schemas[row.label].required.includes(row.required), `${row.name}: ${row.required} required`)
+  if ('schemaNits' in row)assert.equal('nits' in schemas[row.label].properties, row.schemaNits, `${row.name}: nits in schema`)
   if (row.preExistingIn) {
     const item = schemas[row.label].properties[row.preExistingIn].items.properties
     assert.ok('preExisting' in item, `${row.name}: preExisting in schema`)
@@ -243,6 +246,11 @@ const reviewRows = [
     opts: { domainRuns: [verdict(worsened, question), { summary: '', findings: [], resolved: [{ ...worsened, finding: 1 }] }] },
     degraded: [], fixRounds: 1,
     resolved: [{ ...worsened, gate: 'domain', round: 1 }], questions: [{ ...question, gate: 'domain' }] },
+  { name: 'held-back counts from a re-review and a fix-diff review are returned',
+    opts: { archRuns: [{ summary: '', findings: [blockFinding] }, { summary: '', findings: [], resolved: [blockFinding], heldBack: 2 }],
+      domainRuns: [verdict(), { ...verdict(), heldBack: 1 }] },
+    agents: 2, degraded: [], fixRounds: 1, resolved: [{ ...blockFinding, gate: ARCH, round: 1 }],
+    heldBack: [{ gate: ARCH, round: 1, count: 2 }, { gate: 'domain', round: 1, count: 1 }] },
   { name: 'pre-existing finding from a fix-diff review is returned, not fixed', opts: { ...archOnce(), domainRuns: [verdict(), verdict(pre)] },
     agents: 2, degraded: [], fixRounds: 1, resolved: [{ ...blockFinding, gate: ARCH, round: 1 }], preExisting: [{ ...pre, gate: 'domain' }] },
 ]
@@ -256,6 +264,7 @@ for (const row of reviewRows) {
   assert.deepEqual(result.resolved, row.resolved, row.name)
   assert.deepEqual(result.questions, row.questions || [], `${row.name}: questions`)
   assert.deepEqual(result.preExisting, row.preExisting || [], `${row.name}: preExisting`)
+  assert.deepEqual(result.heldBack, row.heldBack || [], `${row.name}: heldBack`)
   for (const f of row.preExisting || []) assert.ok(!Object.keys(prompts).some((l) => /^(fix|re-review):/.test(l) && prompts[l].includes(f.description)), `${row.name}: pre-existing finding kept out of the fix loop`)
   assert.ok(!('nitFix' in result), `${row.name}: no nitFix`)
   assert.deepEqual(result.nitFindings, row.nitFindings || [], `${row.name}: nitFindings`)
