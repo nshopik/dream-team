@@ -459,6 +459,8 @@ The report carries only what the user must know or act on.
 - Give each pipeline failure step 7 acts on one `**Pipeline:**` line in a follow-up message: the
   job, real or flake, and the fix commit.
 - Name each reviewer that could not check something, and the check you ran in its place.
+- `heldBack` non-empty → one `**Held back:**` bullet: the summed `count` and the reviewers, as
+  defects seen outside the fix diffs and not raised.
 - Stopped at triage or on a step-5 question → say what is blocking and stop there.
 - Leave out nits and reviewer verdicts with no finding.
 - Leave out `gateCommands` entries that passed and a summary of the change: the MR carries it.

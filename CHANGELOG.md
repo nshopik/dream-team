@@ -16,6 +16,7 @@ All notable changes to this plugin are documented in this file. The format is ba
 
 - **Breaking:** `craft-it` and `assemble-meta` no longer run an external reviewer; the `External reviewer:` line in `CLAUDE.md` or `AGENTS.md` configures `external-review` instead.
 - `qa-review` prints each finding's status icon right after its ID.
+- `craft-it` reports how many defects its fix-round reviewers saw outside the fix diffs and did not raise, per reviewer, in a `heldBack` result field and a `Held back:` report line.
 - `craft-it` ends with its fixed report layout and keeps the closing line when it is the whole report.
 - `brainstorm`, `scope-issue`, `scope-spec`, `craft-it`, `assemble-meta`, `setup-dream-team`, `triage-issue`, `cut-milestones`, `qa-review` and `milestone-close` ask their questions with AskUserQuestion on Claude Code, and in chat in one fixed numbered layout with a recommended answer each on other harnesses or when the user's `CLAUDE.md` or `AGENTS.md` asks for it.
 

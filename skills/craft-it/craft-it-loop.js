@@ -114,14 +114,22 @@ const VERDICT_SCHEMA = {
   },
 }
 
+const HELD_BACK = { type: 'integer', minimum: 0, description: 'defects you saw outside the fix diff and did not raise' }
+const FIX_DIFF_SCHEMA = {
+  ...VERDICT_SCHEMA,
+  required: [...VERDICT_SCHEMA.required, 'heldBack'],
+  properties: { ...VERDICT_SCHEMA.properties, heldBack: HELD_BACK },
+}
+
 // Re-reviewers reword findings, so a resolved one is named by the reviewer,
 // by its number in the prompt, not diffed out of its prior verdict.
 const FINDING_ITEM = VERDICT_SCHEMA.properties.findings.items
 const RE_REVIEW_SCHEMA = {
   ...VERDICT_SCHEMA,
-  required: [...VERDICT_SCHEMA.required, 'resolved'],
+  required: [...VERDICT_SCHEMA.required, 'resolved', 'heldBack'],
   properties: {
     ...VERDICT_SCHEMA.properties,
+    heldBack: HELD_BACK,
     resolved: {
       type: 'array',
       description: 'your prior findings the current branch now fixes or answers',
@@ -326,7 +334,7 @@ function domainPrompt() {
   ].join('\n')
 }
 
-const fixDiffRule = (sha) => `Review the fix diff, \`git diff ${sha}..HEAD\`: raise a new finding only on a line it adds or changes or on a defect it newly reaches or worsens, and none elsewhere — a fresh sweep each round makes this loop never converge.`
+const fixDiffRule = (sha) => `Review the fix diff, \`git diff ${sha}..HEAD\`: raise a new finding only on a line it adds or changes or on a defect it newly reaches or worsens, and none elsewhere — a fresh sweep each round makes this loop never converge. Return under heldBack how many defects you saw outside it and did not raise.`
 
 function reReviewPrompt(prior, fix, sha, round) {
   return [
@@ -496,7 +504,9 @@ gates.forEach((g, i) => record(g, initial[i]))
 
 const disputes = []
 const resolved = []
-const carried = { disputes, resolved, questions, preExisting }
+const heldBack = []
+const carried = { disputes, resolved, questions, preExisting, heldBack }
+const holdBack = (g, v) => { if (v.heldBack) heldBack.push({ gate: g.key, round, count: v.heldBack }) }
 const outstanding = () => gates.flatMap((g) => blockingOf(state.get(g.key)).map((f) => ({ ...f, gate: g.key })))
 const deadGates = () => gates.filter((g) => state.get(g.key).dead)
 const handBack = (reason) => result({
@@ -567,7 +577,7 @@ while (true) {
     ...passed.map((g) => () => agentR(fixDiffPrompt(g, fix, fixDiff, round), {
       label: `fixdiff:${g.key}:r${round}`,
       phase: 'Fix',
-      schema: VERDICT_SCHEMA,
+      schema: FIX_DIFF_SCHEMA,
       ...reviewerRoster(g.type),
     })),
   ])
@@ -577,6 +587,7 @@ while (true) {
     if (!v) return state.set(g.key, prev.dead ? prev : { ...prev, dead: true, fix, fixDiff })
     const added = { findings: v.added || [] }
     state.set(g.key, { ...v, findings: [...v.findings, ...added.findings] })
+    holdBack(g, v)
     const prior = priors.get(g.key)
     const answered = new Set()
     for (const f of v.resolved) {
@@ -593,7 +604,7 @@ while (true) {
   // A dead fix-diff review keeps the gate's pass: a full retry is the fresh sweep this loop avoids.
   passed.forEach((g, i) => {
     const v = again[reReviewed.length + retry.length + i]
-    if (v) record(g, v)
+    if (v) { record(g, v); holdBack(g, v) }
     else log(`Review: ${g.key} fix-diff review produced no verdict — kept its pass`)
   })
 
