@@ -1,4 +1,5 @@
 import json
+import re
 from pathlib import Path
 
 
@@ -30,7 +31,7 @@ roles = {plugin_root / path for path in claude["agents"]}
 assert role_dir.parent in skills
 assert roles == set(role_dir.glob("*.md"))
 assert {role.stem for role in roles} == {
-    "architect-reviewer", "docs-editor", "docs-reviewer", "lab-runner",
+    "architect-reviewer", "docs-editor", "docs-reviewer",
     "performance-engineer", "sre-engineer", "test-coverage-reviewer",
 }
 for role in ("docs-editor", "docs-reviewer"):
@@ -38,6 +39,10 @@ for role in ("docs-editor", "docs-reviewer"):
         path = role_dir.parent / "references" / ref
         assert path.is_file()
         assert str(path.relative_to(plugin_root)) in (role_dir / f"{role}.md").read_text()
+
+# lab-runner runs on Codex and pi too, so it names no Claude-Code-only tool.
+lab_runner = (plugin_root / "skills/lab-runner/SKILL.md").read_text()
+assert not re.search(r"run_in_background|\bMonitor\b|\bAgent\b|\bBash\b", lab_runner)
 
 assert codex["version"] == claude["version"] == read(repo / "package.json")["version"]
 assert "allow_implicit_invocation: false" in (role_dir / "openai.yaml").read_text()

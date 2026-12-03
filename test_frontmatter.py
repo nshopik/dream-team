@@ -11,7 +11,7 @@ import sys
 
 with open('.claude-plugin/plugin.json') as manifest:
     agents = {p.removeprefix('./') for p in json.load(manifest)['agents']}
-WRITERS = {'docs-editor.md', 'lab-runner.md'}
+WRITERS = {'docs-editor.md'}
 bad = []
 for path in sorted(agents.union(glob.glob('skills/*/SKILL.md'))):
     head = open(path).read().split('---')[1]

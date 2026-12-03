@@ -39,9 +39,10 @@ before going further: it carries that host's API workarounds and label conventio
 </forge_tooling>"""
 
 LAB = """<lab_host>
-About to ssh. If this is a lab / test-lab host, dispatch `dream-team:lab-runner`
-instead of running ssh here; it picks the host from the repo's CLAUDE.md. Never
-carry a hostname over from another project or a prior session.
+About to ssh. If this is a lab / test-lab host, dispatch a generic subagent told to
+load the `lab-runner` skill instead of running ssh here; the skill picks the host
+from the repo's CLAUDE.md, CLAUDE.local.md or AGENTS.md. Never carry a hostname over from
+another project or a prior session.
 </lab_host>"""
 
 PROSE = """<prose_style>
@@ -177,11 +178,7 @@ def fired(session, name):
 
 def emit(event, text):
     if CODEX:
-        role = os.path.join(os.path.dirname(os.path.realpath(__file__)),
-                            '../skills/qa-review/agents/lab-runner.md')
-        role = os.path.normpath(role)
-        text = (text.replace('/dream-team:setup-dream-team', '$dream-team:setup-dream-team')
-                .replace('`dream-team:lab-runner`', f'a subagent with the prompt from `{role}`'))
+        text = text.replace('/dream-team:setup-dream-team', '$dream-team:setup-dream-team')
     print(json.dumps({"hookSpecificOutput": {"hookEventName": event, "additionalContext": text}}))
 
 

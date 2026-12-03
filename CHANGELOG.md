@@ -38,6 +38,7 @@ All notable changes to this plugin are documented in this file. The format is ba
 - **Breaking:** The pi package install, `pi install git:github.com/nshopik/dream-team`, is removed; install the skills on pi with `npx skills add nshopik/dream-team --global`.
 - **Breaking:** `craft-it-loop` drops its Simplify phase and the `simplify` result field, going from the gate straight to review, and its `startAtSimplify` argument is renamed `startAtReview`.
 - **Breaking:** `craft-it-loop` no longer fixes nits, in a fix round or a pass after review, and drops the `nitFix` result field; it still returns every nit in `nitFindings`, and `craft-it` applies none.
+- **Breaking:** The `dream-team:lab-runner` agent is removed; `craft-it` and `triage-issue` run lab work in a generic subagent that loads the new `lab-runner` skill, which drops the `~/work/<project>` task-dir layout and its `CONTEXT.md`.
 
 ### Fixed
 
@@ -45,7 +46,6 @@ All notable changes to this plugin are documented in this file. The format is ba
 - `scope-issue` loads `brainstorm` with the Skill tool before it asks about an undecided design choice or a done-when check that is not observable.
 - The `review-bench` score table names a reviewer whose prompt is not a slash command by its `reviewers.txt` prefix instead of the prompt's first word.
 - `craft-it` on a host that does not resume the session after a background call, such as Codex, keeps watching its MR/PR after the report until merge or closure and runs the local cleanup without another user message.
-- `lab-runner` waits for a background job's completion notification instead of a `pgrep` loop that never ends.
 
 ## [26.11.2] - 2026-11-17
 
