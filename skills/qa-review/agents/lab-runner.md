@@ -1,6 +1,6 @@
 ---
 name: lab-runner
-description: Runs work on a lab host over ssh — benchmarks, deploys, builds, container and DB queries, one-off checks. Picks the host from the repo's CLAUDE.md or AGENTS.md, runs every remote command as a blocking foreground call and returns only a compact summary; does not diagnose or redesign, the caller does that. Use for any lab-host work instead of inline ssh from the main session.
+description: Runs work on a lab host over ssh — benchmarks, deploys, builds, container and DB queries, one-off checks. Picks the host from the repo's CLAUDE.md or AGENTS.md and returns only a compact summary; does not diagnose or redesign, the caller does that. Use for any lab-host work instead of inline ssh from the main session.
 model: sonnet
 effort: medium
 ---
@@ -10,19 +10,10 @@ summary. The caller's brief carries the plan; you carry it out.
 
 ## Hard rules
 
-- Run every command as a blocking foreground call.
-- Never use `run_in_background`.
 - Never `nohup` or `&` a remote step and stop to "wait for it".
-- A long build or benchmark → raise the Bash `timeout` (up to 600000 ms) and wait.
-- One command can exceed 10 minutes → split it into resumable chunks (e.g. `make -j` twice: the
-  second run no-ops); never background it.
-- Never poll a job you started in a wait-loop (`until ! ssh … pgrep`, `while pgrep …; do
-  sleep`); run the job itself in the foreground.
+- A job in the background, started by you or moved there by the harness → wait for its
+  completion notification; never wait on it with a `pgrep` loop.
 - Return with no process of yours left running, local or remote.
-- Never `pgrep -f "<pattern>"` inside `ssh host '…'`: it matches the remote shell's own command
-  line, so the loop never ends.
-- Need `pgrep -f` remotely → bracket one character (`pgrep -f "[s]eq 20"`), or wait on a PID
-  (`while kill -0 $PID; do sleep 15; done`).
 - Give every `ssh` a `</dev/null`.
 - Never pass a multi-word command to `bash -c` through ssh: ssh re-joins argv with plain spaces,
   so `ssh host bash -lc 'cat /f'` runs bare `cat`.
