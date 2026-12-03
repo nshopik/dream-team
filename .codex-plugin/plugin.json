@@ -9,6 +9,7 @@
     "./skills/craft-it/",
     "./skills/cut-milestones/",
     "./skills/external-review/",
+    "./skills/lab-runner/",
     "./skills/milestone-close/",
     "./skills/qa-review/",
     "./skills/scope-commit/",

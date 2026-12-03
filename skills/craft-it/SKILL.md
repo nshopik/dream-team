@@ -26,8 +26,9 @@ light-tier issue's edit with its decision record, and a research note the user a
 **Lab work is yours, not the workflow's.** Loop agents, from the workflow or the subagent loop,
 never ssh to a lab host. Anything the issue or the repo's `CLAUDE.md` or `AGENTS.md` needs run on
 a lab host — a measurement the issue asks for, a test that needs root, a perf gate — you dispatch
-after the workflow returns (step 5), through `dream-team:lab-runner`. A light-tier issue has lab work only when it asks for a
-measurement or its bug reproduces there (step 2a). No lab host named → there is no lab work. Say
+after the workflow returns (step 5), through a `general-purpose` subagent told to load the
+`lab-runner` skill. A light-tier issue has lab work only when it asks for a measurement or its
+bug reproduces there (step 2a). No lab host named → there is no lab work. Say
 so in the workflow's `notes` so the implementer does not try, and does not report it as an
 assumption.
 
@@ -256,7 +257,7 @@ what to do with it.
 - **Lab steps** — once the result is `ok`, run the lab work on the branch head. Treat a lab failure
   like a red `gateCommands` run: fix it before the MR, or hand the branch back. Put measured
   numbers in the MR description, or in the hand-back comment when no MR opens.
-- Before dispatching `dream-team:lab-runner`, tell the user its rough time to completion, from
+- Before dispatching the lab subagent, tell the user its rough time to completion, from
   the run count and each run's expected length.
 - Post the disputes you settle, each with which way and why, in one comment on the issue.
 

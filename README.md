@@ -97,6 +97,8 @@ walkthrough is in [`WORKFLOW.md`](skills/ask-team/WORKFLOW.md).
   bump, CHANGELOG move, then a tag, pushed when the version is the argument, else offered.
 - **[build-rules](skills/build-rules/SKILL.md)**: the build rules a code change follows, loaded
   before the first edit and by `craft-it-loop`'s implementer and fixers.
+- **[lab-runner](skills/lab-runner/SKILL.md)**: the rules for work on a lab host, loaded by a
+  dispatched subagent that returns a compact summary.
 - **[scope-commit](skills/scope-commit/SKILL.md)**: commit messages in
   [Scoped Commits](https://scopedcommits.com/) format.
 - **[scope-mr](skills/scope-mr/SKILL.md)**: MR/PR descriptions.
@@ -121,8 +123,6 @@ The reviewer agents review a diff or paths, read-only.
   facts or builds.
 - **[docs-reviewer](skills/qa-review/agents/docs-reviewer.md)**: stale docs, style breaks and
   AI-writing patterns.
-- **[lab-runner](skills/qa-review/agents/lab-runner.md)**: does work on a lab host and returns a
-  compact summary.
 - **[performance-engineer](skills/qa-review/agents/performance-engineer.md)**: performance cost.
 - **[sre-engineer](skills/qa-review/agents/sre-engineer.md)**: failure behaviour.
 - **[test-coverage-reviewer](skills/qa-review/agents/test-coverage-reviewer.md)**: test gaps.

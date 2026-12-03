@@ -59,12 +59,10 @@ One issue per invocation.
 
 - The issue reports a bug → reproduce it from the reporter's steps on the default branch,
   locally first.
-- It needs a lab host the project's `CLAUDE.md` or `AGENTS.md` names → run it through
-  `dream-team:lab-runner`.
-- Without the named lab-runner → dispatch per the host lines at the top of qa-review's
+- It needs a lab host the project's `CLAUDE.md` or `AGENTS.md` names → run it through a
+  generic subagent told to load the `lab-runner` skill.
+- Outside Claude Code → dispatch that subagent per the host lines at the top of qa-review's
   advertised `SKILL.md`.
-- Without the named lab-runner → use the `role-fallback.md` file in qa-review's base
-  directory, beside its advertised `SKILL.md`.
 - Record one verdict: confirmed, with the code path; not reproduced; or not enough detail.
 
 ## 4. Facts only the reporter knows

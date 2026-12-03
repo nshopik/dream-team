@@ -10,7 +10,6 @@
     "./skills/qa-review/agents/architect-reviewer.md",
     "./skills/qa-review/agents/docs-editor.md",
     "./skills/qa-review/agents/docs-reviewer.md",
-    "./skills/qa-review/agents/lab-runner.md",
     "./skills/qa-review/agents/performance-engineer.md",
     "./skills/qa-review/agents/sre-engineer.md",
     "./skills/qa-review/agents/test-coverage-reviewer.md"
