@@ -1,18 +1,14 @@
 # Codex reviewer commands
 
-The command for the `codex` reviewer, per host. Both prompts ask for the findings legend in
-[`SKILL.md`](SKILL.md).
+The command for the `codex` reviewer, per host. Both send [`prompt.md`](prompt.md) as the prompt.
+
+- Replace `<skill-dir>` with this skill's base directory, as the harness prints it.
 
 ## Any host but Codex CLI
 
 ```sh
 codex --ask-for-approval never exec --sandbox read-only --ephemeral \
-  'Review the diff on stdin. Look for what breaks under stress: untrusted or malformed input,
-  partial failure and half-done setup or teardown, timeouts and deadlines, restarts, concurrency,
-  and zero, empty or maximum values. Report only what you can point to in the code. Write each
-  finding as one "-" bullet: one emoji for its severity (🔴 critical, 🟡 important, 🔵 nit,
-  ❓ question), then file:line, why it breaks and the fix, tersely. List the 🔴 findings first,
-  then 🟡, 🔵 and ❓.'
+  "$(cat '<skill-dir>/prompt.md')"
 ```
 
 - Take the model from the `model:` line of its stderr header.
@@ -20,12 +16,7 @@ codex --ask-for-approval never exec --sandbox read-only --ephemeral \
 ## Codex CLI
 
 ```sh
-claude -p 'Review the diff on stdin. Look for what breaks under stress: untrusted or malformed
-  input, partial failure and half-done setup or teardown, timeouts and deadlines, restarts,
-  concurrency, and zero, empty or maximum values. Report only what you can point to in the code.
-  Write each finding as one "-" bullet: one emoji for its severity (🔴 critical, 🟡 important,
-  🔵 nit, ❓ question), then file:line, why it breaks and the fix, tersely. List the 🔴 findings
-  first, then 🟡, 🔵 and ❓.' \
+claude -p "$(cat '<skill-dir>/prompt.md')" \
   --output-format json \
   --strict-mcp-config --setting-sources project --disable-slash-commands --tools Read,Grep,Glob
 ```

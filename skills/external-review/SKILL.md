@@ -29,7 +29,9 @@ read-only: the findings are the deliverable, and acting on them is the user's ca
   skipped: no reviewer configured.
 - The reviewer is `codex` → read [`codex.md`](codex.md) and take its command for this host.
 - Any other reviewer → take it as the command: a shell command that reads the diff on stdin and
-  prints findings on stdout in the findings legend below.
+  prints findings on stdout in the [findings legend](#findings-legend).
+- A custom command may read the review prompt from the file `EXTERNAL_REVIEW_PROMPT_FILE` names,
+  or ignore it.
 
 ## 2. Run it
 
@@ -42,11 +44,15 @@ read-only: the findings are the deliverable, and acting on them is the user's ca
    the base branch.
 6. `command -v` does not find the command's first word that is not a `NAME=value` assignment →
    stop and report the review skipped: `<word>` not on PATH.
-7. Run `git diff <base>..HEAD | <command>` once, from the repo root, as one Bash call with a
+7. `test -r '<skill-dir>/prompt.md'` fails, `<skill-dir>` being this skill's base directory as
+   the harness prints it → stop and report the review skipped: prompt.md not found.
+8. The reviewer is a custom command → start the Bash call with
+   `export EXTERNAL_REVIEW_PROMPT_FILE='<skill-dir>/prompt.md';`.
+9. Run `git diff <base>..HEAD | <command>` once, from the repo root, as one Bash call with a
    10-minute timeout.
-8. It times out → stop and report the review skipped: timed out after 10 min; never retry it.
-9. The command exits non-zero → stop and report the review skipped, with the exit status, its
-   last stderr line and any output it printed, as [`codex.md`](codex.md) takes it for `codex`.
+10. It times out → stop and report the review skipped: timed out after 10 min; never retry it.
+11. The command exits non-zero → stop and report the review skipped, with the exit status, its
+    last stderr line and any output it printed, as [`codex.md`](codex.md) takes it for `codex`.
 
 ## 3. Report
 
@@ -61,7 +67,7 @@ so the user can tell whose findings they read:
 ```
 
 - Never rewrite or re-rank the reviewer's output.
-- The output ignores the findings legend → print it as it is.
+- The output ignores the [findings legend](#findings-legend) → print it as it is.
 - The reviewer is `codex` → name in **Reviewer:** the harness its command ran, `codex` or
   `claude`.
 - [`codex.md`](codex.md) gave the run's model → add it after the harness in parentheses.
@@ -76,9 +82,4 @@ so the user can tell whose findings they read:
 
 ## Findings legend
 
-The output contract for every reviewer; the `codex` prompts ask for it.
-
-- One `-` bullet per finding, opening with one emoji: 🔴 critical, 🟡 important, 🔵 nit,
-  ❓ question.
-- After the emoji: `file:line`, why it breaks and the fix, tersely.
-- The 🔴 findings first, then 🟡, 🔵 and ❓.
+The `Output:` part of [`prompt.md`](prompt.md) is the output contract for every reviewer.
