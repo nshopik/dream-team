@@ -21,6 +21,8 @@ the plan; diagnosis and redesign stay with the caller.
   sleep-wait.
 - Return with no process you started left running, local or remote.
 - Give every `ssh` a `</dev/null`.
+- An `ssh` that runs a job longer than a minute → prefix it with `timeout <expected run time plus
+  a margin>`.
 - Never pass a multi-word command to `bash -c` over ssh; ssh re-joins argv with plain spaces.
 - Need a multi-word remote command → write it as a script, `scp` it, run
   `ssh host bash /path/script.sh </dev/null`.
