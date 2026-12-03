@@ -121,8 +121,8 @@ The reviewer agents review a diff or paths, read-only.
   facts or builds.
 - **[docs-reviewer](skills/qa-review/agents/docs-reviewer.md)**: stale docs, style breaks and
   AI-writing patterns.
-- **[lab-runner](skills/qa-review/agents/lab-runner.md)**: does work on a lab host, running every
-  remote command in the foreground.
+- **[lab-runner](skills/qa-review/agents/lab-runner.md)**: does work on a lab host and returns a
+  compact summary.
 - **[performance-engineer](skills/qa-review/agents/performance-engineer.md)**: performance cost.
 - **[sre-engineer](skills/qa-review/agents/sre-engineer.md)**: failure behaviour.
 - **[test-coverage-reviewer](skills/qa-review/agents/test-coverage-reviewer.md)**: test gaps.
