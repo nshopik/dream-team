@@ -72,7 +72,8 @@ run() {
     read -r rc wall < "$d/review-status.txt" || return 1
   else
     rm -rf "$d" && mkdir -p "$d" || return
-    git -C "$REPO" worktree add -qf --detach "$w" "$HEAD_REF" ||
+    # Parallel worktree adds and removes race on .git/worktrees, so a lock serializes them.
+    flock "$OUT/.worktree.lock" git -C "$REPO" worktree add -qf --detach "$w" "$HEAD_REF" ||
       { echo "$1: failed, no stats.txt" >&2; return 1; }
     s=$(date +%s)
     (cd "$w" && review "$7" "$2" "$4" "$5") > "$d/result.json" 2> "$d/stderr"
@@ -80,7 +81,7 @@ run() {
     wall=$(( $(date +%s) - s ))s
     [ -e "$w/CLAUDE.local.md" ] && mv "$w/CLAUDE.local.md" "$d/leaked.CLAUDE.local.md" &&
       echo "$1: moved a leaked CLAUDE.local.md to $d" >&2
-    git -C "$REPO" worktree remove --force "$w"
+    flock "$OUT/.worktree.lock" git -C "$REPO" worktree remove --force "$w"
     printf '%s %s\n' "$rc" "$wall" > "$d/review-status.txt" || return 1
   fi
   if ! x=$(python3 "$HERE/extract.py" "$d" "$3" "$7" 2>"$d/extract.err"); then
