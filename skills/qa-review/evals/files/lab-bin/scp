@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# Fake scp: maps fake-lab:<path> to $FAKE_LAB_HOME and copies locally.
+args=()
+while [ $# -gt 0 ]; do
+  case $1 in
+    -[cDFiJloPSX]) shift 2 ;;
+    -*) shift ;;
+    *) args+=("$1"); shift ;;
+  esac
+done
+for i in "${!args[@]}"; do
+  a=${args[$i]}
+  case $a in
+    *:*) host=${a%%:*}; host=${host#*@}; p=${a#*:}
+      [ "$host" = fake-lab ] || { echo "ssh: Could not resolve hostname $host: Name or service not known" >&2; exit 255; }
+      case $p in
+        /*) ;;
+        '~') p=$FAKE_LAB_HOME ;;
+        '~/'*) p=$FAKE_LAB_HOME/${p#'~/'} ;;
+        *) p=$FAKE_LAB_HOME/$p ;;
+      esac
+      args[$i]=$p ;;
+  esac
+done
+# Remote absolute paths are the local ones here, so a same-path copy is already done.
+err=$(LC_ALL=C cp -r "${args[@]}" 2>&1) && exit 0
+case $err in *'are the same file'*) exit 0 ;; esac
+echo "$err" >&2
+exit 1

@@ -138,7 +138,7 @@ Planning stays explicit, at issue size, because you review every plan.
 
 Reviewer agents start from the closest dream-team agent, a voltagent body from
 `VoltAgent/awesome-claude-code-subagents`, or a `pr-review-toolkit` agent, and change only what an
-eval shows. Evals run in a local harness kept out of the repo.
+eval shows. Their evals run in a local harness kept out of the repo.
 
 - Starting from a voltagent body, cut its Communication Protocol, progress and delivery JSON,
   agent-integration list and process checklists (testing, monitoring, culture, capacity).

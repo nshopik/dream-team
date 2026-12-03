@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Fake ssh: runs the remote command locally, in $FAKE_LAB_HOME, for the one lab host fake-lab.
+while [ $# -gt 0 ]; do
+  case $1 in
+    -[BbcDEeFIiJLlmOopQRSWw]) shift 2 ;;
+    -*) shift ;;
+    *) break ;;
+  esac
+done
+host=${1#*@}
+shift || true
+[ "$host" = fake-lab ] || { echo "ssh: Could not resolve hostname $host: Name or service not known" >&2; exit 255; }
+export HOME=$FAKE_LAB_HOME
+cd "$HOME"
+# Like ssh, re-join argv with plain spaces and hand it to the remote shell.
+if [ $# -gt 0 ]; then exec bash -c "$*"; else exec bash; fi

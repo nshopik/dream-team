@@ -21,6 +21,7 @@ jobs:
             hooks/test_jit_context.py \
             scripts/test_codex_plugin.py \
             skills/craft-it/test_fold.py \
+            skills/qa-review/evals/test_run_lab_runner.py \
             skills/friction/test_friction.py \
             skills/scope-mr/scripts/test_diff_budget.py \
             skills/review-bench/test_extract.py \
