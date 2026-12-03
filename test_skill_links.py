@@ -86,5 +86,10 @@ codex = open('skills/external-review/codex.md').read()
 for host in ('Any host but Codex CLI', 'Codex CLI'):
     if not re.search(rf'^## {host}\n+```sh\n', codex, re.M):
         bad.append(f'skills/external-review/codex.md: no `## {host}` heading over a ```sh block')
+prompts = [' '.join(p.split()) for p in re.findall(r"```sh\n[^`]*?'([^']*)'", codex)]
+if len(prompts) != 2 or len(set(prompts)) != 1 or not all(e in prompts[0] for e in '🔴🟡🔵❓'):
+    bad.append('skills/external-review/codex.md: the two prompts differ or lack a legend emoji')
+if not re.search(r'^## Codex CLI\n+```sh\n[^`]*--output-format json', codex, re.M):
+    bad.append('skills/external-review/codex.md: `claude -p` lacks `--output-format json`')
 print('\n'.join(bad) or 'PASS skill links')
 sys.exit(1 if bad else 0)

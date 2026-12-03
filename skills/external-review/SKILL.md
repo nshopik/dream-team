@@ -29,7 +29,7 @@ read-only: the findings are the deliverable, and acting on them is the user's ca
   skipped: no reviewer configured.
 - The reviewer is `codex` → read [`codex.md`](codex.md) and take its command for this host.
 - Any other reviewer → take it as the command: a shell command that reads the diff on stdin and
-  prints findings on stdout.
+  prints findings on stdout in the findings legend below.
 
 ## 2. Run it
 
@@ -46,7 +46,7 @@ read-only: the findings are the deliverable, and acting on them is the user's ca
    10-minute timeout.
 8. It times out → stop and report the review skipped: timed out after 10 min; never retry it.
 9. The command exits non-zero → stop and report the review skipped, with the exit status, its
-   last stderr line and any stdout it printed.
+   last stderr line and any output it printed, as [`codex.md`](codex.md) takes it for `codex`.
 
 ## 3. Report
 
@@ -54,16 +54,31 @@ Print the reviewer's output as it gave it, after two bullets naming the reviewer
 so the user can tell whose findings they read:
 
 ```
-- **Reviewer:** `codex`
+- **Reviewer:** `codex (<model>)`
 - **Diff:** `<base short sha>..HEAD` against `<base branch>`
 
 <the reviewer's output, verbatim>
 ```
 
+- Never rewrite or re-rank the reviewer's output.
+- The output ignores the findings legend → print it as it is.
+- The reviewer is `codex` → name in **Reviewer:** the harness its command ran, `codex` or
+  `claude`.
+- [`codex.md`](codex.md) gave the run's model → add it after the harness in parentheses.
+- The model cannot be read → leave the parentheses out.
 - The review was skipped → print the two bullets, with **Skipped:** and the reason in place of
-  **Diff:**, followed by the reviewer's stdout, if any, verbatim.
+  **Diff:**, followed by the reviewer's output, if any, verbatim.
 
 ```
 - **Reviewer:** `codex`
 - **Skipped:** `codex` not on PATH
 ```
+
+## Findings legend
+
+The output contract for every reviewer; the `codex` prompts ask for it.
+
+- One `-` bullet per finding, opening with one emoji: 🔴 critical, 🟡 important, 🔵 nit,
+  ❓ question.
+- After the emoji: `file:line`, why it breaks and the fix, tersely.
+- The 🔴 findings first, then 🟡, 🔵 and ❓.
