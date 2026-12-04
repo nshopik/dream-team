@@ -11,6 +11,8 @@ All notable changes to this plugin are documented in this file. The format is ba
 - Dream Team installs as a Codex CLI plugin with `codex plugin marketplace add nshopik/dream-team` and `codex plugin add dream-team@dream-team`, with its skills and convention hooks.
 - pi, OpenCode and other harnesses the skills CLI supports install the skills with `npx skills add nshopik/dream-team --global`, and `craft-it`, `qa-review`, `milestone-close` and `triage-issue` dispatch through each host's subagent tool with the bundled role prompts.
 - The `external-review` skill reviews the current branch's diff against the default branch with Codex, or Claude Code when it runs on Codex, or with a custom command that reads the diff on stdin and may read the review prompt from the file `EXTERNAL_REVIEW_PROMPT_FILE` names, and prints the findings in the 🔴/🟡/🔵/❓ legend, most severe first, under the reviewer's harness and model, without changing anything; it takes the reviewer from its argument or from an `External reviewer:` line in `CLAUDE.md` or `AGENTS.md`.
+- `craft-it` has a doc tier for issues with the `documentation` label, which `scope-issue` adds when the deliverable is docs in the repo and `setup-dream-team` creates where it is missing: it writes the doc without the `craft-it-loop` workflow, reviews it with `docs-reviewer` and a doc lens that checks each claim against its cited source, the glossary, the spec template and the `## Done when` checks, and runs at most one fix round.
+- **Upgrade note:** Run `/dream-team:setup-dream-team` once in each project to create the `documentation` label where it is missing.
 
 ### Changed
 

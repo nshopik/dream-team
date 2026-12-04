@@ -20,8 +20,8 @@ You are the orchestrator. You read, triage, branch and ship. **You do not write 
 workflow's implementer does. Everything between the issue branch and the MR happens in dispatched
 agents, except the subagent loop's gate runs, which are yours. Your only edits are step 5's
 settled disputes and small adjacent fixes, which step 6 reruns `gateCommands` on, a
-light-tier issue's edit with its decision record, and a research note the user asks for (step
-2a).
+light-tier issue's edit with its decision record, a doc-tier issue's doc and its fix, and a
+research note the user asks for (step 2a).
 
 **Lab work is yours, not the workflow's.** Loop agents, from the workflow or the subagent loop,
 never ssh to a lab host. Anything the issue or the repo's `CLAUDE.md` or `AGENTS.md` needs run on
@@ -118,10 +118,11 @@ The answer:
 
 ## 2a. Tier
 
-A tier the project's `CLAUDE.md` or `AGENTS.md` sets for the issue overrides the criteria below.
+A tier the project's `CLAUDE.md` or `AGENTS.md` sets for the issue overrides the criteria and the
+label below.
 
-Research tier when the title starts `Research:` (below). Otherwise light tier when all hold;
-otherwise full (step 3 on):
+Research tier when the title starts `Research:` (below). Otherwise doc tier when the issue has the
+`documentation` label (below). Otherwise light tier when all hold; otherwise full (step 3 on):
 
 - No runtime behaviour change: docs, comments, help or usage text, CI config, test fixtures, or a
   rename. Or a bug fix you reproduced yourself before the edit: a lab probe or a test seen failing.
@@ -155,6 +156,36 @@ Light-path reviewer type:
 - Anything else → `general-purpose`, told to check the diff against the reference sources and
   invariants the project's `CLAUDE.md` or `AGENTS.md` names, with the failing evidence for a bug
   fix.
+
+Doc path, no workflow:
+
+1. Branch per step 3.
+2. Write the doc inline.
+3. Run every `gateCommands` entry.
+4. Commit the doc per `scope-commit`.
+5. Dispatch two reviewers in parallel, each with the issue and the base, told to read the diff
+   with `git diff <base>`: `dream-team:docs-reviewer`, and a `general-purpose` doc lens.
+6. A 🔴/🟡 finding → run the fix round below.
+7. Settle the reviewers' questions per step 5.
+8. Open the MR per step 6.
+9. Report the tier and that the `documentation` label selected it.
+
+- Tell the doc lens to check each claim against its cited source, fetched; each term against the
+  project's glossary; the doc against its spec's template; and each `## Done when` check.
+- Tell the doc lens to rate each finding in the 🔴/🟡/🔵/❓ legend.
+- Tell the doc lens to report each claim whose source it could not fetch as a ❓ naming the source.
+- The diff changes anything but docs → `git reset --hard <base>` and run the full loop.
+- Skip step 5's docs drift check: docs-reviewer already ran.
+
+Doc-path fix round, run once:
+
+1. Fix each 🔴/🟡 finding inline.
+2. Run every `gateCommands` entry.
+3. Commit the fix as `fixup! <the doc commit's subject>`.
+4. Re-dispatch only the reviewers that raised a 🔴/🟡 finding, each with its numbered 🔴/🟡
+   findings, told to read `git diff <doc commit>..HEAD` and list each finding as resolved or
+   standing.
+5. A finding still standing or a new 🔴/🟡 → hand the branch back; run no second fix round.
 
 Research tier: no workflow, no code. Answer the proposal's questions yourself, then:
 

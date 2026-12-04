@@ -179,5 +179,5 @@ eval shows. Evals run in a local harness kept out of the repo.
 ## Open items
 
 - `Evidence:` issues use `maintenance`; no `evidence` label exists.
-- Untried in practice: the light tier. Its first real use is its test; fix the skill from what
-  goes wrong.
+- Untried in practice: the light and doc tiers. Their first real use is their test; fix the skill
+  from what goes wrong.
