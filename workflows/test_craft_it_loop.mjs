@@ -12,8 +12,8 @@ const args = { issue: '1', branch: 'issue-1', base: 'abc1234', gateCommands: ['t
 // archRuns: the architect lens's replies, the first to its review, the rest to its re-reviews and full-review retries, in call order; it passes when unset.
 // domainRuns: the same for the domain reviewer, fix-diff reviews included, which passes once they run out. fixes: fix-round replies, then defaults.
 // status: the gate's `git status --porcelain` lines; the nth gate run reports head gate<n>. nullOnce: labels whose next call returns null, once per listing.
-// throwFor: agent types whose dispatch throws. extra: more loop args.
-async function run({ gateFails = 0, archRuns, domainRuns = [], fixes = [], redEvidence = '', implement = { committed: true, summary: '' }, status = [], nullOnce = [], throwFor = [], extra = {} } = {}) {
+// throwFor: agent types whose dispatch throws. extra: more loop args. changed: the gate's changedFiles.
+async function run({ changed = [], gateFails = 0, archRuns, domainRuns = [], fixes = [], redEvidence = '', implement = { committed: true, summary: '' }, status = [], nullOnce = [], throwFor = [], extra = {} } = {}) {
   const labels = []
   const prompts = {}
   const types = {}
@@ -33,7 +33,7 @@ async function run({ gateFails = 0, archRuns, domainRuns = [], fixes = [], redEv
     schemas[opts.label] = opts.schema
     if (opts.phase === 'Implement') return { ...implement, redEvidence }
     if (opts.label.startsWith('build-fix:')) return { committed: true, summary: '' }
-    if (opts.phase === 'Gate') return { passed: gateFails-- <= 0, summary: '', changedFiles: [], status, head: `gate${++gateRuns}` }
+    if (opts.phase === 'Gate') return { passed: gateFails-- <= 0, summary: '', changedFiles: changed, status, head: `gate${++gateRuns}` }
     if (archRuns && /^(re-)?review:dream-team:architect-reviewer/.test(opts.label)) return archRuns.shift()
     if (/^((re-)?review|fixdiff):domain/.test(opts.label) && domainRuns.length) return domainRuns.shift()
     if (opts.label.startsWith('fix:')) return fixes.shift() || { committed: true, addressed: ['architect'], disputed: [], summary: '' }
@@ -95,6 +95,19 @@ const lensLabels = ['architect-reviewer', 'sre-engineer', 'test-coverage-reviewe
   assert.ok(!labels.some((l) => l.includes('pr-review-toolkit:')), `${name}: no pr-review-toolkit agent`)
   assert.ok(!prompts['review:dream-team:architect-reviewer'].includes(doneWhenCheck), `${name}: architect Done-when check`)
   assert.ok(prompts['review:domain'].includes(doneWhenCheck), `${name}: domain Done-when check`)
+  console.log(`PASS ${name}`)
+}
+
+for (const [name, changed, lenses] of [
+  ['docs-only diff skips the test lens', ['docs/a.md', 'NOTES.txt'], lensLabels.slice(0, 2)],
+  ['skill prompt keeps the test lens', ['docs/a.md', 'skills/x/SKILL.md'], lensLabels],
+  ['agent prompt keeps the test lens', ['skills/x/agents/y.md'], lensLabels],
+  ['config file keeps the test lens', ['docs/a.md', '.github/workflows/ci.yml'], lensLabels],
+]) {
+  const { result, labels } = await run({ changed })
+  assert.equal(result.ok, true, name)
+  assert.deepEqual(labels.filter((l) => l.startsWith('review:dream-team:')), lenses, name)
+  assert.ok(labels.includes('review:domain'), `${name}: domain lens`)
   console.log(`PASS ${name}`)
 }
 
