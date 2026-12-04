@@ -4,7 +4,7 @@ export const meta = {
   phases: [
     { title: 'Implement', detail: 'one agent writes the change and commits' },
     { title: 'Gate', detail: 'the orchestrator-supplied gate commands with a build-fix loop (sonnet, low); re-runs after every fix agent' },
-    { title: 'Review', detail: 'the three qa-review lenses plus a generic domain lens on every review (opus)' },
+    { title: 'Review', detail: 'the three qa-review lenses, minus test coverage on a docs-only diff, plus a generic domain lens on every review (opus)' },
     { title: 'Fix', detail: 'blocking findings only; the reviewers that failed re-review their findings, and every live reviewer reviews the fix diff the fixer committed' },
   ],
 }
@@ -173,9 +173,12 @@ const FIX_SCHEMA = {
 // Roster
 // ---------------------------------------------------------------------------
 
-// qa-review's lenses (skills/qa-review/SKILL.md steps 2 and 4), minus its verify pass, docs-only skip and no-docs domain skip; every lens runs on every review.
+// qa-review's lenses (skills/qa-review/SKILL.md steps 2 and 4), minus its verify pass and no-docs domain skip; every lens runs on every review.
 const TEST_LENS = 'dream-team:test-coverage-reviewer'
 const LENSES = ['dream-team:architect-reviewer', 'dream-team:sre-engineer', TEST_LENS]
+// qa-review's docs-only skip, narrowed to prose: config files may be CI, build or test-runner config, and skill or agent prompts are behaviour.
+const isDocsOnly = (files) => files.length > 0 &&
+  files.every((f) => /\.(md|markdown|txt)$/i.test(f) && !/(^|\/)SKILL\.md$|(^|\/)agents\/[^/]+\.md$/.test(f))
 
 const roster = (agentType) => (isGeneric(agentType) ? {} : { agentType })
 
@@ -475,7 +478,8 @@ if (STOP_AFTER_GATE) {
 // review only the fix diff: a full review each round oscillates, inventing a new
 // finding each round and never converging.
 const gates = [
-  ...LENSES.map((t) => ({ key: t, type: t, prompt: () => lensPrompt(t, impl.redEvidence) })),
+  ...LENSES.filter((t) => t !== TEST_LENS || !isDocsOnly(verified.changedFiles || []))
+    .map((t) => ({ key: t, type: t, prompt: () => lensPrompt(t, impl.redEvidence) })),
   { key: 'domain', type: 'generic', prompt: domainPrompt },
 ]
 log(`Review: ${gates.length} reviewers — ${gates.map((g) => g.key).join(', ')}`)
