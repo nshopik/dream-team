@@ -76,7 +76,8 @@ issues join it as they are filed.
 
 - You: "File the issues for M4."
 - Agent: writes each issue with `scope-issue` (problem, proposal, done when), sets one kind
-  label, `area::` and the milestone. When a proposal would need a guess, it files a `Research:`
+  label, `area::`, `documentation` when the deliverable is docs in the repo, and the
+  milestone. When a proposal would need a guess, it files a `Research:`
   issue (`research`) with questions instead, e.g. one for the canary rollback
   baseline. An issue that cannot start before another closes ends with a `Blocked by #<n>` line.
   A milestone gated on field evidence gets one `Evidence:` issue: what to deploy and where, the
@@ -135,11 +136,15 @@ changes it makes inline.
        first): the agent makes the edit inline, runs `gateCommands`, and dispatches one reviewer
        — `dream-team:docs-reviewer` for docs, a `general-purpose` reviewer checking the project's
        reference sources otherwise. Full criteria: craft-it step 2a.
+     - Doc (docs in the repo, by the `documentation` label): the agent writes the doc inline,
+       runs `gateCommands`, and dispatches `dream-team:docs-reviewer` and a doc lens that checks
+       each claim against its cited source. A blocking finding gets one fix round, re-reviewed by
+       only the reviewers that raised one.
      - Full: implementer, mechanical gate, quality reviewers, a domain lens that checks the diff
        against what a change in the project's domain must get right, bounded fix rounds on the
        blocking findings.
-     - Both tiers settle reviewer questions before the MR; only those nothing settles reach you,
-       in one dialog.
+     - Light, doc and full tiers settle reviewer questions before the MR; only those nothing
+       settles reach you, in one dialog.
   4. Lab work (perf gate, tests that need root) through a generic subagent that loads the
      `lab-runner` skill, on the host the repo's `CLAUDE.md`, `CLAUDE.local.md` or `AGENTS.md`
      names.

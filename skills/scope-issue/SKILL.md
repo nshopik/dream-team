@@ -48,6 +48,7 @@ who knew may be gone.
 - Never end at the problem.
 - Meta issue: a paragraph on the work it tracks, then the checklist. No bolded defect, no `## Proposal`.
 - One kind label: `bug`, `feature`, `maintenance`, `performance`, `research` or `meta`.
+- Deliverable is docs in the repo, not a `Research:` issue → also the `documentation` label.
 
 ### Open questions
 

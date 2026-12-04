@@ -97,6 +97,7 @@ sets a colour only on a label it creates.
 | `meta` | `#8E44AD` | A `Meta:` checklist of child issues |
 | `research` | `#F0AD4E` | Research with questions; a findings comment and follow-up issues, no code |
 | `wontfix` | `#FFFFFF` | This will not be worked on |
+| `documentation` | `#0075CA` | Improvements or additions to documentation |
 | `area::*` | `#428BCA` | |
 | `workflow::blocked` | `#34495E` | |
 | `workflow::future` | `#7F8C8D` | |
