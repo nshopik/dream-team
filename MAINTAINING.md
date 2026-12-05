@@ -118,7 +118,8 @@ Planning stays explicit, at issue size, because you review every plan.
   stages, caps and branches. A change to one updates the other in the same MR.
 - Claude's manifest registers the workflow and agents directly from the skill folders.
   Skills-only installers copy one folder at a time, so keep these resources inside their
-  owning skills.
+  owning skills. The exception is `workflows/assemble-meta-loop.js`, registered from the
+  top-level `workflows/` folder.
 - No skill reaches another skill's files by a `<base directory>/../` path (decision record
   0009). Use the host's skill lookup to resolve the owning skill. If the host has no skill tool,
   read the advertised `SKILL.md` directly. Repo data lives in `docs/CONVENTIONS.md` or
@@ -133,6 +134,29 @@ Planning stays explicit, at issue size, because you review every plan.
 - `.dream-team/TRACKER.md` and `docs/CONVENTIONS.md` are copies of `setup-dream-team`'s
   `tracker-local.md` and `repo-conventions.md` template; a clone keeps its copy until setup runs
   again, so a change to either file gets a CHANGELOG `**Upgrade note:**` to re-run setup.
+- `claude plugin eval` reads only the first block of a grader file, so each grader file holds
+  one block (#721).
+- Headless `claude plugin eval` runs never call AskUserQuestion and load no other plugin: an
+  eval covers the chat-template or fallback path, never the question dialog or a call into
+  another plugin's skill (#684, #496).
+- An eval prompt never says the model cannot run commands: the model then answers in one turn
+  without loading the graded skill (#648, #639).
+- An eval case that checks a skill's pointer to a reference file runs with Read and Skill only:
+  with Glob and Grep the model finds the file itself and passes with the pointer deleted (#685).
+- Claude Code moves a subagent's Bash call to the background after 180 s, whatever its timeout,
+  so a skill waits for the completion notification, never a `pgrep` loop, and bounds a long ssh
+  with a `timeout` prefix: the remote exit can fail to return through a ProxyJump (#700, #707).
+- Only Claude Code resumes the session when a background call exits, so a skill step that waits
+  on a poll needs a foreground path for Codex, pi and OpenCode (#682).
+- A skill hands work to another skill by telling the model to call the Skill tool with
+  `dream-team:<name>`; text that only named the skill made the model run its steps unread (#650).
+- Workflow agents start in the session's last `cd`, not the worktree a skill made, so a
+  workflow prompt runs integration-side git as `git -C "<absolute worktree>"` (#599, #561).
+- A skill cannot load another skill that sets `disable-model-invocation` (`scope-spec`,
+  `qa-review`, `setup-dream-team`, `ask-team`); it hands the user that skill's command and may
+  still read its files (#523, #524, #628).
+- A skill step that must not be skipped pipes its input on stdin, never a file at a `mktemp`
+  path: no permission rule matches that path, so the step is denied and skipped silently (#629).
 
 ## Building agents
 
