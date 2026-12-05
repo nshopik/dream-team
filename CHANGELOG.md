@@ -5,6 +5,8 @@ All notable changes to this plugin are documented in this file. The format is ba
 
 ## [Unreleased]
 
+## [26.12.0] - 2026-12-05
+
 ### Added
 
 - `craft-it` runs on Claude Code without the Workflow tool: the main session dispatches the `craft-it-loop` stages as subagents, runs every `gateCommands` entry itself after each writing agent, and returns the same result.
