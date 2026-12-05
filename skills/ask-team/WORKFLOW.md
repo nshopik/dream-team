@@ -174,7 +174,7 @@ changes it makes inline.
 
 - The MR's why and root cause are written for you; this is where you learn the system.
 - A fact about how the system works: say "note X" and the agent adds it to the contributor doc
-  (`docs/development.md`). What you don't flag, `milestone-close` adds in its docs MR.
+  your `CLAUDE.md` names. What you don't flag, `milestone-close` adds in its docs MR.
 - An agent mistake: correct it; the agent adds one line to the untracked `CLAUDE.local.md`. You
   promote lines to the tracked `CLAUDE.md`.
 - You: merge, or comment and hand it back.
@@ -194,8 +194,8 @@ Steps 3 and 4 repeat per issue. Bugs found on the way become issues in the right
   3. Docs check: the diagram and any component table against the code, specs that need a
      `Superseded by` line, README and `docs/` pages checked by `docs-reviewer` against the
      milestone's merged diff, ROADMAP status for the milestone's merged work, `planned` rows now
-     ready to become tracker milestones, facts from its merged MRs that `docs/development.md`
-     lacks, `CLAUDE.md` and `CLAUDE.local.md` lines to cut (with the lab host or tool change that
+     ready to become tracker milestones, facts from its merged MRs that the contributor doc lacks,
+     `CLAUDE.md` and `CLAUDE.local.md` lines to cut (with the lab host or tool change that
      would fix the gotcha, where one could), and `CLAUDE.local.md` lines to promote to
      `CLAUDE.md`. Each new milestone, cut and promotion is one proposal for you to approve or
      reject; drift fixes, facts and ROADMAP status go straight to the docs MR.

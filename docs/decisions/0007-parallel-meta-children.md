@@ -1,6 +1,6 @@
 # A Meta issue's children build in per-child worktrees, two at once, and land in finish order
 
-`assemble-meta-loop` runs up to 2 ready children at once, each `build-issue-loop` in its own git
+`assemble-meta-loop` runs up to 2 ready children at once, each `craft-it-loop` in its own git
 worktree on a branch cut from the integration tip, so a Meta run no longer takes as long as all
 its children added together. A child that passes its gate lands one at a time by a rebase onto
 the integration tip, a re-run of the gate commands and a fast-forward; a rebase conflict or a red
