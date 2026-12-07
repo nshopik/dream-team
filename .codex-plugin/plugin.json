@@ -18,7 +18,8 @@
     "./skills/scope-spec/",
     "./skills/setup-dream-team/",
     "./skills/ship-it/",
-    "./skills/triage-issue/"
+    "./skills/triage-issue/",
+    "./skills/web-research/"
   ],
   "hooks": "./hooks/codex-hooks.json",
   "interface": {
