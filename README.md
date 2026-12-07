@@ -112,6 +112,9 @@ walkthrough is in [`WORKFLOW.md`](skills/ask-team/WORKFLOW.md).
   default branch with Codex or a command you name, and prints that reviewer's findings.
 - **[review-bench](skills/review-bench/SKILL.md)**: benchmarks code reviewers against qa-review on
   one pull request and prints a score table.
+- **[web-research](skills/web-research/SKILL.md)**: assesses web source quality and checks
+  whether citations support specific claims. Ask for a source assessment in chat, run
+  `/dream-team:web-research` in Claude Code, or select `web-research` from the Codex skill picker.
 
 ### Agents
 
