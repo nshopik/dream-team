@@ -7,7 +7,7 @@
 #   shown= replaces model= in the score table's model column.
 #   Env: N runs per reviewer (default 1), reviewer EFFORT (high) for a line without effort=, P
 #   parallel runs and, on a frozen ledger, parallel grades (default 1), PLUGIN_DIR (Claude only,
-#   unset: installed plugins). The grader runs on opus at effort high.
+#   unset: installed plugins). The grader runs on opus at effort medium.
 # A rerun skips finished runs and graded runs; delete <out>/<run> to redo a run, its marks.txt to
 # regrade it.
 set -u
@@ -114,7 +114,7 @@ grade() {
     mode="The ledger is not frozen (warm-up): verify each claim against the code, append a row to
 $OUT/ledger.json for each verified claim it lacks, then map the findings. Leave \`version\` as is."
   fi
-  claude -p --model opus --effort high --permission-mode dontAsk --add-dir "$OUT" "$HERE" \
+  claude -p --model opus --effort medium --permission-mode dontAsk --add-dir "$OUT" "$HERE" \
     --allowedTools Read Grep Glob 'Bash(git diff:*)' 'Bash(git show:*)' 'Bash(git log:*)' \
     ${allow:+"$allow"} > "$d/grade.txt" 2> "$d/grade.err" \
     <<EOF || { echo "$name: grader failed, see $d/grade.err" >&2; return 1; }
