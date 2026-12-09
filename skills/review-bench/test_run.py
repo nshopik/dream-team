@@ -113,7 +113,7 @@ for case, ok in [
      "early-exit" in (OUT / "qa-opus-4-6-r2/stats.txt").read_text() and len(graders) == 2
      and (OUT / "qa-opus-4-6-r2/marks.txt").read_text() == "qa-opus-4-6-r2\n"),
     ("a warm-up ledger grades one run at a time under P=2", not overlap(graders)),
-    ("the grader runs on opus at effort high, warm-up may edit the ledger", "--model opus --effort high"
+    ("the grader runs on opus at effort medium, warm-up may edit the ledger", "--model opus --effort medium"
      in " ".join(graders[0]["grader"]) and f"Edit(/{OUT}/ledger.json)" in graders[0]["grader"]
      and "not frozen" in graders[0]["prompt"]),
     ("marks keep the marks lines only", (OUT / "qa-opus-4-6-r1/marks.txt").read_text()
