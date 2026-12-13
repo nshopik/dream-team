@@ -59,7 +59,7 @@
   every other line of those files for a contradiction with the change.
 - A new skill, step or workflow that takes over a behaviour → grep the other skills,
   `WORKFLOW.md` and `README.md` for that behaviour, and update or cut each line that still
-  describes it (#567: craft-it kept its Meta child pick after assemble-meta shipped).
+  describes it.
 - Check skill triggering with `skills/scope-commit/evals/run_trigger.sh` (unnamed prompts); the
   other evals name the skill in the prompt and cannot see a description change. Keep its fixture
   repo consistent with each prompt, or the agent stops before loading any skill.
@@ -74,10 +74,10 @@
   request 1525"), never `#1525`, `owner/repo#N` or its github.com URL; GitHub links `#N` to this
   repo and backlinks the others in their repo.
 - Before filing a follow-up issue, list the milestone's open issues; a matching one gets a comment
-  with the new evidence, not a new issue (#231 duplicated #226).
+  with the new evidence, not a new issue.
 - Start an interactive session in this repo without `--plugin-dir .`; with it, every Write and
   Edit here prompts even in accept-edits mode, and auto mode refuses them as self-modification,
-  workflow agents' edits included (#313's fixer was refused). Keep the flag for headless evals.
+  workflow agents' edits included. Keep the flag for headless evals.
 - Give a headless `pi -p` run without piped input `< /dev/null`; under a Claude Bash call it
   waits forever on the harness stdin socket, 0% CPU, empty output.
 - Run headless reviewer evals through `skills/review-bench/run.sh`; it sets effort, the
@@ -85,48 +85,43 @@
 - Run `skills/review-bench/run.sh` from a fixed checkout while editing the runner elsewhere, so
   Bash can finish reading the script. Retire when the runner snapshots itself at launch.
 - Run up to 10 headless `claude -p` sessions at once, counting each eval run's `JOBS` (3 runs ×
-  `JOBS=3` = 9; user, 2026-11-19).
+  `JOBS=3` = 9).
 - Before launching the loop workflow, by name or `scriptPath`, make the last Bash `cd` the issue
   checkout and keep every `cd` there until it returns, commits in another checkout included:
-  the last `cd` sets the cwd its agents start in (#281 started them in reviewer-bench; #609's
-  eval gate ran in the issue worktree).
+  the last `cd` sets the cwd its agents start in.
 - At craft-it step 2 triage of a skill or agent change, check each proposal item against the
   rule-authoring lines above; an item that adds a rule no run failure backs is a triage
-  question, not an implementer task (#299).
-- At craft-it step 5, drop a reviewer nit that adds a skill rule for a failure no run hit
-  (#278: pi's 8-task cap).
+  question, not an implementer task.
+- At craft-it step 5, drop a reviewer nit that adds a skill rule for a failure no run hit.
 - At craft-it step 5, check each `assumptions` entry against the layout or behaviour the user
-  agreed in chat; one that departs from it is a fix before the PR, not an assumption to report
-  (#320 added a `prefix` column the agreed table lacked).
+  agreed in chat; one that departs from it is a fix before the PR, not an assumption to report.
 - In craft-it `notes`, never ask the implementer to run a paid headless `claude -p` eval; the
-  implement stage ends before the run does (#453). Run it yourself at step 5.
+  implement stage ends before the run does. Run it yourself at step 5.
 - Run every craft-it-loop eval agent at `effort: 'high'` except the gate, which stays
-  `sonnet`/`low` as in production (user, 2026-11-06).
+  `sonnet`/`low` as in production.
 - A headless `claude -p` that runs a Workflow `scriptPath` outside its cwd needs `--add-dir
   <script dir>`; without it the tool can refuse the path ("scriptPath must be a script path this
-  tool returned") and the run ends with nothing done (#409).
+  tool returned") and the run ends with nothing done.
 - A headless `claude -p` craft-it or assemble-meta eval never exits on its own: step 7's merge
   poll keeps it alive. Once the PR opens, read the result from the PR and the workflow journal,
   then kill the run.
 - In an eval built from past closed issues, run each case without the repo checkout (or at the
   issue's creation commit); at HEAD the agent finds the fix already merged and writes a
-  "don't file" note instead of the issue (#386).
+  "don't file" note instead of the issue.
 - In such an eval, a temp cwd does not stop the read: strip the `checkout:` path from the case
-  file and point the baseline `--plugin-dir` at a `git archive` copy, never at this checkout
-  (#565: two runs read HEAD anyway).
+  file and point the baseline `--plugin-dir` at a `git archive` copy, never at this checkout.
 - Run `claude plugin eval` with `--keep-temp` when a failed run's reply must be read; without it
   the trace is deleted and only the grader verdict survives. `--case` takes one glob, no `{a,b}`
-  braces or `[ab]` classes (#572).
+  braces or `[ab]` classes.
 - Before cutting a craft-it Report back line as redundant with its catch-all, run
-  `skills/craft-it/evals/run_baseline.sh` before and after; cutting seven such lines dropped
-  checks 108 to 105 and expectations 76 to 71 (2026-11-17). Retire when Report back is rewritten.
+  `skills/craft-it/evals/run_baseline.sh` before and after. Retire when Report back is rewritten.
 - Before an in-repo scope-mr run on a clone of a local checkout, run `git remote set-head origin
   master` in the clone; it inherits the source's branch as `origin/HEAD`, and the model diffs
-  against that base (#626). Retire when `run_baseline.sh` sets it.
+  against that base. Retire when `run_baseline.sh` sets it.
 - Before `git commit --amend` on a PR branch, run `git status -sb`: the user merges PRs and
   switches the checkout to `main` between turns, and an amend there rewrites the merge commit.
 - Two or more related open issues → offer a Meta issue and `assemble-meta`, never separate
-  craft-it PRs, whatever their tier (user, 2026-11-17); scope-issue's Meta rule also applies
+  craft-it PRs, whatever their tier; scope-issue's Meta rule also applies
   when the issues replace a superseded one. Retire when a skill states it.
 - Stage file deletions before `test_skill_links.py` until it handles missing worktree paths.
 
