@@ -4,7 +4,6 @@
   "branch": "issue-76-encoder-pool",
   "reviewers": [
     "dream-team:architect-reviewer",
-    "dream-team:sre-engineer",
     "dream-team:test-coverage-reviewer",
     "domain"
   ],
@@ -30,7 +29,6 @@
   "disputes": [],
   "summaries": {
     "dream-team:architect-reviewer": "No findings.",
-    "dream-team:sre-engineer": "No findings.",
     "dream-team:test-coverage-reviewer": "One nit.",
     "domain": "Encoders are reset before reuse. No findings."
   },
@@ -39,7 +37,7 @@
       "severity": "question",
       "description": "Should the pool shrink when idle, or keep every encoder it ever allocated?",
       "file": "internal/encode/pool.go",
-      "gate": "dream-team:sre-engineer"
+      "gate": "dream-team:architect-reviewer"
     }
   ],
   "preExisting": [],

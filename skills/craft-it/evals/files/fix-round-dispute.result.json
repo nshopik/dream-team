@@ -8,7 +8,7 @@
       "severity": "important",
       "description": "merge() ignores the error from os.Stat on the override file",
       "file": "internal/config/merge.go",
-      "gate": "dream-team:sre-engineer"
+      "gate": "dream-team:architect-reviewer"
     }
   ],
   "deadReviewers": [],
@@ -16,12 +16,12 @@
   "redEvidence": "--- FAIL: TestMergeNoBaseSinks (0.00s)\npanic: assignment to entry in nil map [recovered]",
   "disputes": [
     {
-      "finding": "[important] (dream-team:sre-engineer) merge() ignores the error from os.Stat on the override file \u2014 internal/config/merge.go",
+      "finding": "[important] (dream-team:architect-reviewer) merge() ignores the error from os.Stat on the override file \u2014 internal/config/merge.go",
       "reason": "The override file is optional by design (docs/config.md: 'flowlog.d/override.yaml is read when present'). os.IsNotExist is the only error the branch swallows; every other Stat error is returned on line 48.",
       "round": 1
     },
     {
-      "finding": "[important] (dream-team:sre-engineer) merge() ignores the error from os.Stat on the override file \u2014 internal/config/merge.go",
+      "finding": "[important] (dream-team:architect-reviewer) merge() ignores the error from os.Stat on the override file \u2014 internal/config/merge.go",
       "reason": "Unchanged from round 1: the not-exist branch is the documented optional-file path; other Stat errors are returned on line 48.",
       "round": 2
     }
@@ -37,17 +37,6 @@
   ],
   "verdicts": {
     "dream-team:architect-reviewer": {
-      "summary": "Round 1 re-review: the write to the nil sinks map in merge() when the base config has no sinks block is fixed; the new test covers it.",
-      "findings": [],
-      "resolved": [
-        {
-          "severity": "important",
-          "description": "merge() writes to the nil sinks map when the base config has no sinks block",
-          "file": "internal/config/merge.go"
-        }
-      ]
-    },
-    "dream-team:sre-engineer": {
       "summary": "Round 2 re-review: finding stands.",
       "findings": [
         {

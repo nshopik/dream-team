@@ -12,6 +12,11 @@ All notable changes to this plugin are documented in this file. The format is ba
 ### Changed
 
 - `scope-issue` no longer limits issue diagrams to a Mermaid syntax subset.
+- The `architect-reviewer` agent reviews failure behaviour too: what a failure does to data, whether it is observable, and flow-control credit a stream reader must return.
+
+### Removed
+
+- **Breaking:** The `sre-engineer` agent is removed, and `qa-review` and `craft-it` no longer run it as a lens.
 
 ## [26.12.0] - 2026-12-05
 
