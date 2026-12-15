@@ -9,6 +9,10 @@ All notable changes to this plugin are documented in this file. The format is ba
 
 - The optional `web-research` skill checks the sources behind key web research claims.
 
+### Changed
+
+- `scope-issue` no longer limits issue diagrams to a Mermaid syntax subset.
+
 ## [26.12.0] - 2026-12-05
 
 ### Added
