@@ -11,9 +11,9 @@ Planning stays explicit, at issue size, because you review every plan.
 - Facts for the contributor doc are swept once per milestone by `milestone-close`. A prompt on
   every MR was rejected: it asks a question on MRs with nothing to keep.
 - A rule comes first; a hook is added only after the rule has failed once.
-- In the `qa-review` skill, a lens with no installed agent type fails dispatch and is listed as
-  missing; it never falls back to a generic agent. `craft-it-loop` instead retries that lens
-  as a generic agent and lists its type in `degraded`.
+- In the `qa-review` skill, a lens with no installed agent type is dispatched as a generic agent
+  with its bundled role prompt (`skills/qa-review/role-fallback.md`). `craft-it-loop` also
+  retries that lens as a generic agent and lists its type in `degraded`.
 - No global "issue-sized work gets no spec" rule: it duplicates the scope rules. The unreviewed,
   plan-like September specs came from a skill that has since been rewritten into `craft-it`.
 - The upstream-repo guard lives in `jit-context.py`, not a tracker skill: that skill loads only
@@ -153,10 +153,31 @@ Planning stays explicit, at issue size, because you review every plan.
 - Workflow agents start in the session's last `cd`, not the worktree a skill made, so a
   workflow prompt runs integration-side git as `git -C "<absolute worktree>"` (#599, #561).
 - A skill cannot load another skill that sets `disable-model-invocation` (`scope-spec`,
-  `qa-review`, `setup-dream-team`, `ask-team`); it hands the user that skill's command and may
-  still read its files (#523, #524, #628).
+  `qa-review`, `setup-dream-team`, `ask-team`, `friction`); it hands the user that skill's
+  command and may still read its files (#523, #524, #628).
 - A skill step that must not be skipped pipes its input on stdin, never a file at a `mktemp`
   path: no permission rule matches that path, so the step is denied and skipped silently (#629).
+
+- `craft-it-loop` and `assemble-meta-loop` run no external reviewer: in the loop it found
+  nothing the Opus lens panel missed, so it is the on-demand `external-review` skill (#689).
+- The Codex-host `claude -p` reviewer runs with `--strict-mcp-config --setting-sources project`,
+  so a prompt injection in the diff cannot reach the user's MCP servers, hooks or plugins (#673).
+- `craft-it-loop` has no Simplify phase: every writing agent loads `build-rules`, and the pass
+  cost an Opus review, an implementer pass and a gate run per issue (#621).
+- `craft-it-loop` fix rounds take only blocking findings; nits return in `nitFindings` unfixed,
+  since fixing them cost rounds and a gate run without blocking any MR (#625).
+- `heldBack` is informational: no stage blocks on it and no agent acts on it; a full sweep of
+  the branch is a `qa-review` run (#696).
+- CI runs only the script tests listed in `.github/workflows/test.yml`; a new test file never
+  runs in CI until it is added there (#634).
+- Wrap parallel `git worktree add` and `remove` on one repo in `flock`, with a unique worktree
+  name each: concurrent adds broke `.git/worktrees/<name>/commondir` and lost runs (#709).
+- A headless eval runner writes its run dir outside the plugin checkout: don't-ask mode denies
+  the run's edits inside the plugin dir (#690).
+- `brainstorm` keeps its line that loads `scope-issue` when the user asks for the issue; without
+  it, 2 of 3 `brainstorm-approved` runs asked more questions (#642).
+- No hook guards writes on `main`: auto mode blocks pushes to the default branch, and a local
+  commit can be reverted until it is pushed (#553).
 
 ## Building agents
 
@@ -199,6 +220,11 @@ eval shows. Evals run in a local harness kept out of the repo.
   line names; a held-out case without it shows only no regression.
 - Before adding lines, run one critique agent over the raw reports of the misses: which line
   suppressed each, which lines to delete, at most 3 additions, each tied to one miss.
+
+- Keep attacker framing out of the external-review prompt: OpenAI's cybersecurity filter
+  refused Codex runs that used it, and stress-case wording found more on review-bench (#711).
+- `craft-it-loop`'s domain lens keeps `qa-review`'s domain-lens wording; the older
+  reference-source wording found fewer important ledger findings on the bench (#610).
 
 ## Open items
 
