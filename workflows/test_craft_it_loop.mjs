@@ -58,14 +58,14 @@ const rows = [
     ok: false, stage: 'gate', untracked: ['coverage.out'] },
   { name: 'one null from the implementer and the gate', opts: { nullOnce: ['impl:#1', 'gate:#1'] },
     ok: true },
-  { name: 'agent type fails to dispatch', opts: { throwFor: ['dream-team:sre-engineer'] },
-    ok: true, degraded: ['dream-team:sre-engineer'] },
+  { name: 'agent type fails to dispatch', opts: { throwFor: ['dream-team:test-coverage-reviewer'] },
+    ok: true, degraded: ['dream-team:test-coverage-reviewer'] },
   { name: 'fix stage failure carries pre-existing findings',
     opts: { domainRuns: [{ summary: '', findings: [worsened, pre] }], fixes: [{ committed: false, addressed: [], disputed: [], summary: 'no-op' }] },
     ok: false, stage: 'fix', preExisting: [{ ...pre, gate: 'domain' }] },
   { name: 'gate failure after a degraded reviewer',
-    opts: { throwFor: ['dream-team:sre-engineer'], domainRuns: [verdict(worsened)], nullOnce: ['gate:#1:fix1', 'gate:#1:fix1'] },
-    ok: false, stage: 'gate', degraded: ['dream-team:sre-engineer'] },
+    opts: { throwFor: ['dream-team:test-coverage-reviewer'], domainRuns: [verdict(worsened)], nullOnce: ['gate:#1:fix1', 'gate:#1:fix1'] },
+    ok: false, stage: 'gate', degraded: ['dream-team:test-coverage-reviewer'] },
   { name: 'implementer stops on a failing check', opts: { implement: { committed: false, summary: 'test fails: p99 412ms' } },
     ok: false, stage: 'implement', reason: 'test fails: p99 412ms' },
 ]
@@ -84,7 +84,7 @@ for (const row of rows) {
 }
 
 const doneWhenCheck = 'The issue\'s `## Done when` section, or on an older issue its `Done when …` paragraph, must hold on this branch'
-const lensLabels = ['architect-reviewer', 'sre-engineer', 'test-coverage-reviewer'].map((l) => `review:dream-team:${l}`)
+const lensLabels = ['architect-reviewer', 'test-coverage-reviewer'].map((l) => `review:dream-team:${l}`)
 {
   const name = 'domain lens'
   const { result, labels, prompts, types } = await run()
@@ -99,7 +99,7 @@ const lensLabels = ['architect-reviewer', 'sre-engineer', 'test-coverage-reviewe
 }
 
 for (const [name, changed, lenses] of [
-  ['docs-only diff skips the test lens', ['docs/a.md', 'NOTES.txt'], lensLabels.slice(0, 2)],
+  ['docs-only diff skips the test lens', ['docs/a.md', 'NOTES.txt'], lensLabels.slice(0, 1)],
   ['skill prompt keeps the test lens', ['docs/a.md', 'skills/x/SKILL.md'], lensLabels],
   ['agent prompt keeps the test lens', ['skills/x/agents/y.md'], lensLabels],
   ['config file keeps the test lens', ['docs/a.md', '.github/workflows/ci.yml'], lensLabels],
@@ -148,9 +148,9 @@ const promptRows = [
   { name: 'lens reports nits, never fixes them', label: 'review:dream-team:architect-reviewer', rule: 'A nit is reported, never fixed or re-reviewed' },
   { name: 'lens marks only a defect the change leaves alone as pre-existing', label: 'review:dream-team:architect-reviewer', rule: 'the change neither introduces, newly reaches nor worsens it', preExistingIn: 'findings' },
   { name: 'lens rates a defect the change worsens like any other', label: 'review:dream-team:architect-reviewer', rule: 'is a normal finding, rated and blocking like any other' },
-  { name: 'fix-diff review raises a defect the fix newly reaches', label: 'fixdiff:dream-team:sre-engineer:r1', rule: 'or on a defect it newly reaches or worsens', opts: archOnce(), preExistingIn: 'findings' },
+  { name: 'fix-diff review raises a defect the fix newly reaches', label: 'fixdiff:dream-team:test-coverage-reviewer:r1', rule: 'or on a defect it newly reaches or worsens', opts: archOnce(), preExistingIn: 'findings' },
   { name: 're-review raises a defect the fix newly reaches', label: `re-review:${ARCH}:r1`, rule: 'or on a defect it newly reaches or worsens', opts: archOnce(), preExistingIn: 'added' },
-  { name: 'lens reads the diff through git', label: 'review:dream-team:sre-engineer', rule: '`git diff abc1234..HEAD`' },
+  { name: 'lens reads the diff through git', label: 'review:dream-team:test-coverage-reviewer', rule: '`git diff abc1234..HEAD`' },
   { name: 'domain lens reads the diff through git', label: 'review:domain', rule: '`git diff abc1234..HEAD`' },
   { name: 'dead re-review is retried against the fix it missed', label: `re-review:${ARCH}:r2`, rule: `Disputed: ${dispute.finding}`, opts: deadDispute() },
   { name: 'fix round lists no nits', label: 'fix:#1:r1', rule: 'Fix round 1', absent: 'rename n', schemaNits: false, opts: {
@@ -159,8 +159,8 @@ const promptRows = [
   { name: 're-review numbers its prior findings', label: 're-review:domain:r1', rule: '2. [question] should a timeout count as a retry?', preExistingIn: 'resolved',
     opts: { domainRuns: [verdict({ severity: 'question', description: 'should a timeout count as a retry?' }, worsened), { summary: '', findings: [], resolved: [{ ...worsened, finding: 1 }] }] } },
   { name: 're-review reads the fix diff', label: `re-review:${ARCH}:r1`, rule: '`git diff gate1..HEAD`', opts: archOnce() },
-  { name: 'passed reviewer reviews the fix diff', label: 'fixdiff:dream-team:sre-engineer:r1', rule: '`git diff gate1..HEAD`', opts: archOnce() },
-  { name: 'fix-diff review counts what it held back', label: 'fixdiff:dream-team:sre-engineer:r1', rule: 'Return under heldBack', required: 'heldBack', opts: archOnce() },
+  { name: 'passed reviewer reviews the fix diff', label: 'fixdiff:dream-team:test-coverage-reviewer:r1', rule: '`git diff gate1..HEAD`', opts: archOnce() },
+  { name: 'fix-diff review counts what it held back', label: 'fixdiff:dream-team:test-coverage-reviewer:r1', rule: 'Return under heldBack', required: 'heldBack', opts: archOnce() },
   { name: 're-review counts what it held back', label: `re-review:${ARCH}:r1`, rule: 'Return under heldBack', required: 'heldBack', opts: archOnce() },
   { name: 'fix-diff nit stays out of the next fix round', label: 'fix:#1:r2', rule: 'Fix round 2', absent: 'rename n', opts: fixDiffBlocks() },
   { name: 're-review reads the diff through git', label: `re-review:${ARCH}:r1`, rule: '`git diff abc1234..HEAD`', opts: archOnce() },

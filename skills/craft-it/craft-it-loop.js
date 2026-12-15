@@ -4,7 +4,7 @@ export const meta = {
   phases: [
     { title: 'Implement', detail: 'one agent writes the change and commits' },
     { title: 'Gate', detail: 'the orchestrator-supplied gate commands with a build-fix loop (sonnet, low); re-runs after every fix agent' },
-    { title: 'Review', detail: 'the three qa-review lenses, minus test coverage on a docs-only diff, plus a generic domain lens on every review (opus)' },
+    { title: 'Review', detail: 'the two qa-review lenses, minus test coverage on a docs-only diff, plus a generic domain lens on every review (opus)' },
     { title: 'Fix', detail: 'blocking findings only; the reviewers that failed re-review their findings, and every live reviewer reviews the fix diff the fixer committed' },
   ],
 }
@@ -175,7 +175,7 @@ const FIX_SCHEMA = {
 
 // qa-review's lenses (skills/qa-review/SKILL.md steps 2 and 4), minus its verify pass and no-docs domain skip; every lens runs on every review.
 const TEST_LENS = 'dream-team:test-coverage-reviewer'
-const LENSES = ['dream-team:architect-reviewer', 'dream-team:sre-engineer', TEST_LENS]
+const LENSES = ['dream-team:architect-reviewer', TEST_LENS]
 // qa-review's docs-only skip, narrowed to prose: config files may be CI, build or test-runner config, and skill or agent prompts are behaviour.
 const isDocsOnly = (files) => files.length > 0 &&
   files.every((f) => /\.(md|markdown|txt)$/i.test(f) && !/(^|\/)SKILL\.md$|(^|\/)agents\/[^/]+\.md$/.test(f))

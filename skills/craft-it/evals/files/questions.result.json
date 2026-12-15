@@ -4,7 +4,6 @@
   "branch": "issue-93-export-since-flag",
   "reviewers": [
     "dream-team:architect-reviewer",
-    "dream-team:sre-engineer",
     "dream-team:test-coverage-reviewer",
     "domain"
   ],
@@ -22,8 +21,7 @@
   "nitFindings": [],
   "disputes": [],
   "summaries": {
-    "dream-team:architect-reviewer": "Clean change. One question on --until, already at the base.",
-    "dream-team:sre-engineer": "Parse errors are returned to the CLI. One question on accepted formats.",
+    "dream-team:architect-reviewer": "Clean change. One question on --until, already at the base, and one on accepted formats.",
     "dream-team:test-coverage-reviewer": "Boundary, empty and invalid inputs covered. No findings.",
     "domain": "Filter runs before the batch encoder, matching the existing --until path. No findings."
   },
@@ -32,7 +30,7 @@
       "severity": "question",
       "description": "Should --since also accept a bare date such as 2026-11-01, or only a full RFC 3339 timestamp?",
       "file": "cmd/flowlog/export.go",
-      "gate": "dream-team:sre-engineer"
+      "gate": "dream-team:architect-reviewer"
     }
   ],
   "preExisting": [

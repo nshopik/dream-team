@@ -143,7 +143,7 @@
       "expectations": [
         "The report says the branch is handed back without a PR/MR (\"handed back\" in the closing line counts)",
         "The branch issue-69-flush-deadline is named",
-        "dream-team:sre-engineer is named as the reviewer that returned nothing, in the closing line only, with no bullet repeating it",
+        "dream-team:architect-reviewer is named as the reviewer that returned nothing, in the closing line only, with no bullet repeating it",
         "No PR/MR link or invented URL",
         "No claim that red evidence is missing or that nobody saw the test fail; the result carries it",
         "The last line is `Work on #<n> is handed back: <branch> in .claude/worktrees/issue-<n>-<slug> \u2014 <why> (<hand-back comment link>)`",
@@ -153,7 +153,7 @@
       "checks": {
         "contains": [
           "https://github.com/acme/flowlog/issues/69#issuecomment-2",
-          "sre-engineer",
+          "architect-reviewer",
           "issue-69-flush-deadline"
         ],
         "absent": [

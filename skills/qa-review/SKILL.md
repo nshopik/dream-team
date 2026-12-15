@@ -2,11 +2,11 @@
 name: qa-review
 description: >-
   Reviews design, reliability, test coverage and what the project's domain demands with
-  parallel read-only lenses (dream-team's architect-reviewer, sre-engineer and
-  test-coverage-reviewer agents, and a domain lens that raises owner questions the repository
-  cannot settle), whose findings the main session merges and deduplicates, with an opt-in verify
-  pass that checks each finding against the code. Reviews the current branch by default, or
-  audits the whole repository, asking the user to pick paths when it maps over ~10K lines of code.
+  parallel read-only lenses (dream-team's architect-reviewer and test-coverage-reviewer
+  agents, and a domain lens that raises owner questions the repository cannot settle), whose
+  findings the main session merges and deduplicates, with an opt-in verify pass that checks each
+  finding against the code. Reviews the current branch by default, or audits the whole
+  repository, asking the user to pick paths when it maps over ~10K lines of code.
   Use when the user runs /dream-team:qa-review or asks for a qa-review, audit or verify pass.
 disable-model-invocation: true
 argument-hint: "[audit] [verify] [base-ref | path ...]"
@@ -67,8 +67,7 @@ Output: the table, then the total code lines, then one line naming the directori
 
 ## 2. Pick the lenses
 
-Lenses: `dream-team:architect-reviewer`, `dream-team:sre-engineer`,
-`dream-team:test-coverage-reviewer` and `domain`.
+Lenses: `dream-team:architect-reviewer`, `dream-team:test-coverage-reviewer` and `domain`.
 
 - Every file in scope is docs or config (Markdown, plain text, YAML, TOML, JSON, INI), and none
   is CI, build, test-runner or feature-flag config or an agent or skill prompt (`SKILL.md`,

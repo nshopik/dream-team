@@ -120,14 +120,14 @@ walkthrough is in [`WORKFLOW.md`](skills/ask-team/WORKFLOW.md).
 
 The reviewer agents review a diff or paths, read-only.
 
-- **[architect-reviewer](skills/qa-review/agents/architect-reviewer.md)**: design defects.
+- **[architect-reviewer](skills/qa-review/agents/architect-reviewer.md)**: design defects and
+  failure behaviour.
 - **[docs-editor](skills/qa-review/agents/docs-editor.md)**: fixes docs a change made stale with
   minimal edits to the listed pages, or writes or revises one doc from a brief. Never invents
   facts or builds.
 - **[docs-reviewer](skills/qa-review/agents/docs-reviewer.md)**: stale docs, style breaks and
   AI-writing patterns.
 - **[performance-engineer](skills/qa-review/agents/performance-engineer.md)**: performance cost.
-- **[sre-engineer](skills/qa-review/agents/sre-engineer.md)**: failure behaviour.
 - **[test-coverage-reviewer](skills/qa-review/agents/test-coverage-reviewer.md)**: test gaps.
 
 ### Hooks

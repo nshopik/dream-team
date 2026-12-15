@@ -4,7 +4,6 @@
   "branch": "issue-66-dns-timeout-leak",
   "reviewers": [
     "dream-team:architect-reviewer",
-    "dream-team:sre-engineer",
     "dream-team:test-coverage-reviewer",
     "domain"
   ],
@@ -21,8 +20,7 @@
   "nitFindings": [],
   "disputes": [],
   "summaries": {
-    "dream-team:architect-reviewer": "No findings.",
-    "dream-team:sre-engineer": "Timeout error is wrapped and returned. No findings.",
+    "dream-team:architect-reviewer": "Timeout error is wrapped and returned. No findings.",
     "dream-team:test-coverage-reviewer": "No findings.",
     "domain": "Context now cancels the pending lookup on timeout. No findings."
   },

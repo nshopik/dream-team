@@ -4,7 +4,6 @@
   "branch": "issue-57-export-since-flag",
   "reviewers": [
     "dream-team:architect-reviewer",
-    "dream-team:sre-engineer",
     "dream-team:test-coverage-reviewer",
     "domain"
   ],
@@ -37,8 +36,7 @@
   ],
   "disputes": [],
   "summaries": {
-    "dream-team:architect-reviewer": "Clean change, one wording nit.",
-    "dream-team:sre-engineer": "Parse errors are returned to the CLI. No findings.",
+    "dream-team:architect-reviewer": "Clean change, one wording nit. Parse errors are returned to the CLI.",
     "dream-team:test-coverage-reviewer": "Boundary, empty and invalid inputs covered. One naming nit.",
     "domain": "Filter runs before the batch encoder, matching the existing --until path. No findings."
   },
@@ -47,7 +45,7 @@
       "severity": "question",
       "description": "Should --since be inclusive? A record stamped exactly at the boundary is exported, while --until excludes it",
       "file": "cmd/flowlog/export.go",
-      "gate": "dream-team:sre-engineer"
+      "gate": "dream-team:architect-reviewer"
     }
   ],
   "preExisting": [],

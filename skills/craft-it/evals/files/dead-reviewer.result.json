@@ -5,7 +5,7 @@
   "handBack": true,
   "blocking": [],
   "deadReviewers": [
-    "dream-team:sre-engineer"
+    "dream-team:architect-reviewer"
   ],
   "degraded": [],
   "redEvidence": "--- FAIL: TestFlushHonoursDeadline (2.01s)\n    flush_test.go:58: flush returned after 2s, deadline was 500ms",
@@ -13,12 +13,8 @@
   "resolved": [],
   "verdicts": {
     "dream-team:architect-reviewer": {
-      "summary": "No findings.",
-      "findings": []
-    },
-    "dream-team:sre-engineer": {
       "dead": true,
-      "summary": "dream-team:sre-engineer reviewer produced no verdict",
+      "summary": "dream-team:architect-reviewer reviewer produced no verdict",
       "findings": []
     },
     "dream-team:test-coverage-reviewer": {

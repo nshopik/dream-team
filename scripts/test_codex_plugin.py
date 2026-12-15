@@ -32,7 +32,7 @@ assert role_dir.parent in skills
 assert roles == set(role_dir.glob("*.md"))
 assert {role.stem for role in roles} == {
     "architect-reviewer", "docs-editor", "docs-reviewer",
-    "performance-engineer", "sre-engineer", "test-coverage-reviewer",
+    "performance-engineer", "test-coverage-reviewer",
 }
 for role in ("docs-editor", "docs-reviewer"):
     for ref in ("google-style/contract.md", "google-style/word-list.md", "changelog-style.md"):
