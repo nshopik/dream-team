@@ -30,8 +30,6 @@
   `SKILL.md` or agent prompt.
 - Name a milestone `YY.MM`, its target month.
 - Version milestones release in flow mode.
-- From 2026-12-15 to the 26.12 due date, merge only `bug` issues and changes that do not
-  alter skill or agent behaviour (docs, evals, CI).
 - Run a `skills/*/evals/` runner with `--plugin-dir .`; without the flag it measures the installed
   plugin cache, not the working tree.
 - Judge a `scope-mr` change on in-repo runs too (`REPO=<checkout>` in `run_baseline.sh`);
@@ -65,6 +63,9 @@
   repo consistent with each prompt, or the agent stops before loading any skill.
 - In a headless `claude -p` run, pipe the prompt on stdin or put it before `--allowed-tools`; that
   flag is variadic and swallows a trailing prompt ("Input must be provided").
+- A headless `claude -p --agent dream-team:<agent>` with `--setting-sources project,local` needs
+  `--plugin-dir ~/.claude/plugins/cache/dream-team/dream-team/<version>`; without it the agent is
+  "not found" and the run writes nothing.
 - Keep research findings mined from local session data (workflow journals, run counts) out of the
   repo and its issues; report them in chat only, even when craft-it's research tier says to
   post a findings comment.
