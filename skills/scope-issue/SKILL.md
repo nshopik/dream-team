@@ -163,8 +163,6 @@ hard-wrap: the forge renders a hard line break as a break in the text.
 - No styling.
 - Each node names a real file, symbol or output.
 - Never on a `Research:`, `Evidence:` or `Meta:` issue.
-- Syntax: `graph TD`, `id["label"]`, `-->`, `-.->` and `subgraph` only; never `flowchart`,
-  `%%{` or `@{`.
 - Node id is a short alphanumeric word, never `end`.
 - Unsure whether to draw, user asked for the issue in chat → ask the user.
 
