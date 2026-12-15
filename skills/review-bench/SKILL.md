@@ -59,14 +59,17 @@ description: >-
 - No reviewer named → skip to step 6; the table holds qa-review alone.
 - qa-review at another effort → `<out>/qa-<effort>.txt` per step 2, run with `EFFORT=<effort>`.
 - A reviewer named later → reuse the same `<out>` and run steps 4 to 6.
-- Write each reviewer as a `<PREFIX>[:lenses] model=<model-id> [effort=<e>] [shown=<name>] <prompt>`
+- Write each reviewer as a
+  `<PREFIX>[:lenses] model=<model-id> [runner=claude|codex] [effort=<e>] [shown=<name>] <prompt>`
   line in a file under `<out>`; prefix is ASCII letters, digits and `-`, unique per reviewer.
+- `runner=codex` → the reviewer runs through `codex exec`, and `model=` names the Codex model.
 - Write a version in a prefix as `4-6`, never `4.6`.
 - `:lenses` only for a reviewer whose subagents each return a report.
 - Write the prompt so the reviewer reviews `<base-sha>..<head-sha>`; `{base}` alone is a base
   ref only to qa-review; another reviewer may read a bare SHA as one commit.
 - A reviewer whose review runs on another model, such as `/vllm-review` on pi → add
-  `shown=<that model>`, such as `shown=qwen3-coder`; `model=` still sets the Claude session's model.
+  `shown=<that model>`, such as `shown=qwen3-coder`; under the default `runner=claude`, `model=`
+  still sets the Claude session's model.
 - A reviewer differing only in model or effort needs its own prefix, such as `qa-opus-4-6`, and
   its own `model=` or `effort=` field; one `run.sh` call can hold all such reviewers.
 - A reviewer whose prompt and plugin have not run on this pull request → run `N=1`, check its
