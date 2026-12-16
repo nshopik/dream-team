@@ -4,8 +4,7 @@
   "branch": "issue-66-dns-timeout-leak",
   "reviewers": [
     "dream-team:architect-reviewer",
-    "dream-team:test-coverage-reviewer",
-    "domain"
+    "dream-team:test-coverage-reviewer"
   ],
   "degraded": [
     "voltagent-lang:golang-pro"
@@ -21,8 +20,7 @@
   "disputes": [],
   "summaries": {
     "dream-team:architect-reviewer": "Timeout error is wrapped and returned. No findings.",
-    "dream-team:test-coverage-reviewer": "No findings.",
-    "domain": "Context now cancels the pending lookup on timeout. No findings."
+    "dream-team:test-coverage-reviewer": "No findings."
   },
   "questions": [],
   "preExisting": [],

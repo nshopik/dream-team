@@ -1,10 +1,10 @@
 export const meta = {
   name: 'craft-it-loop',
-  description: 'One issue end to end: implement, mechanical gate after every write, qa-review lenses plus the domain lens, bounded fix loop',
+  description: 'One issue end to end: implement, mechanical gate after every write, qa-review lenses, bounded fix loop',
   phases: [
     { title: 'Implement', detail: 'one agent writes the change and commits' },
     { title: 'Gate', detail: 'the orchestrator-supplied gate commands with a build-fix loop (sonnet, low); re-runs after every fix agent' },
-    { title: 'Review', detail: 'the two qa-review lenses, minus test coverage on a docs-only diff, plus a generic domain lens on every review (opus)' },
+    { title: 'Review', detail: 'the two qa-review lenses, minus test coverage on a docs-only diff (opus)' },
     { title: 'Fix', detail: 'blocking findings only; the reviewers that failed re-review their findings, and every live reviewer reviews the fix diff the fixer committed' },
   ],
 }
@@ -18,7 +18,6 @@ const TITLE = String(A.title || '')
 // A closing tag inside the text would end its tag early.
 const untag = (s) => s.replace(/<\/\s*(issue_body|orchestrator_notes)\s*>/gi, '<\\/$1>')
 const BODY = untag(String(A.body || ''))
-const isGeneric = (t) => !t || t === 'generic'
 const NOTES = untag(String(A.notes || ''))
 const BRANCH = String(A.branch || '')
 const BASE = String(A.base || '')
@@ -173,20 +172,19 @@ const FIX_SCHEMA = {
 // Roster
 // ---------------------------------------------------------------------------
 
-// qa-review's lenses (skills/qa-review/SKILL.md steps 2 and 4), minus its verify pass and no-docs domain skip; every lens runs on every review.
+// qa-review's lenses (skills/qa-review/SKILL.md steps 2 and 4), minus its verify pass.
+const ARCH_LENS = 'dream-team:architect-reviewer'
 const TEST_LENS = 'dream-team:test-coverage-reviewer'
-const LENSES = ['dream-team:architect-reviewer', TEST_LENS]
+const LENSES = [ARCH_LENS, TEST_LENS]
 // qa-review's docs-only skip, narrowed to prose: config files may be CI, build or test-runner config, and skill or agent prompts are behaviour.
 const isDocsOnly = (files) => files.length > 0 &&
   files.every((f) => /\.(md|markdown|txt)$/i.test(f) && !/(^|\/)SKILL\.md$|(^|\/)agents\/[^/]+\.md$/.test(f))
-
-const roster = (agentType) => (isGeneric(agentType) ? {} : { agentType })
 
 // A catalog agent carries its own `model:` in its frontmatter, which wins over
 // the session's unless the call overrides it — so every verdict and every stage
 // that writes code pins Opus, or a fix round would silently run weaker than the
 // implementation it is repairing.
-const reviewerRoster = (agentType) => ({ ...roster(agentType), model: 'opus' })
+const reviewerRoster = (agentType) => ({ agentType, model: 'opus' })
 const IMPLEMENTER = { model: 'opus', effort: 'high' }
 
 const MISSING_TYPES = new Set()
@@ -311,6 +309,7 @@ function lensPrompt(agentType, redEvidence) {
     '',
     'Review the branch diff.',
     READ_DIFF,
+    ...(agentType === ARCH_LENS ? [DONE_WHEN] : []),
     `Your lens: ${agentType.split(':').pop()}`,
     REVIEW_RULES,
     'Anything a linter, typechecker or the test suite would catch is out of scope — that gate already ran and passed.',
@@ -320,20 +319,6 @@ function lensPrompt(agentType, redEvidence) {
       redEvidence,
       'Check it: the test it names is in the diff, asserts the behaviour the issue describes, and fails for the bug itself — not a compile error, a typo or an unrelated assertion. Evidence that does not hold is an important finding.',
     ] : []),
-  ].join('\n')
-}
-
-function domainPrompt() {
-  return [
-    CONTEXT,
-    '',
-    'Review the branch diff as the domain lens.',
-    READ_DIFF,
-    DONE_WHEN,
-    'Then name this project\'s main domain in one line, as its CLAUDE.md, AGENTS.md, README and the documents they name show it, and read those documents.',
-    'Check the diff against what a change in that domain must get right that a design, reliability or test review does not cover: the reference sources, rules and outside facts those documents name. Cite file and line on both sides.',
-    'Rate as question what the repository cannot settle, such as an owner\'s decision or outside state to confirm.',
-    REVIEW_RULES,
   ].join('\n')
 }
 
@@ -477,11 +462,8 @@ if (STOP_AFTER_GATE) {
 // Gates are keyed so a fix round re-reviews the ones that failed and the rest
 // review only the fix diff: a full review each round oscillates, inventing a new
 // finding each round and never converging.
-const gates = [
-  ...LENSES.filter((t) => t !== TEST_LENS || !isDocsOnly(verified.changedFiles || []))
-    .map((t) => ({ key: t, type: t, prompt: () => lensPrompt(t, impl.redEvidence) })),
-  { key: 'domain', type: 'generic', prompt: domainPrompt },
-]
+const gates = LENSES.filter((t) => t !== TEST_LENS || !isDocsOnly(verified.changedFiles || []))
+  .map((t) => ({ key: t, type: t, prompt: () => lensPrompt(t, impl.redEvidence) }))
 log(`Review: ${gates.length} reviewers — ${gates.map((g) => g.key).join(', ')}`)
 
 phase('Review')
@@ -493,13 +475,13 @@ const initial = await parallel(gates.map((g) => () =>
 const nits = []
 const questions = []
 const preExisting = []
-// The domain lens's first full review holds the per-bullet Done-when report; fix rounds replace its summary.
+// The architect lens's first full review holds the per-bullet Done-when report; fix rounds replace its summary.
 let doneWhen
 const ofKind = (v, g, k) => v.findings.filter((f) => (f.preExisting ? 'preExisting' : f.severity) === k).map((f) => ({ ...f, gate: g.key }))
 const record = (g, v) => {
   state.set(g.key, v || deadReviewer(g.key))
   if (!v) return
-  if (g.key === 'domain' && doneWhen === undefined) doneWhen = v.summary
+  if (g.key === ARCH_LENS && doneWhen === undefined) doneWhen = v.summary
   nits.push(...ofKind(v, g, 'nit'))
   questions.push(...ofKind(v, g, 'question'))
   preExisting.push(...ofKind(v, g, 'preExisting'))

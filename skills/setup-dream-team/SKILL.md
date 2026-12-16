@@ -116,7 +116,7 @@ sets a colour only on a label it creates.
   diff can break, and naming each reference source the repo holds, such as a specs folder or a
   vendored standard.
 - No such candidate exists → say in that check's step 5 line that a line naming a reference
-  source or a review invariant would give craft-it's domain lens a named source to cite, in place
+  source or a review invariant would give craft-it's reviewers a named source to cite, in place
   of a fix or a maintenance item.
 - `docs/CONVENTIONS.md` is missing → write it per `repo-conventions.md`, taking the values from
   any layout the project’s `AGENTS.md` or `CLAUDE.md` declares in its own lines.

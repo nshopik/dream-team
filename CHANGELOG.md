@@ -15,10 +15,12 @@ All notable changes to this plugin are documented in this file. The format is ba
 - In a project whose `CLAUDE.md` says `Version milestones release in flow mode.`, a version milestone has no release criterion and main releases through `ship-it` when ready: `cut-milestones` writes that as its `Exit:` with the due date as a soft target, `setup-dream-team` accepts it, and `milestone-close` treats its close as housekeeping at any time.
 - **Upgrade note:** In a flow-mode project, rewrite each open version milestone's `Exit:` to say it has no release criterion and main releases through `ship-it` when ready, with the due date as a soft target.
 - The `architect-reviewer` agent reviews failure behaviour too: what a failure does to data, whether it is observable, and flow-control credit a stream reader must return.
+- In `craft-it`, the `architect-reviewer` lens checks each of the issue's `## Done when` checks and its report is the result's `doneWhen`.
 
 ### Removed
 
 - **Breaking:** The `sre-engineer` agent is removed, and `qa-review` and `craft-it` no longer run it as a lens.
+- `qa-review` and `craft-it` no longer run the domain lens.
 
 ## [26.12.0] - 2026-12-05
 
