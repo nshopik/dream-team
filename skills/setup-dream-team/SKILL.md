@@ -30,7 +30,8 @@ It changes no code; the filed issue goes through `craft-it`. It marks an own clo
   - has a measurable exit criterion in its tracker description.
   - lists `Exit:`, `Gate:` and `Depends on:` as bold bullets in its description.
 - The project’s `AGENTS.md` or `CLAUDE.md` says `Version milestones release in flow mode.` → a version
-  milestone's `Exit:` naming its due date is its exit criterion.
+  milestone's `Exit:` saying it has no release criterion and releases when ready is its exit
+  criterion.
 - A ROADMAP exists, two or more `M<n>` milestones are open, or a `Depends on:` names an open
   `M<n>` milestone → each open `M<n>` milestone has a matching ROADMAP row.
 - Each ROADMAP row is a tracker milestone, or has status `planned`, no `#` and no tracker
@@ -79,7 +80,7 @@ The project’s `AGENTS.md` or `CLAUDE.md` carries these, in its own words:
 - A project with an open `M<n>`, `YY.MM` (version) or `v<major>.<minor>` (SemVer past 1.0)
   milestone: a new milestone takes only one of these forms that an open milestone already uses.
 - A project with open `M<n>` milestones: a split takes the next free `M<n>`, never a letter.
-- A project whose version milestones release at their due date: the line
+- A project whose version milestones release when ready, the due date a soft target: the line
   `Version milestones release in flow mode.`, verbatim.
 - A project with a contributor doc: its path is named.
 

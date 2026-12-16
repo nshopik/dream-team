@@ -39,11 +39,13 @@ Planning stays explicit, at issue size, because you review every plan.
 - A version milestone's release is scope-based by default: one headline feature plus backlog, behind
   standing release criteria in the version milestone's `Gate:` bullet. Its `YY.MM` name is the month
   it targets, not a promise about the API. A project whose `CLAUDE.md` says `Version milestones
-  release in flow mode.` releases each version milestone at its due date with whatever has merged,
-  behind the same `Gate:` release criteria, its headline an optional target. The style is a
-  project choice, independent of the version scheme: Kubernetes and the Linux kernel release on a
-  timeline, Kubernetes under SemVer, and CalVer projects can gate on features. Continuous
-  delivery, every merge a release with no version milestones, is out of scope.
+  release in flow mode.` gives a version milestone no release criterion: the milestone is the
+  bucket of what is planned for its month, its due date a soft target that triggers nothing, its
+  headline an optional target, and main releases through `ship-it` whenever what has merged looks
+  ready, as the Linux kernel and most open-source projects do. Its `Gate:` release criteria stay a
+  written checklist for the person releasing; no skill enforces them. Its close is housekeeping:
+  open issues move on. The style is a project choice, independent of the version scheme.
+  Continuous delivery, every merge a release with no version milestones, is out of scope.
 - Versions are `0.x` before the MVP and CalVer `YY.MM.MICRO` from it on, once the user names
   `<YY.MM>.0` in reply to a release offer: a project that ships often and makes no API promise
   gets nothing from major and minor numbers, and a date says when the release shipped. The form
@@ -63,20 +65,6 @@ Planning stays explicit, at issue size, because you review every plan.
   the MR merges, one reply for version and tag. No reply releases nothing. The close keeps no
   version rules of its own: its CalVer-after-MVP proposal stopped a SemVer `0.x` close; a scheme
   change or a major release happens when the user names the version.
-- This repo pilots a bugfix-only window for 26.12, from 2026-12-15 to its due date.
-  - `bug` means a skill or agent did the wrong thing in a real run; a wished-for capability
-    goes to the next milestone.
-  - At window start, release `YY.MM.0` in place of the flow-mode due-date release, move open
-    feature issues to the next milestone, and leave unmerged feature PRs waiting.
-  - Release `.1`, `.2` on demand during the window. At close, release any unreleased fix; with no
-    fixes `.0` is final.
-  - The window always ends at the due date; open bugs move to the next milestone.
-  - Testing is free-form real use. At close, add one milestone comment naming what was run and
-    which bugs were found.
-  - A bug found after close waits for the next `.0`, because a release of main then also ships the
-    features merged since.
-  - At 26.12 close, read the milestone comment and decide whether to keep the window, change it
-    or offer it as a plugin option.
 - `milestone-close` asks only for what leaves the docs MR or changes agent rules; drift fixes,
   ROADMAP status, facts and backed spec notes ride in the docs MR, whose review approves them.
   A numbered approval per page edit asked twice for one decision.
