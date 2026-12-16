@@ -120,7 +120,7 @@ changes it makes inline.
 - You: "what's next in M4?" The agent lists the milestone's open issues without an open
   blocker and proposes one.
 - You: "work on #126."
-- Agent: `dream-team:craft-it`:
+- Agent: `craft-it`:
   1. Reads the issue and the project `CLAUDE.md`. Given a `Meta:` issue, it stops and names
      `assemble-meta`.
   2. Triage: an open decision gets a dialog with 2–3 options and their costs. The answer is
@@ -155,7 +155,7 @@ changes it makes inline.
      defects are filed as issues, never left in the MR text.
   7. Watches the MR pipeline: retries a flake once, pushes up to two folded fixes for a real
      failure, else posts a CI hand-back comment on the MR.
-- A `Meta:` issue: "assemble-meta #40". The agent runs `dream-team:assemble-meta`: it triages the
+- A `Meta:` issue: "assemble-meta #40". The agent runs `assemble-meta`: it triages the
   Meta issue and every child before any code, asking all open questions in one batch, builds the
   children up to the gate two at a time, oldest ready child first, each in its own worktree,
   lands each on one integration branch in finish order, reviews and fixes the whole branch once,

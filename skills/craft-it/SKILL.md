@@ -26,9 +26,9 @@ research note the user asks for (step 2a).
 **Lab work is yours, not the workflow's.** Loop agents, from the workflow or the subagent loop,
 never ssh to a lab host. Anything the issue or the repo's `CLAUDE.md` or `AGENTS.md` needs run on
 a lab host — a measurement the issue asks for, a test that needs root, a perf gate — you dispatch
-after the workflow returns (step 5), through a `general-purpose` subagent told to load the
-`lab-runner` skill. A light-tier issue has lab work only when it asks for a measurement or its
-bug reproduces there (step 2a). No lab host named → there is no lab work. Say
+after the workflow returns (step 5), through a `general-purpose` subagent told to call the
+Skill tool with `lab-runner`. A light-tier issue has lab work only when it asks for a
+measurement or its bug reproduces there (step 2a). No lab host named → there is no lab work. Say
 so in the workflow's `notes` so the implementer does not try, and does not report it as an
 assumption.
 
@@ -56,7 +56,6 @@ assumption.
 - On Codex CLI → read [Codex CLI tools](codex-tools.md).
 - On pi → read [pi tools](pi-tools.md).
 - On OpenCode → read [OpenCode tools](opencode-tools.md).
-- On another harness without a skill loader → read the advertised `SKILL.md` for skill lookup.
 - Without a named Dream Team role → use the `role-fallback.md` file in qa-review's base
   directory, beside its advertised `SKILL.md`.
 - For a reviewer outside Claude Code → dispatch per the host lines at the top of qa-review's
@@ -75,7 +74,8 @@ use instead.
 
 Fail *before* code is written on a guess, not after.
 
-- `dream-team.own` prints `true` → load `triage-issue` as a reference without running it.
+- `dream-team.own` prints `true` → call the Skill tool with `triage-issue` and read it as a
+  reference, without running its steps.
 - `dream-team.own` prints `true` and the issue is untriaged per the `untriaged.md` file in
   triage-issue's base directory → stop with "run `triage-issue #<n>` first".
 - The issue has the `workflow::needs-brainstorm` label → stop
@@ -383,7 +383,7 @@ OLD=$(git rev-parse HEAD) && echo "$OLD" &&
   git diff --quiet "$OLD" HEAD
 ```
 
-- Load `scope-commit` before the fold commit or an amend.
+- Call the Skill tool with `scope-commit` before the fold commit or an amend.
 - Amend the message when it breaks `scope-commit` or the fix rounds changed what the commit does.
 
 After either fold, `git diff --quiet "$OLD" HEAD` non-zero → stop and report: the fold changed the

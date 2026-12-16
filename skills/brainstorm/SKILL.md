@@ -5,8 +5,8 @@ description: >-
   questions, each with a recommended answer, then states the shared understanding, names the
   next skill in one line and waits for the user. Use when the user voices an idea not yet worked
   out — "I have an idea", "let's brainstorm", "thinking about", "what if we", "new feature for
-  X", "I want X but not sure how". Not for an issue number (use craft-it or triage-issue) or
-  a routine, already-described task.
+  X", "I want X but not sure how", or when another skill calls it. Not for a user's prompt
+  naming an issue number (use craft-it or triage-issue) or a routine, already-described task.
 ---
 
 # brainstorm
@@ -39,7 +39,7 @@ description: >-
 - A fact that bears on the decision → one note paragraph of 1-2 sentences after the bullets.
 - End with one line naming the next skill: `scope-spec`, `scope-issue`, or none.
 - Wait for the user to confirm the shared understanding.
-- The user asks for the issue → load `scope-issue` before any further question.
+- The user asks for the issue → call the Skill tool with `scope-issue` before any further question.
 
 ```
 **Shared understanding:** confirm or correct before I act.

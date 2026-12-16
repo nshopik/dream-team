@@ -121,14 +121,13 @@ Planning stays explicit, at issue size, because you review every plan.
   owning skills. The exception is `workflows/assemble-meta-loop.js`, registered from the
   top-level `workflows/` folder.
 - No skill reaches another skill's files by a `<base directory>/../` path (decision record
-  0009). Use the host's skill lookup to resolve the owning skill. If the host has no skill tool,
-  read the advertised `SKILL.md` directly. Repo data lives in `docs/CONVENTIONS.md` or
-  `.dream-team/TRACKER.md`, which `setup-dream-team` writes. `test_skill_links.py` fails on a
-  cross-skill path. Reference files sit flat beside their `SKILL.md`; the exceptions are
-  `qa-review/agents/`, which holds every bundled role prompt, reviewers and `docs-editor`
-  alike, and `qa-review/references/`, which holds the style guides those prompts
-  read. `qa-review` owns `role-fallback.md` and the per-host reviewer dispatch lines; other
-  skills point at them there.
+  0009). Call the host's skill tool with the short name to resolve the owning skill. Repo data
+  lives in `docs/CONVENTIONS.md` or `.dream-team/TRACKER.md`, which `setup-dream-team` writes.
+  `test_skill_links.py` fails on a cross-skill path. Reference files sit flat beside their
+  `SKILL.md`; the exceptions are `qa-review/agents/`, which holds every bundled role prompt,
+  reviewers and `docs-editor` alike, and `qa-review/references/`, which holds the style guides
+  those prompts read. `qa-review` owns `role-fallback.md` and the per-host reviewer dispatch
+  lines; other skills point at them there.
 - `brainstorm` owns `chat-questions.md`, the chat question template; other skills point at it
   there.
 - `.dream-team/TRACKER.md` and `docs/CONVENTIONS.md` are copies of `setup-dream-team`'s
@@ -148,8 +147,9 @@ Planning stays explicit, at issue size, because you review every plan.
   with a `timeout` prefix: the remote exit can fail to return through a ProxyJump (#700, #707).
 - Only Claude Code resumes the session when a background call exits, so a skill step that waits
   on a poll needs a foreground path for Codex, pi and OpenCode (#682).
-- A skill hands work to another skill by telling the model to call the Skill tool with
-  `dream-team:<name>`; text that only named the skill made the model run its steps unread (#650).
+- A skill hands work to another skill by telling the model to call the Skill tool with the short
+  `<name>`: text that only named the skill made the model run its steps unread or `cat` its
+  `SKILL.md` (#650, #734), and OpenCode rejects a `dream-team:` prefix.
 - Workflow agents start in the session's last `cd`, not the worktree a skill made, so a
   workflow prompt runs integration-side git as `git -C "<absolute worktree>"` (#599, #561).
 - A skill cannot load another skill that sets `disable-model-invocation` (`scope-spec`,

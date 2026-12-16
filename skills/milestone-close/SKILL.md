@@ -149,8 +149,8 @@ docs fix `docs-editor` reported as `skipped:` or under `gaps:`, and one `**Relea
 an offer naming the current and next version by `ship-it` step 1, asking for a yes or another
 version.
 
-- A yes or a version in reply → run `ship-it` with that version as its argument, from this
-  milestone's offer.
+- A yes or a version in reply → call the Skill tool with `ship-it`, with that version as its
+  argument, from this milestone's offer.
 - No reply → no release; nothing waits.
 
 A numbered proposal that changes `AGENTS.md` or `CLAUDE.md` is unanswered → send only the held report: criterion
