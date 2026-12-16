@@ -60,7 +60,7 @@ One issue per invocation.
 - The issue reports a bug → reproduce it from the reporter's steps on the default branch,
   locally first.
 - It needs a lab host the project's `CLAUDE.md` or `AGENTS.md` names → run it through a
-  generic subagent told to load the `lab-runner` skill.
+  generic subagent told to call the Skill tool with `lab-runner`.
 - Outside Claude Code → dispatch that subagent per the host lines at the top of qa-review's
   advertised `SKILL.md`.
 - Record one verdict: confirmed, with the code path; not reproduced; or not enough detail.
@@ -81,11 +81,11 @@ One issue per invocation.
 
 ## 5. Design and scope choices
 
-- Load `scope-issue`.
+- Call the Skill tool with `scope-issue`.
 - No `workflow::needs-brainstorm`, a design or scope choice open → settle it with the user per its
   Open questions, as for an issue the user asked for in chat, before the rewrite.
-- The issue has `workflow::needs-brainstorm` → run `brainstorm` on its proposal's open
-  items, skipping its Close step.
+- The issue has `workflow::needs-brainstorm` → call the Skill tool with `brainstorm` on its
+  proposal's open items, skipping its Close step.
 - The user rejects the request → close the issue as not planned with a comment giving the reason,
   add `wontfix`, write no repo file, and stop.
 

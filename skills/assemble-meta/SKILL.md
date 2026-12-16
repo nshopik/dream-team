@@ -15,8 +15,8 @@ argument-hint: <meta-issue-number>
 
 One Meta issue per invocation.
 
-- Before step 1, call the Skill tool with `dream-team:craft-it`; read it as a reference, do not
-  run it.
+- Before step 1, call the Skill tool with `craft-it` and read it as a reference, without running
+  its steps.
 - Each "craft-it step N" below runs as written there, with the Meta issue's number as `<n>`.
 - Ask each AskUserQuestion step per the `chat-questions.md` file in brainstorm's base
   directory, beside its advertised `SKILL.md`.

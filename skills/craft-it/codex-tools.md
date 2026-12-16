@@ -1,7 +1,5 @@
 # Codex CLI tools
 
-- Use the plugin skill name advertised in `/skills`.
-- For a skill lookup without a loader → read the advertised `SKILL.md`.
 - Dispatch with `spawn_agent`.
 - For edits → use the built-in `worker`.
 - Use the session model for built-in agents.
