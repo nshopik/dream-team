@@ -12,6 +12,7 @@ All notable changes to this plugin are documented in this file. The format is ba
 ### Changed
 
 - `scope-issue` no longer limits issue diagrams to a Mermaid syntax subset.
+- `scope-issue` sizes an issue by the facts the next run needs instead of aiming for about 250 words; 500 words stays the cap.
 - In a project whose `CLAUDE.md` says `Version milestones release in flow mode.`, a version milestone has no release criterion and main releases through `ship-it` when ready: `cut-milestones` writes that as its `Exit:` with the due date as a soft target, `setup-dream-team` accepts it, and `milestone-close` treats its close as housekeeping at any time.
 - **Upgrade note:** In a flow-mode project, rewrite each open version milestone's `Exit:` to say it has no release criterion and main releases through `ship-it` when ready, with the due date as a soft target.
 - The `architect-reviewer` agent reviews failure behaviour too: what a failure does to data, whether it is observable, and flow-control credit a stream reader must return.
