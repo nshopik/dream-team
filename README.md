@@ -59,7 +59,7 @@ project or fork it marks the clone with `git config --local dream-team.own true`
 
 1. **Spec:** the project's design, written from a lean template.
 2. **Milestones:** cut from the spec, each with a measurable exit criterion.
-3. **Issues:** one per change.
+3. **Issues:** one per change, or one for 2 or 3 small changes in the same area.
 4. **MR/PR:** one per issue, implemented, gated and reviewed by agents.
 5. **Milestone close:** only when the exit criterion is met.
 
