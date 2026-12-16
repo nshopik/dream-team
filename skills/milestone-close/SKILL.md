@@ -31,7 +31,8 @@ and filed issue.
   `setup-dream-team`; check, propose or preview no later step.
 
 Milestone description, and its roadmap row if it has one. No measurable exit
-criterion → stop and ask for one; a milestone without one cannot close.
+criterion → stop and ask for one; a milestone without one cannot close, except a flow-mode
+version milestone (step 2).
 
 - `git config --local --type=bool --get dream-team.own` prints `true` → the ROADMAP and specs
   folder are at the paths `docs/CONVENTIONS.md` names.
@@ -42,19 +43,21 @@ criterion → stop and ask for one; a milestone without one cannot close.
 - `dream-team.own` prints anything but `true` and none of those names a ROADMAP path → write no
   ROADMAP.
 
-A version milestone's `Gate:` bullet holds its release criteria; check each item there too.
+Outside flow mode, a version milestone's `Gate:` bullet holds its release criteria; check each
+item there too.
 
 ## 2. Check the criterion
 
 - Run or read the measurement the criterion names: gate floors, a recorded run, a deployed host.
 - A field-evidence gate → read its `Evidence:` issue for the deploy, the start date and how to
   collect.
-- The project `AGENTS.md` or `CLAUDE.md` says `Version milestones release in flow mode.` → a version milestone's
-  criterion is met at its due date, and an open headline is no gap.
+- The project `AGENTS.md` or `CLAUDE.md` says `Version milestones release in flow mode.` → a
+  version milestone has no release criterion: its due date is a soft target that triggers
+  nothing, an open headline is no gap, and the close is housekeeping at the user's choice.
 - Outside flow mode, an open headline issue in a version milestone → it is its own gap; file
   nothing for it.
-- That headline still open past the ship-by date, or a `YY.MM` milestone's due date → the user
-  picks between moving the headline to the next version and a new date.
+- Outside flow mode, that headline still open past the ship-by date, or a `YY.MM` milestone's due
+  date → the user picks between moving the headline to the next version and a new date.
 - A new date for a `YY.MM` milestone → rename it to the new month and move its due date to that
   month's last day.
 

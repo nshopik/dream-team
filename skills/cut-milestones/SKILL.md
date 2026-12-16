@@ -99,14 +99,16 @@ A release after the MVP: one headline feature, optional in flow mode, plus backl
 
 - It needs no spec.
 - Outside flow mode, its exit criterion: the headline issue closed.
-- The project `CLAUDE.md` says `Version milestones release in flow mode.` → its `Exit:` is its
-  due date, plus a headline as a target only when the user names one.
+- The project `CLAUDE.md` says `Version milestones release in flow mode.` → its `Exit:` says it
+  has no release criterion and releases through `ship-it` when ready, its due date a soft target,
+  plus a headline as a target only when the user names one.
 - Its `Gate:` bullet holds the release criteria.
 - Outside flow mode, a headline with a spec takes its gate from the spec in place of the issue
   close.
 - A `YY.MM` milestone gets the last day of its month as its tracker due date: `26.11` → 2026-11-30.
 - A `v<major>.<minor>` milestone's criterion may add a ship-by date, left as a `<ship-by date>`
-  placeholder; in flow mode the ship-by date is required and becomes its tracker due date.
+  placeholder; in flow mode a `<due date>` placeholder is required, a soft target that becomes its
+  tracker due date.
 - Backlog issues join the milestone as they are filed and carry no criterion of their own.
 - No earlier version milestone to copy the release criteria from → draft them for the user to
   edit: CI green on the release commit, upgrade from the previous version works, and in a
