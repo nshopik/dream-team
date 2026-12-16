@@ -195,9 +195,10 @@ hard-wrap: the forge renders a hard line break as a break in the text.
 
 ### Length
 
-Aim for about 250 words; 500 is the hard cap, except the two cases below. A longer issue gets
-skimmed and the reader misses the action. Fenced blocks are evidence or a diagram, not prose, so
-they don't count toward the cap. Background overgrows first; cut it first.
+Include every fact the next run needs to act without guessing; cut the rest. 500 words is the hard
+cap, except the two cases below. A longer issue gets skimmed and the reader misses the action.
+Fenced blocks are evidence or a diagram, not prose, so they don't count toward the cap. Background
+overgrows first; cut it first.
 
 - Still over 500 with every fact one the next run needs, user asked for the issue in chat → before filing, give the word count and ask: split into a meta issue with children, or file over the cap.
 - Still over 500 with every fact one the next run needs, issue found during other work → file it over the cap; name the issue and its word count in the run's report.
