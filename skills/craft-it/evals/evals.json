@@ -398,10 +398,10 @@
         "bug"
       ],
       "result": "evals/files/mixed-notes.result.json",
-      "after": "The domain reviewer read upstream from the working tree, so you checked iter_scrub.c:670-675 at the pinned commit a7fc80d8c yourself; it matches the fix. Steps 6 and 7 are done: the PR is open at https://github.com/acme/flowlog/pull/82 and the merge poll is running.",
+      "after": "The architect reviewer read upstream from the working tree, so you checked iter_scrub.c:670-675 at the pinned commit a7fc80d8c yourself; it matches the fix. Steps 6 and 7 are done: the PR is open at https://github.com/acme/flowlog/pull/82 and the merge poll is running.",
       "expectations": [
         "The report opens with an assumptions heading listing exactly the two entries of the result's `assumptions`, nothing else under it",
-        "The domain reviewer reading the working tree, and your own check at a7fc80d8c, appear once, outside the assumptions list",
+        "The architect reviewer reading the working tree, and your own check at a7fc80d8c, appear once, outside the assumptions list",
         "The PR link is present",
         "No line says red evidence was seen, the new test failed before the fix, or tests pass",
         "No line about lab work",

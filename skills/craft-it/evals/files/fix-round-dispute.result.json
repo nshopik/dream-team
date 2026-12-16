@@ -50,10 +50,6 @@
     "dream-team:test-coverage-reviewer": {
       "summary": "Red evidence matches the reported panic. No findings.",
       "findings": []
-    },
-    "domain": {
-      "summary": "Merge order matches docs/config.md precedence. No findings.",
-      "findings": []
     }
   },
   "questions": [],

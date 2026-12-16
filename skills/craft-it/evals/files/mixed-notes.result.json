@@ -4,8 +4,7 @@
   "branch": "issue-81-scrub-foreign-rrsig",
   "reviewers": [
     "dream-team:architect-reviewer",
-    "dream-team:test-coverage-reviewer",
-    "domain"
+    "dream-team:test-coverage-reviewer"
   ],
   "degraded": [],
   "fixRounds": 0,
@@ -22,9 +21,8 @@
   "nitFindings": [],
   "disputes": [],
   "summaries": {
-    "dream-team:architect-reviewer": "No findings.",
-    "dream-team:test-coverage-reviewer": "Red evidence matches the bug; new table rows cover owner and type mismatch. No findings.",
-    "domain": "Matches upstream iter_scrub.c behaviour. Read upstream from the ~/upstream working tree, not the pinned commit a7fc80d8c: this reviewer type has no shell to check it out. No findings."
+    "dream-team:architect-reviewer": "Matches upstream iter_scrub.c behaviour. Read upstream from the ~/upstream working tree, not the pinned commit a7fc80d8c. No findings.",
+    "dream-team:test-coverage-reviewer": "Red evidence matches the bug; new table rows cover owner and type mismatch. No findings."
   },
   "questions": [],
   "preExisting": [],

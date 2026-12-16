@@ -8,7 +8,7 @@
       "severity": "critical",
       "description": "Retry loop re-sends a partially written batch, duplicating records at the sink on any mid-batch failure",
       "file": "internal/sink/http.go",
-      "gate": "domain"
+      "gate": "dream-team:architect-reviewer"
     },
     {
       "severity": "important",
@@ -24,8 +24,13 @@
   "resolved": [],
   "verdicts": {
     "dream-team:architect-reviewer": {
-      "summary": "Unbounded backoff.",
+      "summary": "Unbounded backoff; retry resends from batch start.",
       "findings": [
+        {
+          "severity": "critical",
+          "description": "Retry loop re-sends a partially written batch, duplicating records at the sink on any mid-batch failure",
+          "file": "internal/sink/http.go"
+        },
         {
           "severity": "important",
           "description": "Backoff has no upper bound; a sink down for an hour blocks shutdown for the whole backoff",
@@ -37,17 +42,6 @@
     "dream-team:test-coverage-reviewer": {
       "summary": "No findings.",
       "findings": []
-    },
-    "domain": {
-      "summary": "Retry resends from batch start.",
-      "findings": [
-        {
-          "severity": "critical",
-          "description": "Retry loop re-sends a partially written batch, duplicating records at the sink on any mid-batch failure",
-          "file": "internal/sink/http.go"
-        }
-      ],
-      "resolved": []
     }
   },
   "questions": [],

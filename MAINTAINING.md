@@ -100,8 +100,7 @@ Planning stays explicit, at issue size, because you review every plan.
   scored as well at about 64% of the cost (#217, #219).
 - `performance-engineer` runs in neither lens roster: it added 0-6 points over the other lenses
   at about a fifth of the lens cost (#224). It still ships as an agent.
-- `craft-it` picks no implementer or domain reviewer: specialist implementers made no
-  difference (#192), and the domain check is a `qa-review` lens (#225).
+- `craft-it` picks no implementer: specialist implementers made no difference (#192).
 - `craft-it`'s `subagent-loop.md` restates the control flow of its bundled `craft-it-loop.js`:
   stages, caps and branches. A change to one updates the other in the same MR.
 - Claude's manifest registers the workflow and agents directly from the skill folders.
@@ -211,8 +210,6 @@ eval shows. Evals run in a local harness kept out of the repo.
 
 - Keep attacker framing out of the external-review prompt: OpenAI's cybersecurity filter
   refused Codex runs that used it, and stress-case wording found more on review-bench (#711).
-- `craft-it-loop`'s domain lens keeps `qa-review`'s domain-lens wording; the older
-  reference-source wording found fewer important ledger findings on the bench (#610).
 
 ## Open items
 

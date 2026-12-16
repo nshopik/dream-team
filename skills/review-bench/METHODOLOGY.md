@@ -14,9 +14,8 @@ codex plugin add dream-team@dream-team
 ```
 
 For a Codex reviewer configured with `:lenses`, pass the bundled reviewer prompts to generic
-subagents. Name the domain lens `domain`. Prefix each
-other generic grading lens's task name with `lens_`. The extractor uses these identifiers to
-separate lens reports from helper output.
+subagents. Prefix each generic grading lens's task name with `lens_`. The extractor uses these
+identifiers to separate lens reports from helper output.
 
 ## Ledger file
 

@@ -20,10 +20,6 @@
     "dream-team:test-coverage-reviewer": {
       "summary": "Red evidence matches the missed deadline. No findings.",
       "findings": []
-    },
-    "domain": {
-      "summary": "Batch flush honours the configured deadline. No findings.",
-      "findings": []
     }
   },
   "questions": [],

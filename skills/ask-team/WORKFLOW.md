@@ -140,9 +140,8 @@ changes it makes inline.
        runs `gateCommands`, and dispatches `dream-team:docs-reviewer` and a doc lens that checks
        each claim against its cited source. A blocking finding gets one fix round, re-reviewed by
        only the reviewers that raised one.
-     - Full: implementer, mechanical gate, quality reviewers, a domain lens that checks the diff
-       against what a change in the project's domain must get right, bounded fix rounds on the
-       blocking findings.
+     - Full: implementer, mechanical gate, quality reviewers, bounded fix rounds on the blocking
+       findings.
      - Light, doc and full tiers settle reviewer questions before the MR; only those nothing
        settles reach you, in one dialog.
   4. Lab work (perf gate, tests that need root) through a generic subagent that loads the

@@ -4,8 +4,7 @@
   "branch": "issue-74-encoder-pool",
   "reviewers": [
     "dream-team:architect-reviewer",
-    "dream-team:test-coverage-reviewer",
-    "domain"
+    "dream-team:test-coverage-reviewer"
   ],
   "degraded": [],
   "fixRounds": 0,
@@ -29,8 +28,7 @@
   "disputes": [],
   "summaries": {
     "dream-team:architect-reviewer": "No findings.",
-    "dream-team:test-coverage-reviewer": "One nit.",
-    "domain": "Encoders are reset before reuse. No findings."
+    "dream-team:test-coverage-reviewer": "One nit."
   },
   "questions": [],
   "preExisting": [],
