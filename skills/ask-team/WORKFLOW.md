@@ -161,11 +161,15 @@ changes it makes inline.
   and opens one MR with one commit per change. A child whose run fails is dropped with the
   children it blocks.
 
-  Milestone Meta: two or more non-research issues filed for M4 that can run unattended go under
-  one `Meta:` issue set to M4. Asking "file M4's issues under one Meta" does the same, and the
-  agent proposes which issues stay off it for you to confirm. "assemble-meta" on it ships them as
-  one MR; the issues that need a lab run, credentials or your call run through craft-it, and
-  milestone close stays your gate before M5.
+  Milestone Meta: two or more non-research issues filed for M4 that can run unattended, and that
+  the grouped issue below does not take, go under one `Meta:` issue set to M4. Asking "file M4's
+  issues under one Meta" does the same, and the agent proposes which issues stay off it for you
+  to confirm. "assemble-meta" on it ships them as one MR; the issues that need a lab run,
+  credentials or your call run through craft-it, and milestone close stays your gate before M5.
+
+  Grouped issue, not a Meta: two or three such changes under one `area::` label that fit the
+  500-word cap together are filed as one issue with a section per change; craft-it ships it as
+  one MR with one commit per change.
 - You: check the branch line, any assumptions at the top of the report, the MR, and any
   `**Pipeline:**` follow-up.
 

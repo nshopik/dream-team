@@ -35,7 +35,8 @@ Planning stays explicit, at issue size, because you review every plan.
 - A milestone's issues that can run unattended go under one `Meta:` issue set to that milestone,
   so `assemble-meta` ships them as one MR for one review and merge; issues needing a lab run,
   credentials or a product call run through `craft-it`, and `milestone-close` stays the human
-  gate before the next milestone.
+  gate before the next milestone. Two or three such changes under one `area::` label that fit the
+  500-word cap together are one issue with a section per change instead.
 - A version milestone's release is scope-based by default: one headline feature plus backlog, behind
   standing release criteria in the version milestone's `Gate:` bullet. Its `YY.MM` name is the month
   it targets, not a promise about the API. A project whose `CLAUDE.md` says `Version milestones

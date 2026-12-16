@@ -106,10 +106,19 @@ who knew may be gone.
 - Closes when every line is ticked or ruled out.
 - User asks to file a milestone's issues under one meta issue → one meta issue set to that
   milestone, its lines the milestone's issues that can run unattended.
+- A run has 2 or 3 non-`Research:` changes in one milestone, under one `area::` label, that ship
+  together, leave no decision open, carry no open `Blocked by` line, no
+  `workflow::needs-brainstorm` or `workflow::blocked` label, need no lab work and fit the 500-word
+  cap together → file them as one issue, not a meta issue with children.
+- A grouped issue → give each change its own problem paragraph opening with its bolded defect,
+  and its own `### <change>` subsection under `## Proposal` and under `## Done when`.
+- The tracker has no `area::` label → the grouped-issue rule never applies.
 - A run files two or more non-`Research:` issues in one milestone that leave no decision open,
   carry no open `Blocked by` line, no `workflow::needs-brainstorm` or `workflow::blocked` label
-  and need no lab work → file them under one meta issue set to that milestone, without prompting,
-  whatever their kind label; its next step is "run `assemble-meta #<n>`".
+  and need no lab work, and the grouped-issue rule does not take them (more than 3 changes, no
+  `area::` label shared by all of them, or over the cap together) → file them under one meta issue
+  set to that milestone, without prompting, whatever their kind label; its next step is "run
+  `assemble-meta #<n>`".
 - Filing a milestone's meta issue on request → propose the issues that stay off it as
   human-loop issues (they need a lab run, credentials, or a product or UX call) in the same
   AskUserQuestion batch, for the user to confirm.
