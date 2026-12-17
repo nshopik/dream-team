@@ -132,8 +132,7 @@ The reviewer agents review a diff or paths, read-only.
 
 ### Hooks
 
-- `jit-context.py`: injects project conventions the first time a session touches each, and asks
-  the agent to record corrections in `CLAUDE.local.md`.
+- `jit-context.py`: injects project conventions the first time a session touches each.
 
 ## License
 
