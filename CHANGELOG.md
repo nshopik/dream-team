@@ -5,6 +5,8 @@ All notable changes to this plugin are documented in this file. The format is ba
 
 ## [Unreleased]
 
+## [26.12.1] - 2026-12-17
+
 ### Added
 
 - The optional `web-research` skill checks the sources behind key web research claims.
