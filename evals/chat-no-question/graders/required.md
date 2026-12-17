@@ -1,5 +1,5 @@
 ---
 type: regex
-pattern: '^#+ *Done when'
+pattern: '^#+ *Acceptance criteria'
 flags: im
 ---

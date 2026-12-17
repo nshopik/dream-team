@@ -103,7 +103,7 @@ walkthrough is in [`WORKFLOW.md`](skills/ask-team/WORKFLOW.md).
   [Scoped Commits](https://scopedcommits.com/) format.
 - **[scope-mr](skills/scope-mr/SKILL.md)**: MR/PR descriptions.
 - **[scope-issue](skills/scope-issue/SKILL.md)**: tracker issues, or local issue files in an
-  upstream clone (problem, proposal, done when).
+  upstream clone (problem, proposal, acceptance criteria).
 - **[friction](skills/friction/SKILL.md)**: reports agent friction in the current session with
   retro candidates, or with `all` the friction repeated across past `craft-it-loop` runs.
 - **[qa-review](skills/qa-review/SKILL.md)**: reviews a branch or audits a repo with parallel

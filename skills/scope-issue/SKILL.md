@@ -1,11 +1,11 @@
 ---
 name: scope-issue
 description: >
-  Writes issue descriptions: a problem paragraph opening with the defect, a proposal, then a
-  `## Done when` section of observable checks, and states a hard-to-reverse design choice the
-  build records in the change's commit. Use when writing or editing an issue (`gh issue
-  create`, `gh api …/issues`, `glab issue create`, `-f description=`). Commit messages: use
-  `scope-commit`; MR/PR descriptions: use `scope-mr`.
+  Writes issue descriptions: a problem paragraph opening with the defect, a proposal, then an
+  `## Acceptance criteria` section of observable checks, and states a hard-to-reverse design
+  choice the build records in the change's commit. Use when writing or editing an issue (`gh
+  issue create`, `gh api …/issues`, `glab issue create`, `-f description=`). Commit messages:
+  use `scope-commit`; MR/PR descriptions: use `scope-mr`.
 ---
 
 Issue is actionable items, not prose. Read days or weeks later with zero conversation context.
@@ -34,7 +34,7 @@ who knew may be gone.
 
 ### Shape
 
-- Three parts, in order: problem, proposal, `## Done when`.
+- Three parts, in order: problem, proposal, `## Acceptance criteria`.
 - Problem opens the description unlabeled. No `## Problem` heading.
 - Problem opens with the defect or gap, bolded.
 - Background the defect or gap needs follows it.
@@ -44,7 +44,7 @@ who knew may be gone.
 - Each fact appears once.
 - Proposal: the next step, under `## Proposal`. Always present, except a meta issue.
 - Proposal is concrete: a list of actions, a person to engage, or a research issue's questions.
-- `## Done when` follows `## Proposal`: one plain `-` bullet per observable check. No `- [ ]` boxes. Not in a meta issue.
+- `## Acceptance criteria` follows `## Proposal`: one plain `-` bullet per observable check. No `- [ ]` boxes. Not in a meta issue.
 - Never end at the problem.
 - Meta issue: a paragraph on the work it tracks, then the checklist. No bolded defect, no `## Proposal`.
 - One kind label: `bug`, `feature`, `maintenance`, `performance`, `research` or `meta`.
@@ -56,7 +56,7 @@ who knew may be gone.
   the reference source → ask nothing.
 - User asked for the issue in chat, a choice that would pass the test in
   [decision-record.md](decision-record.md) once decided, its options not yet
-  known, or a `## Done when` check with no observable form → call the Skill tool with
+  known, or a `## Acceptance criteria` check with no observable form → call the Skill tool with
   `brainstorm` before asking other questions, skipping its Close step, until the choice is
   decided and each check is observable.
 - User asked for the issue in chat, any other open question, milestone included → ask it with
@@ -82,7 +82,7 @@ who knew may be gone.
 - Proposal lists the questions to answer.
 - Deliverable: a findings comment on the issue plus follow-up issues for the gaps found. No code.
 - User asks for a file → a note in the repo's research docs; the comment carries the rest.
-- A research issue's `## Done when`: every question has an answer or an issue tracking it.
+- A research issue's `## Acceptance criteria`: every question has an answer or an issue tracking it.
 
 ### Evidence
 
@@ -111,7 +111,7 @@ who knew may be gone.
   `workflow::needs-brainstorm` or `workflow::blocked` label, need no lab work and fit the 500-word
   cap together → file them as one issue, not a meta issue with children.
 - A grouped issue → give each change its own problem paragraph opening with its bolded defect,
-  and its own `### <change>` subsection under `## Proposal` and under `## Done when`.
+  and its own `### <change>` subsection under `## Proposal` and under `## Acceptance criteria`.
 - The tracker has no `area::` label → the grouped-issue rule never applies.
 - A run files two or more non-`Research:` issues in one milestone that leave no decision open,
   carry no open `Blocked by` line, no `workflow::needs-brainstorm` or `workflow::blocked` label
@@ -149,9 +149,9 @@ action is stated: "Stand up the lab" is a title, not a description, and nobody c
 
 The reader already works on the project, so the problem holds only what they need to act. It
 carries the substance and is the longest part, because the reader decides there whether and how
-to do the work; the proposal and `## Done when` are the outro. Cite a brief or doc the target
-forge's readers can open by URL or path, at the claim it backs, and don't repeat it: a copy goes
-stale and the link does not.
+to do the work; the proposal and `## Acceptance criteria` are the outro. Cite a brief or doc the
+target forge's readers can open by URL or path, at the claim it backs, and don't repeat it: a copy
+goes stale and the link does not.
 
 ### Format
 
@@ -196,8 +196,9 @@ hard-wrap: the forge renders a hard line break as a break in the text.
   check can run right now, then post one comment carrying the current state, not the rounds that
   led to it, instead of a comment per finding.
 - Finding with no decision on direction yet → a new comment; leave the description as written.
-- Direction decided, title and problem paragraph still hold → rewrite the proposal and
-  its `## Done when` section, then comment why it changed with the replaced proposal quoted.
+- Direction decided, title and problem paragraph still hold → rewrite the proposal and its
+  `## Acceptance criteria` section, then comment why it changed with the replaced proposal
+  quoted.
 - Direction decided, title or problem paragraph no longer holds → file a new issue that links the
   findings comment, then close this one with a `Superseded by #<n>` comment.
 - Description is the current spec. Comments are the log.

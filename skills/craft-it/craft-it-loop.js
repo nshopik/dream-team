@@ -262,7 +262,7 @@ function implPrompt() {
     CONTEXT,
     '',
     LOAD_BUILD_RULES,
-    'The issue\'s `## Done when` section, or on an older issue its `Done when …` paragraph, is the finish line when present: stop once each of its checks holds and every gate command is green.',
+    'The issue\'s `## Acceptance criteria` section, or on an older issue its `## Done when` section or `Done when …` paragraph, is the finish line when present: stop once each of its checks holds and every gate command is green.',
     'For a bug fix, write the test first, run it, and keep the key lines of its failing output: return them as redEvidence. Not a bug fix: return an empty string.',
     GATE,
     'Get every gate command green, load the `scope-commit` skill, then commit on the branch in the repo\'s commit convention. Commit once; only when the issue holds independent changes, commit each change separately under its own subject.',
@@ -301,7 +301,7 @@ function buildFixPrompt(v, round) {
   ].join('\n')
 }
 
-const DONE_WHEN = 'The issue\'s `## Done when` section, or on an older issue its `Done when …` paragraph, must hold on this branch when present: check each of its checks on its own by reading, cite what you read, and say in your summary whether each one holds. A check that does not hold is an important finding; one only a build or test run can show is left to the gate.'
+const DONE_WHEN = 'The issue\'s `## Acceptance criteria` section, or on an older issue its `## Done when` section or `Done when …` paragraph, must hold on this branch when present: check each of its checks on its own by reading, cite what you read, and say in your summary whether each one holds. A check that does not hold is an important finding; one only a build or test run can show is left to the gate.'
 
 function lensPrompt(agentType, redEvidence) {
   return [

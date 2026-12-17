@@ -6,7 +6,7 @@ hour-long timeout has to write `120m`.
 - Add `"h": 3600` to `UNITS` in `duration.py`.
 - Add a test for the new unit to `test_duration.py`.
 
-## Done when
+## Acceptance criteria
 
 - `parse("2h")` returns `7200`.
 - `python3 test_duration.py` passes.

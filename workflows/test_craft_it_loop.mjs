@@ -84,7 +84,7 @@ for (const row of rows) {
   console.log(`PASS ${row.name}`)
 }
 
-const doneWhenCheck = 'The issue\'s `## Done when` section, or on an older issue its `Done when …` paragraph, must hold on this branch'
+const doneWhenCheck = 'The issue\'s `## Acceptance criteria` section, or on an older issue its `## Done when` section or `Done when …` paragraph, must hold on this branch'
 const lensLabels = ['architect-reviewer', 'test-coverage-reviewer'].map((l) => `review:dream-team:${l}`)
 {
   const name = 'lens roster'
@@ -122,7 +122,7 @@ const fixDiffBlocks = () => ({ archRuns: [{ summary: '', findings: [blockFinding
   testRuns: [{ summary: '', findings: [] }, { summary: '', findings: [{ ...blockFinding, file: 'main.js' }, { severity: 'nit', description: 'rename n', file: 'main.js' }] },
     { summary: '', findings: [], resolved: [{ ...blockFinding, file: 'main.js' }] }] })
 const promptRows = [
-  { name: 'implementer stops at the Done-when checks', label: 'impl:#1', rule: 'stop once each of its checks holds and every gate command is green' },
+  { name: 'implementer stops at the Done-when checks', label: 'impl:#1', rule: 'The issue\'s `## Acceptance criteria` section, or on an older issue its `## Done when` section or `Done when …` paragraph, is the finish line when present: stop once each of its checks holds and every gate command is green' },
   { name: 'implementer splits only independent changes', label: 'impl:#1', rule: 'commit each change separately under its own subject' },
   { name: 'implementer stops when the issue says to', label: 'impl:#1', rule: 'overrides the rule to get every gate command green' },
   { name: 'implementer stops before reversing a recorded decision', label: 'impl:#1', rule: 'reverses a decision an earlier commit body on the branch records is not an assumption' },

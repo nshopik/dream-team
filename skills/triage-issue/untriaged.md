@@ -3,8 +3,9 @@
 An open issue is untriaged when its body has no collapsed `Original report` block and either
 holds:
 
-- Its body is in none of: the shape `scope-issue` gives its kind; the older problem, proposal
-  and `Done when …` paragraph; the older context, problem, proposal.
+- Its body is in none of: the shape `scope-issue` gives its kind; that shape with
+  `## Done when` in place of `## Acceptance criteria`; the older problem, proposal and
+  `Done when …` paragraph; the older context, problem, proposal.
 - Its author is outside the project.
 
 Outside the project, by forge permission:
