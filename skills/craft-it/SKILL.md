@@ -112,7 +112,7 @@ Never open a dialog whose options you had to invent to fill the slots.
 The answer:
 
 - Post it as a comment on the issue.
-- Changes the work remaining → write it into the proposal and its `## Done when` section, or
+- Changes the work remaining → write it into the proposal and its `## Acceptance criteria` section, or
   into a new issue that supersedes this one when the title or problem no longer holds
   (`scope-issue` Updates and Decisions).
 
@@ -171,7 +171,9 @@ Doc path, no workflow:
 9. Report the tier and that the `documentation` label selected it.
 
 - Tell the doc lens to check each claim against its cited source, fetched; each term against the
-  project's glossary; the doc against its spec's template; and each `## Done when` check.
+  project's glossary; the doc against its spec's template; and each check in the issue's
+  `## Acceptance criteria` section, or on an older issue its `## Done when` section or
+  `Done when …` paragraph.
 - Tell the doc lens to rate each finding in the 🔴/🟡/🔵/❓ legend.
 - Tell the doc lens to report each claim whose source it could not fetch as a ❓ naming the source.
 - The diff changes anything but docs → `git reset --hard <base>` and run the full loop.

@@ -75,7 +75,7 @@ issues join it as they are filed.
 ### 2. Milestone to issues
 
 - You: "File the issues for M4."
-- Agent: writes each issue with `scope-issue` (problem, proposal, done when), sets one kind
+- Agent: writes each issue with `scope-issue` (problem, proposal, acceptance criteria), sets one kind
   label, `area::`, `documentation` when the deliverable is docs in the repo, and the
   milestone. When a proposal would need a guess, it files a `Research:`
   issue (`research`) with questions instead, e.g. one for the canary rollback

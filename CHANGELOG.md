@@ -13,6 +13,7 @@ All notable changes to this plugin are documented in this file. The format is ba
 
 - `scope-issue` no longer limits issue diagrams to a Mermaid syntax subset.
 - `scope-issue` files 2 or 3 small changes in one milestone under one `area::` label that need no decision or lab work and fit the 500-word cap together as one issue with a section per change, instead of a `Meta:` issue with a child per change.
+- `scope-issue` names an issue's checks section `## Acceptance criteria` instead of `## Done when`, and `craft-it` still reads `## Done when` and the `Done when …` paragraph on older issues.
 - `scope-issue` sizes an issue by the facts the next run needs instead of aiming for about 250 words; 500 words stays the cap.
 - In a project whose `CLAUDE.md` says `Version milestones release in flow mode.`, a version milestone has no release criterion and main releases through `ship-it` when ready: `cut-milestones` writes that as its `Exit:` with the due date as a soft target, `setup-dream-team` accepts it, and `milestone-close` treats its close as housekeeping at any time.
 - **Upgrade note:** In a flow-mode project, rewrite each open version milestone's `Exit:` to say it has no release criterion and main releases through `ship-it` when ready, with the due date as a soft target.
