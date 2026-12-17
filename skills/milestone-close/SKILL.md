@@ -15,7 +15,7 @@ and filed issue.
 - An edit that lands in the docs MR needs no approval: the user reviews it there, once step 5
   opens the MR.
 - Ask only for what leaves the docs MR or changes agent rules: issues, closes, moves, milestones,
-  `AGENTS.md` or `CLAUDE.md` and corresponding local notes, and the release offer.
+  cuts from `AGENTS.md`, `CLAUDE.md` and their local notes, and the release offer.
 
 - Without named Dream Team agents → dispatch per the host lines at the top of qa-review's
   advertised `SKILL.md`.
@@ -114,17 +114,17 @@ Proposals, each approved or rejected by the user:
   CI enforces it now, a global rule already says it, or a change outside the repo could fix the
   gotcha it works around (a lab host's config, a missing tool, a plugin bug), recommending that
   change.
-- Each other `AGENTS.local.md` or `CLAUDE.local.md` line: proposed as a promotion to its matching `AGENTS.md` or `CLAUDE.md` when it holds no
-  hostname, IP, internal URL or lab access, otherwise left alone.
 
 ## 5. Apply
 
 Before any other step 5 action:
 
-- At least one numbered proposal changes `AGENTS.md` or `CLAUDE.md` (a cut from it or a promotion) → send the
-  held report per Report back, and wait for the user's one reply.
+- At least one numbered proposal cuts an `AGENTS.md` or `CLAUDE.md` line → send the held report
+  per Report back, and wait for the user's one reply.
 - No such proposal → do not wait for answers; carry on with the rest of step 5 and open the docs
   MR once its edits are committed.
+- A reply after the docs MR opens approves `AGENTS.local.md` or `CLAUDE.local.md` cuts → apply
+  them per item 3 below when it arrives.
 - A proposal the user rejects changes nothing; the docs-MR edits still land in the MR.
 
 Then, in order:
@@ -132,12 +132,12 @@ Then, in order:
 1. Make the approved closes and moves through the host's tooling skill.
    - An obsolete close is not planned and adds `wontfix`.
    - The `Evidence:` issue closes with the milestone.
-2. Put step 4's docs-MR edits, the approved `Superseded by` lines and the approved `AGENTS.md` or `CLAUDE.md`
-   cuts and promotions in one MR.
+2. Put step 4's docs-MR edits, the approved `Superseded by` lines and the approved `AGENTS.md` or
+   `CLAUDE.md` cuts in one MR.
    - `docs-reviewer` fixes → dispatch `dream-team:docs-editor` in drift mode with
      `git diff <base>..<head>` from step 4 and only the pages they name; its edits go in the
      docs MR.
-3. Apply the approved promotions and cuts to the corresponding ignored `AGENTS.local.md` or `CLAUDE.local.md` directly.
+3. Apply the approved cuts to the ignored `AGENTS.local.md` or `CLAUDE.local.md` directly.
 4. Close the milestone and set its roadmap status, if it has a row.
 5. Each approved `planned` row → create its milestone per `cut-milestones` step 5, move its
    parked issues into it without `workflow::future`, then set the row's `#` and its status
@@ -156,9 +156,9 @@ version.
   argument, from this milestone's offer.
 - No reply → no release; nothing waits.
 
-A numbered proposal that changes `AGENTS.md` or `CLAUDE.md` is unanswered → send only the held report: criterion
-result, step 4's docs-MR edits and the proposals below, with no docs MR link. After step 5 applies
-the user's reply, send the full report above, with the link.
+A numbered proposal that cuts an `AGENTS.md` or `CLAUDE.md` line is unanswered → send only the
+held report: criterion result, step 4's docs-MR edits and the proposals below, with no docs MR
+link. After step 5 applies the user's reply, send the full report above, with the link.
 
 Step 4's docs-MR edits: one bullet in the report, each edit named in the docs MR description, or
 in the bullet in a held report; never numbered as proposals.
@@ -168,5 +168,5 @@ Proposals from step 2 or 4:
 - Number them; ask the user to approve them by number.
 - A cut that waits on a fix outside the repo → one unnumbered **Outside the repo:** line naming
   the fix; propose the cut once the user reports the fix made.
-- Under each, name what approving it does: an issue filed, a milestone created, a line added,
-  removed or moved to `AGENTS.md` or `CLAUDE.md`, or a `Superseded by` line in the docs MR.
+- Under each, name what approving it does: an issue filed, a milestone created, a line cut from
+  `AGENTS.md`, `CLAUDE.md` or their local notes, or a `Superseded by` line in the docs MR.

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """PreToolUse: inject a rule block the first time a session touches its subject.
-SessionStart: inject the <project_notes> block.
+SessionStart: inject the <issue_sized> block.
 
 Holds conventions that only matter in the minority of sessions that reach for
 them, so CLAUDE.md does not carry them in every session. Each block is emitted
@@ -66,19 +66,6 @@ If not, it is decoration. Cut it.
 </prose_style>"""
 
 
-NOTES = """<project_notes>
-You make a mistake or get corrected, and a later session in this repo would repeat it
-(a wrong command, a path or environment trap, a tool quirk) → add one imperative line
-to the ignored `AGENTS.local.md` or `CLAUDE.local.md` matching the project’s
-`AGENTS.md` or `CLAUDE.md`, and name the line in your summary. Before writing,
-use `git check-ignore` on the selected file and add its root-relative path to
-the file named by `git rev-parse --git-path info/exclude` if needed. End the line with the condition
-that retires it: a tool or plugin version, a fix, a closed issue. Read the file first; a line
-that already covers it gets sharpened, not repeated. A per-task artifact location
-(harness copy, scratch directory, built binary, results file) never gets a line. A fact
-about how the system works goes in the contributor doc instead.
-</project_notes>"""
-
 ISSUE_SIZED = """<issue_sized>
 A change requested in chat is issue-sized when it needs a user decision, contradicts the spec,
 adds a component, or needs a lab check.
@@ -95,15 +82,9 @@ adds a component, or needs a lab check.
 
 CLAUDE_MD = """<claude_md>
 Editing AGENTS.md, CLAUDE.md, or their local notes.
-- Put a correction or gotcha in the matching untracked `AGENTS.local.md` or
-  `CLAUDE.local.md`, one imperative line. The user promotes it to the matching
-  tracked file. Wait for the user before adding a line to the tracked file.
-- Keep the line specific to this repo. General advice belongs in the user’s
-  global `AGENTS.md` or `CLAUDE.md`.
-- A fix that is a workflow goes in a skill in the host’s skill directory.
+- Keep hostnames, IPs, internal URLs and lab access in ignored local notes.
 - Use `git check-ignore` before writing local notes. Add the notes file’s
   root-relative path to `git rev-parse --git-path info/exclude` if needed.
-- Keep hostnames, IPs, internal URLs and lab access in ignored local notes.
 - One fact per bullet.
 - Keep each file under 8 KB. Move an outgrown section to a subdirectory
   `AGENTS.md`, `CLAUDE.md`, or a skill.
@@ -188,7 +169,7 @@ def main():
     except Exception:
         return
     if payload.get('hook_event_name') == 'SessionStart':
-        emit('SessionStart', NOTES + '\n\n' + ISSUE_SIZED)
+        emit('SessionStart', ISSUE_SIZED)
         return
     fields = payload.get('tool_input', {})
     inputs = [fields]

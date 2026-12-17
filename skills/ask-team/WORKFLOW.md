@@ -178,8 +178,6 @@ changes it makes inline.
 - The MR's why and root cause are written for you; this is where you learn the system.
 - A fact about how the system works: say "note X" and the agent adds it to the contributor doc
   your `CLAUDE.md` names. What you don't flag, `milestone-close` adds in its docs MR.
-- An agent mistake: correct it; the agent adds one line to the untracked `CLAUDE.local.md`. You
-  promote lines to the tracked `CLAUDE.md`.
 - You: merge, or comment and hand it back.
 
 Steps 3 and 4 repeat per issue. Bugs found on the way become issues in the right milestone.
@@ -198,16 +196,15 @@ Steps 3 and 4 repeat per issue. Bugs found on the way become issues in the right
      `Superseded by` line, README and `docs/` pages checked by `docs-reviewer` against the
      milestone's merged diff, ROADMAP status for the milestone's merged work, `planned` rows now
      ready to become tracker milestones, facts from its merged MRs that the contributor doc lacks,
-     `CLAUDE.md` and `CLAUDE.local.md` lines to cut (with the lab host or tool change that
-     would fix the gotcha, where one could), and `CLAUDE.local.md` lines to promote to
-     `CLAUDE.md`. Each new milestone, cut and promotion is one proposal for you to approve or
-     reject; drift fixes, facts and ROADMAP status go straight to the docs MR.
+     and `CLAUDE.md` and `CLAUDE.local.md` lines to cut (with the lab host or tool change that
+     would fix the gotcha, where one could). Each new milestone and cut is one proposal for you
+     to approve or reject; drift fixes, facts and ROADMAP status go straight to the docs MR.
   4. Applies what you approved: moves, one docs MR with `docs-editor`'s drift fixes, the facts
      and the ROADMAP update, milestone closed, and the next milestones created. A proposal that
-     changes `CLAUDE.md` holds the docs MR until you answer the proposals.
+     cuts a `CLAUDE.md` line holds the docs MR until you answer the proposals.
   5. Ends its report with an offer of the next release (step 6).
-- You: the gap issues, the triage table, the new milestones, the cuts, the promotions and the
-  release offer are your decisions; the docs MR review covers the rest.
+- You: the gap issues, the triage table, the new milestones, the cuts and the release offer are
+  your decisions; the docs MR review covers the rest.
 
 ### 6. Release
 
@@ -233,4 +230,4 @@ Steps 3 and 4 repeat per issue. Bugs found on the way become issues in the right
 | 2 | Is anything missing from the issue list; design and scope choices `triage-issue` asks |
 | 3 | Which issue is next; triage and reviewer-question dialogs, only when a decision is open |
 | 4 | Read the MR, note what you learned, merge |
-| 5 | Gap issues to file; close or move per leftover issue; new milestones; each cut and promotion; yes or another version to the release offer |
+| 5 | Gap issues to file; close or move per leftover issue; new milestones; each cut; yes or another version to the release offer |

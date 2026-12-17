@@ -5,6 +5,15 @@ All notable changes to this plugin are documented in this file. The format is ba
 
 ## [Unreleased]
 
+### Changed
+
+- The `<claude_md>` block `jit-context.py` adds on edits to `AGENTS.md`, `CLAUDE.md` and their local notes keeps only the placement rules: hostnames, IPs, internal URLs and lab access in ignored local notes, one fact per bullet and the 8 KB cap.
+
+### Removed
+
+- `jit-context.py` no longer adds the `<project_notes>` block at session start, so agents no longer record each mistake or correction in `CLAUDE.local.md` or `AGENTS.local.md`; existing local notes still load.
+- `milestone-close` no longer proposes promoting `CLAUDE.local.md` or `AGENTS.local.md` lines to the tracked file, and holds the docs MR only for a proposal that cuts an `AGENTS.md` or `CLAUDE.md` line.
+
 ## [26.12.1] - 2026-12-17
 
 ### Added

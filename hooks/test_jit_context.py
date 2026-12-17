@@ -42,11 +42,13 @@ assert "<claude_md>" in context({"command": "echo x >> CLAUDE.local.md"})
 p = subprocess.run([sys.executable, HOOK], text=True, capture_output=True,
                    input=json.dumps({"hook_event_name": "SessionStart", "session_id": "x"}))
 start = json.loads(p.stdout)["hookSpecificOutput"]["additionalContext"]
-assert "<project_notes>" in start and "<issue_sized>" in start
+assert "<project_notes>" not in start and "<issue_sized>" in start
+assert "local.md" not in start
 assert "issue in chat → settle" in start and "during other work" in start
 assert "research result for an open issue → post it as a comment on that issue; do not prompt" in start
-assert "per-task artifact location" in start
-assert "under 8 KB" in context({"file_path": os.path.join(mine, "CLAUDE.md")})
+md = context({"file_path": os.path.join(mine, "CLAUDE.md")})
+assert "under 8 KB" in md and "git check-ignore" in md
+assert "promot" not in md and "correction" not in md
 patch = {"command": "*** Begin Patch\n*** Update File: docs.md\n*** Update File: AGENTS.md\n*** End Patch"}
 session = uuid.uuid4().hex
 assert "Editing AGENTS.md" in context(patch, mine, session, codex=True, tool_name="apply_patch")
@@ -54,8 +56,7 @@ assert "<prose_style>" in context(patch, mine, session, codex=True, tool_name="a
 assert not context(patch, mine, session, codex=True, tool_name="apply_patch")
 assert "$dream-team:setup-dream-team" in context(patch, repo(), codex=True, tool_name="apply_patch")
 for codex in (False, True):
-    notes = context({}, mine, codex=codex, event="SessionStart")
-    assert all(term in notes for term in ("AGENTS.local.md", "CLAUDE.local.md", "git check-ignore"))
+    assert "<issue_sized>" in context({}, mine, codex=codex, event="SessionStart")
     for filename in ("AGENTS.md", "CLAUDE.md"):
         assert "<claude_md>" in context({"file_path": filename}, mine, codex=codex)
 assert "<vcs_workflow>" in context({"command": "git commit -m x"}, mine, codex=True, tool_name="Bash")
