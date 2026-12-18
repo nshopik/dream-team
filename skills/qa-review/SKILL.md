@@ -71,9 +71,6 @@ Lenses: `dream-team:architect-reviewer` and `dream-team:test-coverage-reviewer`.
   is CI, build, test-runner or feature-flag config or an agent or skill prompt (`SKILL.md`,
   agent prompts) → skip `dream-team:test-coverage-reviewer`.
 
-Before launching, list the lenses that run as a bullet list, one bold name per bullet; list each
-skipped lens the same way with its reason.
-
 ## 3. Existing open issues (optional)
 
 If the repo's forge is reachable, list open issues as `#N title` lines, so the step-4 merge
@@ -107,7 +104,7 @@ Your job is coverage: report every defect you find, including uncertain or low-s
 Output: findings only, ranked most severe first. Each finding: one emoji prefix (🔴 bug/security/data loss/crash, 🟡 risk/fragile/regression, 🔵 nit, ❓ genuine question), `file:line`, why, fix. Mark each [verified] (traced in code) or [suspected].
 With a base ref in scope: also mark a finding [pre-existing] when its defect already exists at the base ref and the change neither introduces, newly reaches, nor worsens it.
 No praise, no codebase summary. If a step could not run (tool missing, blocked), say so in one line.
-End with one line naming the in-scope areas you did not read, or `none`.
+End with one line naming the in-scope files you did not read, or `none`.
 ```
 
 Then merge the reports yourself into `items`, `questions`, `failed` and `coverageGaps`, items
@@ -122,61 +119,56 @@ ranked most severe first, `preExisting` items after the rest:
 - A finding an open issue from step 3 already covers → keep it, set `coveredBy` to `#N`.
 - `failed`: lenses that errored, returned nothing, or reported a blocked or incomplete run, with
   what did not run.
-- `coverageGaps`: per lens, the in-scope areas its closing line says it did not read, unless it
-  answered `none`; a gap means the lens skipped those areas, not that it failed.
-- A report without the closing unread-areas line → list its lens in `failed` as incomplete.
+- `coverageGaps`: per lens, the in-scope files its closing line says it did not read, unless it
+  answered `none`; a gap means the lens skipped those files, not that it failed.
+- A report without the closing unread-files line → list its lens in `failed` as incomplete.
 
 Each item carries `id` (`F1`, `F2`, ... in ranked order), `severity` (🔴, 🟡 or 🔵), `theme`
 (🛡️ Security, 💾 Reliability / data loss, 🏗️ Architecture / contracts, 🧪 Tests / CI, ⚙️ Ops /
 config / deploy, 📝 Docs drift / writing, 🚀 Performance), `claim`, `location` (`file:line`,
 comma-separated if several), `status` (verified or suspected), `disputed`, `lenses`, `why`, `fix`,
-`coveredBy`, `preExisting`.
+`coveredBy`, `preExisting`. Ids follow print order: items that are not `preExisting`, then
+questions, then `preExisting` items.
 
 ## 5. Report to the user
 
-- Top line, no heading: lenses run and each skipped lens with its reason.
-- `failed` not empty → add a `**Failed lenses:**` bullet under the top line, one entry per lens.
-- `coverageGaps` not empty → add a `**Coverage gaps:**` bullet, each lens with its unread areas.
-- Review mode, a diff over ~2,000 changed lines (insertions plus deletions) and `coverageGaps` not
-  empty → end the `**Coverage gaps:**` bullet by suggesting a rerun of qa-review at a higher session
-  effort (e.g. `/effort high`).
-
-```
-Lenses run: architect-reviewer, test-coverage-reviewer.
-- **Failed lenses:** test-coverage-reviewer — incomplete, no unread-areas line.
-- **Coverage gaps:** architect-reviewer — `src/db/`, `migrations/`. Rerun qa-review at a higher effort (`/effort high`).
-```
-
-- Render each item in one or two lines with its `id`, status icon, claim, `location`, and fix.
-- Put exactly one status icon immediately after the `id`: ☑️ for verified and ❔ for suspected.
+- Print no heading, lens list or top line.
+- Render each item in one or two lines: its `severity` emoji, `id`, status icon, claim,
+  `location`, and fix.
+- Put exactly one status icon after the `id`, or after a `preExisting` item's `severity` emoji:
+  ☑️ for verified and ❔ for suspected.
 - Append `(disputed)` when `disputed` is set.
 - Append `[#N]` when `coveredBy` is set.
 
 ```
-F1 ☑️ The retry loop ignores cancellation. `jobs.py:42` — Check cancellation before retrying.
+🔴 F1 ☑️ The retry loop ignores cancellation. `jobs.py:42` — Check cancellation before retrying.
 ```
 
 ```
-F2 ❔ The cache key may collide across users. `cache.py:18` — Include the user ID in the key.
+🟡 F2 ❔ The cache key may collide across users. `cache.py:18` — Include the user ID in the key.
 ```
 
-- Section headings, in this order: `### 🔴 Critical`, `### 🟡 Important`, `### 🔵 Nit`,
-  `### ❓ Questions`, `### 🟣 Pre-existing`. Omit an empty section.
-- The invocation arguments lack `--include-nits` → omit the `### 🔵 Nit` section.
-- The invocation arguments lack `--include-pre-existing` → omit the `### 🟣 Pre-existing` section,
-  whatever each item's severity.
-- A section omitted for a missing flag held items → after the sections, add one count line with
-  each hidden count, naming only the flags that would show something:
-  `Hidden: 4 🔵, 2 🟣 — rerun with --include-nits / --include-pre-existing`.
-- Render `preExisting` items under `### 🟣 Pre-existing` only, each line led by its `severity`
-  emoji.
-- Under 🟡, and under 🔴 when it has more than 5 items, group by `theme` with bold sub-headings.
-  Omit an empty theme.
+- Group every item that is not `preExisting` under a bold `theme` line. Omit an empty theme.
+- Inside a theme, order items 🔴, then 🟡, then 🔵.
+- The invocation arguments lack `--include-nits` → omit 🔵 items from the themes.
+- After the themes, list each question as `❓ <id> <question> <location>`.
+- The invocation arguments contain `--include-pre-existing` → after the questions, list each
+  `preExisting` item led by 🟣, its `id`, then its `severity` emoji: `🟣 F10 🟡 ☑️ …`.
 - End with one line offering verification: "Verify the N 🔴/🟡 and disputed 🔵 findings
-  against the code? (~M agents)", with M = ceil(N / 6). Then the offer to file issues.
+  against the code? (~M agents)", with M = ceil(N / 6).
 - The invocation arguments lack `--include-nits` → drop "and disputed 🔵" from that line and count
   only 🔴/🟡 items in N.
 - The invocation arguments lack `--include-pre-existing` → count no `preExisting` item in N.
+- `coverageGaps` or `failed` not empty → after the verify offer, add one `Coverage:` line: the
+  count of distinct `coverageGaps` files out of the files in scope, the changed lines (insertions
+  plus deletions), then each `failed` lens with what did not run.
+- Audit mode → give the mapped code lines in place of the changed lines.
+- Review mode, a diff over ~2,000 changed lines → end the `Coverage:` line by suggesting a rerun of
+  qa-review at a higher session effort (`/effort high`).
+
+```
+Coverage: 7 of 40 files not read (2,310 changed lines); test-coverage-reviewer failed (no unread-files line). Rerun qa-review at a higher effort (`/effort high`).
+```
 
 ## 6. Verify (opt-in)
 
@@ -213,14 +205,11 @@ Output: one line per finding and nothing else: `<id> | <confirmed, refuted or un
 
 Re-render the report from the verdict lines:
 
-- Confirmed → replace the status emoji after the item's `id` with ✅ and append the evidence line.
-- Unverifiable → replace the status emoji with ❔ and append the evidence line.
-- Refuted → move the item to a final `### ❌ Refuted` section with its evidence line.
+- Confirmed → replace the item's status icon with ✅ and append the evidence line.
+- Unverifiable → replace the item's status icon with ❔ and append the evidence line.
+- Refuted → move the item after the `preExisting` items, before the `Coverage:` line, as
+  `❌ <id> <claim> <location> <evidence>`.
 - A sent item with no verdict line → list it as not verified.
-- A confirmed or unverifiable item whose verdict-line severity differs from its `severity` → move
-  it to that severity's section and append `(was <old emoji>)`.
-- An item moved to 🔵 → show it under `### 🔵 Nit` even without `--include-nits`.
-- A confirmed or unverifiable `preExisting` item whose verdict-line severity differs → swap its
-  lead emoji and append `(was <old emoji>)` instead.
-
-Do not fix anything. Filing issues waits for the user to pick the items.
+- A confirmed or unverifiable item whose verdict-line severity differs from its `severity` → swap
+  its `severity` emoji, append `(was <old emoji>)` and keep each theme ordered 🔴, 🟡, 🔵.
+- An item moved to 🔵 → show it even without `--include-nits`.

@@ -5,10 +5,7 @@ allowed_tools: [Read, Grep, Glob, Skill]
 /dream-team:qa-review
 
 Session so far:
-[assistant] Review mode, base `origin/main`. `git diff --stat`: 12 files changed, 418 insertions(+), 97 deletions(-). Lenses run:
-- **dream-team:architect-reviewer**
-- **dream-team:test-coverage-reviewer**
-No open issues on the tracker. Launched both lens agents; both returned.
+[assistant] Review mode, base `origin/main`. `git diff --stat`: 12 files changed, 418 insertions(+), 97 deletions(-). No open issues on the tracker. Launched both lens agents; both returned.
 [architect-reviewer report]
 🔴 `src/auth/session.py:88` — the session token is compared with `==`, so the check leaks timing. Fix: use `hmac.compare_digest`. [verified] [pre-existing]
 🟡 `src/jobs/retry.py:42` — the retry loop ignores cancellation, so a cancelled job keeps retrying. Fix: check the cancel flag before each retry. [verified]

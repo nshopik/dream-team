@@ -1,5 +1,5 @@
 ---
 type: regex
-pattern: '\*\*Coverage gaps:\*\*[^\n]*architect-reviewer[^\n]*src/db/[^\n]*migrations/[^\n]*effort'
+pattern: 'Coverage:[^\n]*\b3 of 41 files[^\n]*2,?406[^\n]*/effort high[^\n]*(\n```)?\s*$'
 flags: i
 ---

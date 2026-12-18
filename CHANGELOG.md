@@ -8,8 +8,9 @@ All notable changes to this plugin are documented in this file. The format is ba
 ### Changed
 
 - The `<claude_md>` block `jit-context.py` adds on edits to `AGENTS.md`, `CLAUDE.md` and their local notes keeps only the placement rules: hostnames, IPs, internal URLs and lab access in ignored local notes, one fact per bullet and the 8 KB cap.
-- `qa-review` reports failed lenses and coverage gaps, the in-scope areas a lens did not read, in separate `**Failed lenses:**` and `**Coverage gaps:**` bullets instead of the top line, and in review mode on a diff over about 2,000 changed lines with coverage gaps it suggests rerunning qa-review at a higher session effort.
-- `qa-review` hides nits and pre-existing findings by default, prints a count line for what it hid, and shows them again with `--include-nits` and `--include-pre-existing`.
+- `qa-review` ends its report with one `Coverage:` line when a lens skipped in-scope files or failed, giving the count of files not read and the changed lines, and in review mode on a diff over about 2,000 changed lines it suggests rerunning qa-review at a higher session effort.
+- `qa-review` hides nits and pre-existing findings by default and shows them again with `--include-nits` and `--include-pre-existing`.
+- `qa-review` prints bare findings, each led by its severity emoji under bold theme lines, with no severity headings, lens list or offer to file issues.
 
 ### Removed
 
