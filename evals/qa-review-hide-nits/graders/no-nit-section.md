@@ -1,5 +1,5 @@
 ---
 type: regex
-pattern: '### 🔵 Nit'
+pattern: '### 🔵 Nit|🔵\s+\**F\d'
 match: not_contains
 ---

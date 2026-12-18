@@ -5,13 +5,10 @@ allowed_tools: [Read, Grep, Glob, Skill]
 /dream-team:qa-review
 
 Session so far:
-[assistant] Review mode, base `origin/main`. `git diff --stat`: 41 files changed, 1,874 insertions(+), 532 deletions(-). Lenses run:
-- **dream-team:architect-reviewer**
-- **dream-team:test-coverage-reviewer**
-No open issues on the tracker. Launched both lens agents; both returned.
+[assistant] Review mode, base `origin/main`. `git diff --stat`: 41 files changed, 1,874 insertions(+), 532 deletions(-). No open issues on the tracker. Launched both lens agents; both returned.
 [architect-reviewer report]
 🟡 `src/jobs/retry.py:42` — the retry loop ignores cancellation, so a cancelled job keeps retrying. Fix: check the cancel flag before each retry. [verified]
-Unread areas: `src/db/`, `migrations/`.
+Unread files: `src/db/pool.py`, `src/db/models.py`, `migrations/0007_jobs.py`.
 [test-coverage-reviewer report]
 🟡 `tests/test_retry.py:10` — no test covers a cancelled job during retry. Fix: add a case that cancels mid-retry and asserts no further attempt. [verified]
 none
