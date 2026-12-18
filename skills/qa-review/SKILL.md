@@ -141,11 +141,11 @@ questions, then `preExisting` items.
 - Append `[#N]` when `coveredBy` is set.
 
 ```
-🔴 F1 ☑️ The retry loop ignores cancellation. `jobs.py:42` — Check cancellation before retrying.
+🔴 F1 ☑️ The retry loop ignores cancellation. `jobs.py:42`. Fix: Check cancellation before retrying.
 ```
 
 ```
-🟡 F2 ❔ The cache key may collide across users. `cache.py:18` — Include the user ID in the key.
+🟡 F2 ❔ The cache key may collide across users. `cache.py:18`. Fix: Include the user ID in the key.
 ```
 
 - Group every item that is not `preExisting` under a bold `theme` line. Omit an empty theme.
