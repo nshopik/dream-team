@@ -1,8 +1,8 @@
 export const meta = {
   name: 'assemble-meta-loop',
-  description: 'One Meta issue on one integration branch: craft-it-loop to the gate per child, oldest ready first, then craft-it-loop once from Review over the whole branch',
+  description: 'One Meta issue on one integration branch: craft-it-loop through the implementer per child, oldest ready first, then craft-it-loop once from Review over the whole branch',
   phases: [
-    { title: 'Children', detail: 'craft-it-loop up to the gate per child, two at once, each in its own worktree; a child lands by rebase, re-gate and fast-forward in finish order, reruns once when that fails, and a failed child drops its branch and skips its dependents' },
+    { title: 'Children', detail: 'craft-it-loop through the implementer per child, two at once, each in its own worktree; a child lands by rebase, re-gate and fast-forward in finish order, reruns once when that fails, and a failed child drops its branch and skips its dependents' },
     { title: 'Review', detail: 'craft-it-loop from Review over the diff from the base, with the Meta issue and every finished child as the issue' },
   ],
 }
@@ -73,7 +73,7 @@ async function attempt(c, tag) {
   if (!wt?.path || wt.head !== base) return { ok: false, issue, stage: 'worktree', reason: `worktree agent reported head ${wt?.head || 'none'}, not ${base}` }
   const r = await workflow(LOOP, {
     issue, title: c.title, body: c.body, notes: joinNotes(NOTES, c.notes),
-    branch, base, worktree: wt.path, gateCommands: GATE_COMMANDS, stopAfterGate: true,
+    branch, base, worktree: wt.path, gateCommands: GATE_COMMANDS, stopAfterImplement: true,
   })
   const land = r?.ok && await (landing = landing.then(async () => {
     const l = await agent([
@@ -91,12 +91,10 @@ async function attempt(c, tag) {
     if (l.landed) tip = l.head
     return l
   }))
-  // `--force` would delete the untracked files the gate reported, so their worktree stays.
-  const kept = r?.untrackedPaths?.length ? { worktree: wt.path } : {}
-  if (!kept.worktree) await agent(`Run \`git -C "${WORKTREE}" worktree remove --force "${wt.path}"\` and \`git -C "${WORKTREE}" branch -D ${branch}\`. Run nothing else.`, cheap(`remove:#${issue}${tag}`))
-  if (!r?.ok) return { ...r, ...kept, ok: false, issue }
-  if (!land.landed) return { ok: false, issue, stage: 'land', reason: land.reason, ...kept }
-  return { ...r, ...kept, head: land.head }
+  await agent(`Run \`git -C "${WORKTREE}" worktree remove --force "${wt.path}"\` and \`git -C "${WORKTREE}" branch -D ${branch}\`. Run nothing else.`, cheap(`remove:#${issue}${tag}`))
+  if (!r?.ok) return { ...r, ok: false, issue }
+  if (!land.landed) return { ok: false, issue, stage: 'land', reason: land.reason }
+  return { ...r, head: land.head }
 }
 
 async function build(c) {
@@ -127,7 +125,7 @@ for (;;) {
 }
 const skipped = pending.map((p) => String(p.issue))
 
-if (!done.length) return { ok: false, stage: 'children', reason: 'no child passed the gate', children: done, failed, skipped, review: null }
+if (!done.length) return { ok: false, stage: 'children', reason: 'no child landed', children: done, failed, skipped, review: null }
 
 phase('Review')
 const finished = CHILDREN.filter((c) => done.some((d) => d.issue === String(c.issue)))
@@ -137,6 +135,7 @@ const review = await workflow(LOOP, {
   notes: joinNotes(NOTES, ...finished.filter((c) => c.notes).map((c) => `#${c.issue}: ${c.notes}`)),
   redEvidence: done.filter((d) => d.redEvidence).map((d) => `#${d.issue}: ${d.redEvidence}`).join('\n'),
   branch: BRANCH, base: BASE, worktree: WORKTREE, gateCommands: GATE_COMMANDS, startAtReview: true,
+  head: tip, changedFiles: [...new Set(done.flatMap((d) => d.changedFiles || []))],
 })
 
 return { ok: !!review?.ok, children: done, failed, skipped, review }

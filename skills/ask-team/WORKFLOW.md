@@ -140,8 +140,8 @@ changes it makes inline.
        runs `gateCommands`, and dispatches `dream-team:docs-reviewer` and a doc lens that checks
        each claim against its cited source. A blocking finding gets one fix round, re-reviewed by
        only the reviewers that raised one.
-     - Full: implementer, mechanical gate, quality reviewers, bounded fix rounds on the blocking
-       findings.
+     - Full: implementer, quality reviewers, bounded fix rounds on the blocking findings; the
+       implementer and fixer run `gateCommands` before they commit.
      - Light, doc and full tiers settle reviewer questions before the MR; only those nothing
        settles reach you, in one dialog.
   4. Lab work (perf gate, tests that need root) through a generic subagent that loads the
@@ -156,10 +156,9 @@ changes it makes inline.
      failure, else posts a CI hand-back comment on the MR.
 - A `Meta:` issue: "assemble-meta #40". The agent runs `assemble-meta`: it triages the
   Meta issue and every child before any code, asking all open questions in one batch, builds the
-  children up to the gate two at a time, oldest ready child first, each in its own worktree,
-  lands each on one integration branch in finish order, reviews and fixes the whole branch once,
-  and opens one MR with one commit per change. A child whose run fails is dropped with the
-  children it blocks.
+  children two at a time, oldest ready child first, each in its own worktree, lands each on one
+  integration branch in finish order, reviews and fixes the whole branch once, and opens one MR
+  with one commit per change. A child whose run fails is dropped with the children it blocks.
 
   Milestone Meta: two or more non-research issues filed for M4 that can run unattended, and that
   the grouped issue below does not take, go under one `Meta:` issue set to M4. Asking "file M4's

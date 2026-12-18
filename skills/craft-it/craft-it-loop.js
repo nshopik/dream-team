@@ -1,9 +1,8 @@
 export const meta = {
   name: 'craft-it-loop',
-  description: 'One issue end to end: implement, mechanical gate after every write, qa-review lenses, bounded fix loop',
+  description: 'One issue end to end: implement, qa-review lenses, bounded fix loop',
   phases: [
     { title: 'Implement', detail: 'one agent writes the change and commits' },
-    { title: 'Gate', detail: 'the orchestrator-supplied gate commands with a build-fix loop (sonnet, low); re-runs after every fix agent' },
     { title: 'Review', detail: 'the two qa-review lenses, minus test coverage on a docs-only diff (opus)' },
     { title: 'Fix', detail: 'blocking findings only; the reviewers that failed re-review their findings, and every live reviewer reviews the fix diff the fixer committed' },
   ],
@@ -22,14 +21,13 @@ const NOTES = untag(String(A.notes || ''))
 const BRANCH = String(A.branch || '')
 const BASE = String(A.base || '')
 const GATE_COMMANDS = Array.isArray(A.gateCommands) ? A.gateCommands.map(String).filter(Boolean) : []
-const STOP_AFTER_GATE = A.stopAfterGate === true
+const STOP_AFTER_IMPLEMENT = A.stopAfterImplement === true
 const START_AT_REVIEW = A.startAtReview === true
 const WORKTREE = String(A.worktree || '')
 const FIX_ROUNDS = 3
-const VERIFY_ROUNDS = 3
 
-if (!ISSUE || !BRANCH || !BASE || !GATE_COMMANDS.length) {
-  throw new Error('craft-it-loop: args.issue, args.branch, args.base and args.gateCommands are required')
+if (!ISSUE || !BRANCH || !BASE || !GATE_COMMANDS.length || (START_AT_REVIEW && !A.head)) {
+  throw new Error('craft-it-loop: args.issue, args.branch, args.base and args.gateCommands are required, and args.head with startAtReview')
 }
 
 // ---------------------------------------------------------------------------
@@ -37,54 +35,21 @@ if (!ISSUE || !BRANCH || !BASE || !GATE_COMMANDS.length) {
 // ---------------------------------------------------------------------------
 const FRICTION = { type: 'array', items: { type: 'string' }, description: 'instructions you could not follow, tools you lacked, and workarounds you used; omit when none' }
 const PRE_EXISTING = 'true only when the defect already exists at the base ref and the change neither introduces, newly reaches nor worsens it'
+const HEAD = { type: 'string', description: 'the sha `git rev-parse HEAD` printed after your last commit' }
+const CHANGED_FILES = { type: 'array', items: { type: 'string' }, description: `the paths \`git diff --name-only ${BASE}..HEAD\` printed after your last commit` }
 
 const IMPL_SCHEMA = {
   type: 'object',
-  required: ['committed', 'summary', 'redEvidence'],
+  required: ['committed', 'summary', 'redEvidence', 'head', 'changedFiles'],
   additionalProperties: false,
   properties: {
     friction: FRICTION,
     committed: { type: 'boolean' },
     summary: { type: 'string' },
+    head: HEAD,
+    changedFiles: CHANGED_FILES,
     redEvidence: { type: 'string', description: 'bug fix: key lines of the new test failing before the fix was applied; empty string when the issue is not a bug fix' },
     assumptions: { type: 'array', items: { type: 'string' }, description: 'anything you had to guess because the issue left it open; a choice a written rule or instruction settles is not an assumption' },
-  },
-}
-
-const VERIFY_SCHEMA = {
-  type: 'object',
-  required: ['passed', 'summary', 'changedFiles', 'status', 'head'],
-  additionalProperties: false,
-  properties: {
-    friction: FRICTION,
-    passed: { type: 'boolean', description: 'true only if every command exited 0' },
-    summary: { type: 'string' },
-    changedFiles: { type: 'array', items: { type: 'string' } },
-    head: { type: 'string', description: 'the sha `git rev-parse HEAD` printed' },
-    status: { type: 'array', items: { type: 'string' }, description: 'the lines `git status --porcelain` printed before the gate ran, verbatim' },
-    failures: {
-      type: 'array',
-      items: {
-        type: 'object',
-        required: ['command', 'errorExcerpt'],
-        additionalProperties: false,
-        properties: {
-          command: { type: 'string' },
-          errorExcerpt: { type: 'string', description: 'the key error lines, not the whole log' },
-        },
-      },
-    },
-  },
-}
-
-const BUILD_FIX_SCHEMA = {
-  type: 'object',
-  required: ['committed', 'summary'],
-  additionalProperties: false,
-  properties: {
-    friction: FRICTION,
-    committed: { type: 'boolean' },
-    summary: { type: 'string' },
   },
 }
 
@@ -146,11 +111,13 @@ const RE_REVIEW_SCHEMA = {
 // which is how a wrong finding becomes a bug. Disputes go to the orchestrator.
 const FIX_SCHEMA = {
   type: 'object',
-  required: ['committed', 'addressed', 'disputed', 'summary'],
+  required: ['committed', 'addressed', 'disputed', 'summary', 'head', 'changedFiles'],
   additionalProperties: false,
   properties: {
     friction: FRICTION,
     committed: { type: 'boolean' },
+    head: HEAD,
+    changedFiles: CHANGED_FILES,
     addressed: { type: 'array', items: { type: 'string' } },
     disputed: {
       type: 'array',
@@ -244,9 +211,11 @@ const GATE = [
 
 const COMMIT_ALL = 'Commit every edit you make as `fixup! <subject of the commit it repairs>`, with that subject copied from `git log`. An edit that repairs a defect already present on the base commit, one no branch commit caused, is one plain commit in the repo\'s commit convention instead. An edit that repairs two commits is two fixup commits, never a plain commit: stage per path, and stage the hunks of a shared file with a partial patch through `git apply --cached`. A finding about a commit\'s message → write `amend! <its subject>`, with that subject copied from `git log`, a blank line and the full new message to a file, then run `GIT_EDITOR=\'cp <absolute path of that file>\' git commit --cleanup=whitespace --fixup=reword:<sha>`; never amend or reword the commit itself. Do not bump a version or add a release section: only the implementer\'s commit carries the release.'
 
-const READ_ONLY = 'Read-only: do not edit, stage or commit anything, and do not run the build or the test suite — the gate already ran them, and the other reviewers share this checkout.'
+const READ_ONLY = 'Read-only: do not edit, stage or commit anything, and do not run the build or the test suite — the writing agent ran the gate commands on this head before it committed, and the other reviewers share this checkout.'
 
 const READ_DIFF = `Read the branch diff with \`git diff ${BASE}..HEAD\`.`
+
+const REPORT_HEAD = `After your last commit, report head from \`git rev-parse HEAD\` and changedFiles from \`git diff --name-only ${BASE}..HEAD\`.`
 
 const LOAD_BUILD_RULES = `Load the \`dream-team:build-rules\` skill with the Skill tool before your first edit, and follow it. Not available in this session → say so in friction.`
 
@@ -266,42 +235,13 @@ function implPrompt() {
     'For a bug fix, write the test first, run it, and keep the key lines of its failing output: return them as redEvidence. Not a bug fix: return an empty string.',
     GATE,
     'Get every gate command green, load the `scope-commit` skill, then commit on the branch in the repo\'s commit convention. Commit once; only when the issue holds independent changes, commit each change separately under its own subject.',
+    REPORT_HEAD,
     'If the issue left something genuinely open, implement your best reading and list it in assumptions rather than stopping. A choice that a written rule or instruction settles (CLAUDE.md, a skill, a harness instruction) is not an assumption: leave it out.',
     'An issue or note that says to stop when a check fails overrides the rule to get every gate command green, and a choice that reverses a decision an earlier commit body on the branch records is not an assumption: either way, commit nothing and return `committed: false` with the measured values or the recorded decision in your summary.',
   ].join('\n')
 }
 
-function verifyPrompt(after) {
-  return [
-    CONTEXT,
-    '',
-    after ? `Re-run the mechanical gate after ${after}.` : 'Run the mechanical gate on the current branch state.',
-    'The gate is read-only. Run only the commands written below — `git status`, the gate commands, `git diff`, `git rev-parse` — each once, in order.',
-    'On a failure you may also read a log file the failing command names, with `cat`, `tail` or `grep`, to quote its failing lines in the summary.',
-    'Do not edit or revert any file, rerun a command with changes, read source to diagnose a failure, or search outside the repo: diagnosis belongs to the build-fix stage.',
-    'Before any gate command, run `git status --porcelain` and report every line it prints, verbatim, as status; do not stage, commit or clean anything.',
-    GATE,
-    'Report pass only if every command exited 0.',
-    'Do not review style or design — that is a later stage. Report what the tooling says.',
-    `Report changedFiles from \`git diff --name-only ${BASE}..HEAD\`, and head from \`git rev-parse HEAD\`.`,
-  ].join('\n')
-}
-
-function buildFixPrompt(v, round) {
-  return [
-    CONTEXT,
-    '',
-    `The mechanical gate failed (round ${round}). Failures:`,
-    (v.failures || []).map((f) => `- ${f.command}: ${f.errorExcerpt}`).join('\n') || `- ${v.summary}`,
-    '',
-    LOAD_BUILD_RULES,
-    'Fix the cause, not the symptom. Do not weaken or delete a test to make it pass.',
-    'Re-run the failing commands, then commit on the branch.',
-    COMMIT_ALL,
-  ].join('\n')
-}
-
-const DONE_WHEN = 'The issue\'s `## Acceptance criteria` section, or on an older issue its `## Done when` section or `Done when …` paragraph, must hold on this branch when present: check each of its checks on its own by reading, cite what you read, and say in your summary whether each one holds. A check that does not hold is an important finding; one only a build or test run can show is left to the gate.'
+const DONE_WHEN = 'The issue\'s `## Acceptance criteria` section, or on an older issue its `## Done when` section or `Done when …` paragraph, must hold on this branch when present: check each of its checks on its own by reading, cite what you read, and say in your summary whether each one holds. A check that does not hold is an important finding; one only a build or test run can show is left to the gate commands.'
 
 function lensPrompt(agentType, redEvidence) {
   return [
@@ -312,7 +252,7 @@ function lensPrompt(agentType, redEvidence) {
     ...(agentType === ARCH_LENS ? [DONE_WHEN] : []),
     `Your lens: ${agentType.split(':').pop()}`,
     REVIEW_RULES,
-    'Anything a linter, typechecker or the test suite would catch is out of scope — that gate already ran and passed.',
+    'Anything a linter, typechecker or the test suite would catch is out of scope — the writing agent ran the gate commands before it committed.',
     ...(redEvidence && agentType === TEST_LENS ? [
       '',
       'The implementer reports this failing output from the new test, observed before the fix was applied:',
@@ -363,9 +303,10 @@ const APPLY_RULES = [
   'Verify each finding against the code before acting on it. A reviewer can be wrong, and applying a wrong finding is its own bug.',
   'Fix the ones that hold. For any that does not, leave the code alone and return it under disputed with the evidence that settles it.',
   'Do not widen the change beyond these findings.',
-  'Re-run the gate commands, then commit on the branch.',
+  'Get every gate command green, then commit on the branch.',
   COMMIT_ALL,
   GATE,
+  REPORT_HEAD,
 ]
 
 const findingLines = (fs) => fs.map((f) => `- [${f.severity}] (${f.gate}) ${f.description}${f.file ? ` — ${f.file}` : ''}`).join('\n')
@@ -398,45 +339,11 @@ const priorOf = (v, key) => [...v.findings.filter((f) => !f.preExisting && f.sev
 // prompt, and never handed to the fixer as a finding.
 const deadReviewer = (kind) => ({ dead: true, summary: `${kind} reviewer produced no verdict`, findings: [] })
 
-// `??` paths from the latest gate run; an artifact and a forgotten source file look alike, so the user sees them.
-const UNTRACKED = new Set()
-const gateFail = (g) => ({ ok: false, stage: 'gate', reason: g.reason, verify: g.verify })
-// Every result the loop returns goes through this, so both fields are always there.
-const result = (r) => ({ ...r, degraded: [...MISSING_TYPES], untrackedPaths: [...UNTRACKED] })
+// Every result the loop returns goes through this, so the field is always there.
+const result = (r) => ({ ...r, degraded: [...MISSING_TYPES] })
 
-// The run continues past a writing agent only through this gate, so the head that ships is a gated one.
-async function gate(after, tag) {
-  for (let round = 0; ; round++) {
-    const verify = await agentR(verifyPrompt(round ? `build-fix round ${round}` : after), {
-      label: `gate:#${ISSUE}${tag ? `:${tag}` : ''}${round ? `:r${round}` : ''}`,
-      phase: 'Gate',
-      schema: VERIFY_SCHEMA,
-      model: 'sonnet',
-      effort: 'low',
-    })
-    if (!verify) return { ok: false, reason: 'gate agent returned no result' }
-    UNTRACKED.clear()
-    verify.status.filter((l) => l.startsWith('??')).forEach((l) => UNTRACKED.add(l.slice(3)))
-    const dirty = verify.status.filter((l) => !l.startsWith('??'))
-    if (dirty.length) return { ok: false, reason: `uncommitted edits in the working tree: ${dirty.join(', ')}`, verify }
-    if (verify.passed) return { ok: true, verify }
-    if (round === VERIFY_ROUNDS) {
-      return { ok: false, reason: `build/test still failing after ${VERIFY_ROUNDS} fix rounds`, verify }
-    }
-    log(`Gate failed: ${verify.summary}`)
-    const bf = await agentR(buildFixPrompt(verify, round + 1), {
-      label: `build-fix:#${ISSUE}${tag ? `:${tag}` : ''}:r${round + 1}`,
-      phase: 'Gate',
-      schema: BUILD_FIX_SCHEMA,
-      ...IMPLEMENTER,
-    })
-    if (!bf) return { ok: false, reason: 'build fixer returned no result', verify }
-    if (!bf.committed) return { ok: false, reason: `build fixer committed nothing: ${bf.summary}`, verify }
-  }
-}
-
-// startAtReview: redEvidence is the failing output the earlier runs observed.
-let impl = { redEvidence: String(A.redEvidence || ''), assumptions: [] }
+// startAtReview: redEvidence is the failing output the earlier runs observed, and head and changedFiles the branch's.
+let impl = { redEvidence: String(A.redEvidence || ''), assumptions: [], head: String(A.head || ''), changedFiles: Array.isArray(A.changedFiles) ? A.changedFiles.map(String) : [] }
 if (!START_AT_REVIEW) {
   phase('Implement')
   impl = await agentR(implPrompt(), {
@@ -449,20 +356,17 @@ if (!START_AT_REVIEW) {
   if (!impl.committed) return result({ ok: false, stage: 'implement', reason: impl.summary || 'implementer committed nothing' })
 }
 
-// With startAtReview the gate still runs first: Review needs its head.
-phase('Gate')
-const first = await gate()
-if (!first.ok) return result(gateFail(first))
-let verified = first.verify
-if (STOP_AFTER_GATE) {
-  return result({ ok: true, issue: ISSUE, branch: BRANCH, head: verified.head, assumptions: impl.assumptions || [],
-    redEvidence: impl.redEvidence, changedFiles: verified.changedFiles })
+// The latest writing agent's report: Review and the fix diffs start from this head.
+let latest = { head: impl.head, changedFiles: impl.changedFiles }
+if (STOP_AFTER_IMPLEMENT) {
+  return result({ ok: true, issue: ISSUE, branch: BRANCH, head: latest.head, assumptions: impl.assumptions || [],
+    redEvidence: impl.redEvidence, changedFiles: latest.changedFiles })
 }
 
 // Gates are keyed so a fix round re-reviews the ones that failed and the rest
 // review only the fix diff: a full review each round oscillates, inventing a new
 // finding each round and never converging.
-const gates = LENSES.filter((t) => t !== TEST_LENS || !isDocsOnly(verified.changedFiles || []))
+const gates = LENSES.filter((t) => t !== TEST_LENS || !isDocsOnly(latest.changedFiles || []))
   .map((t) => ({ key: t, type: t, prompt: () => lensPrompt(t, impl.redEvidence) }))
 log(`Review: ${gates.length} reviewers — ${gates.map((g) => g.key).join(', ')}`)
 
@@ -523,7 +427,7 @@ while (true) {
   const retry = dead.filter((g) => !stale.includes(g))
   const given = blocking.filter((f) => !state.get(f.gate).dead)
   const reReviewed = [...failed, ...stale]
-  const fixDiff = verified.head
+  const fixDiff = latest.head
   let fix = null
   if (given.length) {
     fix = await agentR(fixPrompt(given, disputes, round), {
@@ -537,9 +441,7 @@ while (true) {
       return result({ ok: false, stage: 'fix', reason: `fixer changed nothing and disputed nothing: ${fix.summary}`, blocking, ...carried })
     }
     disputes.push(...fix.disputed.map((d) => ({ ...d, round })))
-    const g = await gate(`review-fix round ${round}`, `fix${round}`)
-    if (!g.ok) return result({ ...gateFail(g), blocking, ...carried })
-    verified = g.verify
+    latest = { head: fix.head, changedFiles: fix.changedFiles }
   }
 
   const priors = new Map(reReviewed.map((g) => [g.key, priorOf(state.get(g.key), g.key)]))
@@ -610,7 +512,7 @@ return result({
   fixRounds: round,
   assumptions: impl.assumptions || [],
   redEvidence: impl.redEvidence,
-  changedFiles: verified.changedFiles,
+  changedFiles: latest.changedFiles,
   nitFindings: nits,
   ...carried,
   summaries: Object.fromEntries(gates.map((g) => [g.key, state.get(g.key).summary])),

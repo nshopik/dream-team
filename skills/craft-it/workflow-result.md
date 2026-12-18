@@ -11,7 +11,7 @@
   - `deadReviewers` non-empty → those reviewers returned nothing on their last try; one that died
     on a re-review keeps its earlier findings in `blocking`; a dead fix-diff review keeps its pass
     and is not listed. Do not open the MR; hand the branch back.
-- **`ok: false` otherwise** — the implement, gate or fix stage failed. Report the reason; an
+- **`ok: false` otherwise** — the implement or fix stage failed. Report the reason; an
   `implement` stop the issue or a recorded decision asked for carries its measured values in
   `reason`. The branch and its worktree are where the agent left them.
 - **`degraded`** — what ran with less than planned:
@@ -19,8 +19,6 @@
     generic agent.
   - In subagent mode, a reviewer role that ran without either the named agent or its bundled
     prompt.
-- **`untrackedPaths`** — untracked paths `git status --porcelain` listed before the latest gate run;
-  they do not fail the gate.
 - **`disputes`** — the fixer refused a finding and gave evidence. Check it yourself. The fixer may
   be right; it may also be rationalizing. Apply the fix or accept the dispute.
 - **`resolved`** — blocking findings a fix round fixed and questions a re-review answered, each
@@ -31,8 +29,7 @@
 - Take no action on `nitFindings` in step 5.
 - **`questions`** — genuine questions reviewers raised and no re-review answered, each with its
   reviewer (`gate`) and `file`; they never block and never reach the fixer. Step 5 settles them
-  before the MR/PR opens. Returned on an `ok` result, a `handBack`, a `fix` stage failure, or a
-  `gate` stage failure after a fix round.
+  before the MR/PR opens. Returned on an `ok` result, a `handBack` or a `fix` stage failure.
 - **`preExisting`** — findings on a defect already at the base ref that the change neither
   introduces, newly reaches nor worsens, each with its reviewer (`gate`) and any `file`; they never
   block and never reach the fixer. Merge entries for the same defect and skip any defect also in

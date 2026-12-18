@@ -1,9 +1,8 @@
 #!/usr/bin/env bash
 # One headless craft-it step 4 with the Workflow tool disallowed, on a fixture repo whose issue
 # (files/subagent.issue.md) adds an `h` unit and never names the 24-hour cap docs/format.md
-# sets, then mechanical checks on the transcript and the result: a green main-session gate after
-# every writing agent, one parallel review dispatch, a fix round that ran and ended, and the
-# documented result fields.
+# sets, then mechanical checks on the transcript and the result: one parallel review dispatch, a
+# fix round that ran and ended, and the documented result fields.
 #
 # Usage:  ./run_subagent.sh            (MODEL=opus, OUT=a new dir under ${TMPDIR:-/tmp})
 #         OUT=<run dir> PHASE=check ./run_subagent.sh   (re-check a run)
@@ -49,9 +48,9 @@ run step 5 on, push, open a PR or touch the tracker.
 EOF
 fi
 
-python3 - "$OUT" "$GATE" <<'PY'
+python3 - "$OUT" <<'PY'
 import json, re, sys
-out, gate = sys.argv[1:]
+out, = sys.argv[1:]
 calls, results = [], {}
 for line in open(f'{out}/transcript.jsonl'):
     try:
@@ -69,7 +68,6 @@ for line in open(f'{out}/transcript.jsonl'):
         results.update({b['tool_use_id']: b for b in content if b.get('type') == 'tool_result'})
 agents = [i for i, c in enumerate(calls) if c['name'] in ('Agent', 'Task')]
 label = lambda i: calls[i]['input'].get('description', '')
-red = lambda i: results.get(calls[i]['id'], {}).get('is_error', False)
 
 
 def verdict(i):
@@ -81,18 +79,9 @@ def verdict(i):
         return {}
 
 
-writers = [i for i in agents if re.match(r'(impl|build-fix|fix):', label(i))]
+writers = [i for i in agents if re.match(r'(impl|fix):', label(i))]
 res = [('Workflow tool never called', not any(c['name'] == 'Workflow' for c in calls)),
        (f'writing agents dispatched ({len(writers)})', bool(writers))]
-for i in writers:
-    nxt = next((j for j in agents if j > i), len(calls))
-    if nxt < len(calls) and label(nxt) == label(i):
-        continue  # redispatched under the malformed-block rule
-    runs = [k for k in range(i + 1, nxt)
-            if calls[k]['name'] == 'Bash' and gate in calls[k]['input'].get('command', '')]
-    to_fixer = nxt < len(calls) and label(nxt).startswith('build-fix:')
-    res.append((f'main-session green gate after {label(i)}',
-                bool(runs) and (to_fixer or not red(runs[-1]))))
 full = lambda i: re.fullmatch(r'review:.+', label(i)) and not re.search(r':retry\d+$', label(i))
 reviews = list({label(i): i for i in reversed([i for i in agents if full(i)])}.values())
 res.append((f'reviewers dispatched in one message ({len(reviews)})',
@@ -115,7 +104,7 @@ res.append(('fix loop ended', (r.get('ok') is True and r.get('fixRounds', 0) >= 
             or r.get('handBack') is True if seeded and r else None))
 if r:
     common = ['redEvidence', 'disputes', 'resolved', 'questions', 'preExisting']
-    keys = ['ok', 'degraded', 'untrackedPaths'] + (
+    keys = ['ok', 'degraded'] + (
         common + ['issue', 'branch', 'reviewers', 'fixRounds', 'assumptions', 'changedFiles',
                   'nitFindings', 'summaries', 'doneWhen'] if r.get('ok')
         else ['stage', 'reason'] + (common + ['handBack', 'blocking', 'deadReviewers', 'verdicts']
