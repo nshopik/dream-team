@@ -8,7 +8,7 @@ description: >-
   paths when it maps over ~10K lines of code.
   Use when the user runs /dream-team:qa-review or asks for a qa-review, audit or verify pass.
 disable-model-invocation: true
-argument-hint: "[audit] [verify] [base-ref | path ...]"
+argument-hint: "[audit] [verify] [--include-nits] [--include-pre-existing] [base-ref | path ...]"
 ---
 
 # qa-review
@@ -162,18 +162,31 @@ F2 ❔ The cache key may collide across users. `cache.py:18` — Include the use
 
 - Section headings, in this order: `### 🔴 Critical`, `### 🟡 Important`, `### 🔵 Nit`,
   `### ❓ Questions`, `### 🟣 Pre-existing`. Omit an empty section.
+- The invocation arguments lack `--include-nits` → omit the `### 🔵 Nit` section.
+- The invocation arguments lack `--include-pre-existing` → omit the `### 🟣 Pre-existing` section,
+  whatever each item's severity.
+- A section omitted for a missing flag held items → after the sections, add one count line with
+  each hidden count, naming only the flags that would show something:
+  `Hidden: 4 🔵, 2 🟣 — rerun with --include-nits / --include-pre-existing`.
 - Render `preExisting` items under `### 🟣 Pre-existing` only, each line led by its `severity`
   emoji.
 - Under 🟡, and under 🔴 when it has more than 5 items, group by `theme` with bold sub-headings.
   Omit an empty theme.
 - End with one line offering verification: "Verify the N 🔴/🟡 and disputed 🔵 findings
   against the code? (~M agents)", with M = ceil(N / 6). Then the offer to file issues.
+- The invocation arguments lack `--include-nits` → drop "and disputed 🔵" from that line and count
+  only 🔴/🟡 items in N.
+- The invocation arguments lack `--include-pre-existing` → count no `preExisting` item in N.
 
 ## 6. Verify (opt-in)
 
 Run only when the invocation arguments contains `verify` or the user accepts the offer. Default set: every 🔴
-and 🟡 item, plus each 🔵 item with `disputed` set; the user may name ids instead. Split the set
+and 🟡 item, plus each 🔵 item with `disputed` set when the invocation arguments contain
+`--include-nits`; the user may name ids instead. Split the set
 into batches of six items, each item with every step-4 field.
+
+- The invocation arguments lack `--include-pre-existing` → leave `preExisting` items out of the
+  default set.
 
 Launch one Agent per batch, all in one message, and wait for every report:
 
@@ -206,6 +219,7 @@ Re-render the report from the verdict lines:
 - A sent item with no verdict line → list it as not verified.
 - A confirmed or unverifiable item whose verdict-line severity differs from its `severity` → move
   it to that severity's section and append `(was <old emoji>)`.
+- An item moved to 🔵 → show it under `### 🔵 Nit` even without `--include-nits`.
 - A confirmed or unverifiable `preExisting` item whose verdict-line severity differs → swap its
   lead emoji and append `(was <old emoji>)` instead.
 
