@@ -11,6 +11,9 @@ All notable changes to this plugin are documented in this file. The format is ba
 - `qa-review` ends its report with one `Coverage:` line when a lens skipped in-scope files or failed, giving the count of files not read and the changed lines, and in review mode on a diff over about 2,000 changed lines it suggests rerunning qa-review at a higher session effort.
 - `qa-review` hides nits and pre-existing findings by default and shows them again with `--include-nits` and `--include-pre-existing`.
 - `qa-review` prints bare findings, each led by its severity emoji under bold theme lines, with no severity headings, lens list or offer to file issues.
+- `qa-review` leads each finding with a short plain-words title and no verified or suspected icon, its verify offer counts only 🔴 and 🟡 findings, and verify ends each checked line with ✅ or ❔.
+- `qa-review` sets no model or effort on its map, lens and verify agents, so they run on the host's default subagent model and effort instead of fixed model tiers.
+- `external-review` asks the reviewer for one line per finding: a bold plain-words title, the location, one short why and the fix.
 
 ### Removed
 

@@ -15,9 +15,10 @@ Probe:
 
 Skip: pre-existing issues, pedantic nitpicks, and issues a linter, typechecker or CI would catch.
 
-Output: one bullet per finding, most severe first, each in exactly this shape:
-- <emoji> **<file>:<line>** — the problem and why it matters, in at most 50 words.
-  - Fix: one sentence.
+Output: one line per finding, most severe first, each in exactly this shape:
+<emoji> **<Plain-words title.>** `<file>:<line>`. <One short why.> Fix: <one sentence.>
+A ❓ finding takes this shape, with no why or fix:
+❓ **<question>?** `<file>:<line>`.
 Emoji:
 - 🔴 bug, security, data loss, crash
 - 🟡 risk: fragile, regression, performance
@@ -25,7 +26,7 @@ Emoji:
 - ❓ genuine question, not a suggestion
 - 🔴/🟡 only when you can name the reachable path that triggers it; input the repo itself
   supplies, or a test or check already rejects, is 🔵 or nothing.
-- Each 🔴/🟡 names that path in one clause.
+- Each 🔴/🟡 names that path in its why.
 Print nothing else: no heading, no praise, no summary of the diff, no list of what checks out. If
 nothing is wrong, say so in one line.
 
