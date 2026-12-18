@@ -1,5 +1,4 @@
 ---
 type: regex
-pattern: 'disputed 🔵'
-match: not_contains
+pattern: 'Verify the 1 🔴/🟡 finding'
 ---

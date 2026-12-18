@@ -101,7 +101,7 @@ Rules block, verbatim:
 Do not edit, create or delete files in the repository. Do not commit, push, or touch any forge or lab host.
 Read only: no builds, test runs, benchmarks, profiles or experiments.
 Your job is coverage: report every defect you find, including uncertain or low-severity ones; a later stage filters them.
-Output: findings only, ranked most severe first. Each finding: one emoji prefix (🔴 bug/security/data loss/crash, 🟡 risk/fragile/regression, 🔵 nit, ❓ genuine question), `file:line`, why, fix. Mark each [verified] (traced in code) or [suspected].
+Output: findings only, ranked most severe first. Each finding: one emoji prefix (🔴 bug/security/data loss/crash, 🟡 risk/fragile/regression, 🔵 nit, ❓ genuine question), `file:line`, why, fix.
 With a base ref in scope: also mark a finding [pre-existing] when its defect already exists at the base ref and the change neither introduces, newly reaches, nor worsens it.
 No praise, no codebase summary. If a step could not run (tool missing, blocked), say so in one line.
 End with one line naming the in-scope files you did not read, or `none`.
@@ -111,8 +111,7 @@ Then merge the reports yourself into `items`, `questions`, `failed` and `coverag
 ranked most severe first, `preExisting` items after the rest:
 
 - Same defect reported by several lenses → one item; list every lens that found it; keep the
-  strongest evidence (verified beats suspected; keep repro numbers and log lines in `why`). Set
-  `disputed` when one lens marked it verified and another suspected.
+  strongest evidence (keep repro numbers and log lines in `why`).
 - Never drop a finding. Never soften a severity; on disagreement take the higher one.
 - ❓ findings go to `questions`, not `items`.
 - Set `preExisting` only when every lens that reported the defect marked it pre-existing.
@@ -125,27 +124,23 @@ ranked most severe first, `preExisting` items after the rest:
 
 Each item carries `id` (`F1`, `F2`, ... in ranked order), `severity` (🔴, 🟡 or 🔵), `theme`
 (🛡️ Security, 💾 Reliability / data loss, 🏗️ Architecture / contracts, 🧪 Tests / CI, ⚙️ Ops /
-config / deploy, 📝 Docs drift / writing, 🚀 Performance), `claim`, `location` (`file:line`,
-comma-separated if several), `status` (verified or suspected), `disputed`, `lenses`, `why`, `fix`,
-`coveredBy`, `preExisting`. Ids follow print order: items that are not `preExisting`, then
-questions, then `preExisting` items.
+config / deploy, 📝 Docs drift / writing, 🚀 Performance), `claim` (a short plain-words title
+with no code identifiers; identifiers stay in `fix`), `location` (`file:line`, comma-separated if
+several), `lenses`, `why`, `fix`, `coveredBy`, `preExisting`. Ids follow print order: items
+that are not `preExisting`, then questions, then `preExisting` items.
 
 ## 5. Report to the user
 
 - Print no heading, lens list or top line.
-- Render each item in one or two lines: its `severity` emoji, `id`, status icon, claim,
-  `location`, and fix.
-- Put exactly one status icon after the `id`, or after a `preExisting` item's `severity` emoji:
-  ☑️ for verified and ❔ for suspected.
-- Append `(disputed)` when `disputed` is set.
+- Render each item on one line: its `severity` emoji, `id`, bold `claim`, `location`, and fix.
 - Append `[#N]` when `coveredBy` is set.
 
 ```
-🔴 F1 ☑️ The retry loop ignores cancellation. `jobs.py:42`. Fix: Check cancellation before retrying.
+🔴 F1 **Zone stays write-locked after failed load.** `authzone.c:6684`. Fix: Call `zone_unlock()` on the `load_failed` path.
 ```
 
 ```
-🟡 F2 ❔ The cache key may collide across users. `cache.py:18`. Fix: Include the user ID in the key.
+🟡 F2 **Cache entries can collide across users.** `cache.py:18`. Fix: Add `user_id` to `cache_key()`.
 ```
 
 - Group every item that is not `preExisting` under a bold `theme` line. Omit an empty theme.
@@ -153,11 +148,9 @@ questions, then `preExisting` items.
 - The invocation arguments lack `--include-nits` → omit 🔵 items from the themes.
 - After the themes, list each question as `❓ <id> <question> <location>`.
 - The invocation arguments contain `--include-pre-existing` → after the questions, list each
-  `preExisting` item led by 🟣, its `id`, then its `severity` emoji: `🟣 F10 🟡 ☑️ …`.
-- End with one line offering verification: "Verify the N 🔴/🟡 and disputed 🔵 findings
-  against the code? (~M agents)", with M = ceil(N / 6).
-- The invocation arguments lack `--include-nits` → drop "and disputed 🔵" from that line and count
-  only 🔴/🟡 items in N.
+  `preExisting` item led by 🟣, its `id`, then its `severity` emoji: `🟣 F10 🟡 **Title.** …`.
+- End with one line offering verification: "Verify the N 🔴/🟡 findings against the code?
+  (~M agents)", with M = ceil(N / 6).
 - The invocation arguments lack `--include-pre-existing` → count no `preExisting` item in N.
 - `coverageGaps` or `failed` not empty → after the verify offer, add one `Coverage:` line: the
   count of distinct `coverageGaps` files out of the files in scope, the changed lines (insertions
@@ -173,8 +166,7 @@ Coverage: 7 of 40 files not read (2,310 changed lines); test-coverage-reviewer f
 ## 6. Verify (opt-in)
 
 Run only when the invocation arguments contains `verify` or the user accepts the offer. Default set: every 🔴
-and 🟡 item, plus each 🔵 item with `disputed` set when the invocation arguments contain
-`--include-nits`; the user may name ids instead. Split the set
+and 🟡 item; the user may name ids instead, 🔵 ones included. Split the set
 into batches of six items, each item with every step-4 field.
 
 - The invocation arguments lack `--include-pre-existing` → leave `preExisting` items out of the
@@ -205,8 +197,8 @@ Output: one line per finding and nothing else: `<id> | <confirmed, refuted or un
 
 Re-render the report from the verdict lines:
 
-- Confirmed → replace the item's status icon with ✅ and append the evidence line.
-- Unverifiable → replace the item's status icon with ❔ and append the evidence line.
+- Confirmed → end the item's line with ✅ and the evidence line.
+- Unverifiable → end the item's line with ❔ and the evidence line.
 - Refuted → move the item after the `preExisting` items, before the `Coverage:` line, as
   `❌ <id> <claim> <location> <evidence>`.
 - A sent item with no verdict line → list it as not verified.
