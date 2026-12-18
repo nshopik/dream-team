@@ -91,8 +91,9 @@ Launch one agent per lens:
 - `model`: the session model's tier (`opus`, `sonnet`, `haiku` or `fable`), taken from the
   environment section of your system prompt.
 - `prompt`: the lens prompt below.
+- `effort`: none; step 5's rerun suggestion leaves the cost to the user.
 
-A lens that errors or returns nothing goes in `missing`.
+A lens that errors or returns nothing goes in `failed`.
 
 Lens prompt: `<scope>`, a blank line, `Your lens: <focus>`, a blank line, then the rules block.
 Focus: the lens name after its last `:`.
@@ -109,8 +110,8 @@ No praise, no codebase summary. If a step could not run (tool missing, blocked),
 End with one line naming the in-scope areas you did not read, or `none`.
 ```
 
-Then merge the reports yourself into `items`, `questions` and `blocked`, items ranked most severe
-first, `preExisting` items after the rest:
+Then merge the reports yourself into `items`, `questions`, `failed` and `coverageGaps`, items
+ranked most severe first, `preExisting` items after the rest:
 
 - Same defect reported by several lenses → one item; list every lens that found it; keep the
   strongest evidence (verified beats suspected; keep repro numbers and log lines in `why`). Set
@@ -119,9 +120,11 @@ first, `preExisting` items after the rest:
 - ❓ findings go to `questions`, not `items`.
 - Set `preExisting` only when every lens that reported the defect marked it pre-existing.
 - A finding an open issue from step 3 already covers → keep it, set `coveredBy` to `#N`.
-- `blocked`: lenses that reported a blocked or incomplete run, with what did not run, and the
-  areas each lens did not read, unless it answered `none`.
-- A report without the closing unread-areas line → list its lens in `blocked` as incomplete.
+- `failed`: lenses that errored, returned nothing, or reported a blocked or incomplete run, with
+  what did not run.
+- `coverageGaps`: per lens, the in-scope areas its closing line says it did not read, unless it
+  answered `none`; a gap means the lens skipped those areas, not that it failed.
+- A report without the closing unread-areas line → list its lens in `failed` as incomplete.
 
 Each item carries `id` (`F1`, `F2`, ... in ranked order), `severity` (🔴, 🟡 or 🔵), `theme`
 (🛡️ Security, 💾 Reliability / data loss, 🏗️ Architecture / contracts, 🧪 Tests / CI, ⚙️ Ops /
@@ -131,8 +134,19 @@ comma-separated if several), `status` (verified or suspected), `disputed`, `lens
 
 ## 5. Report to the user
 
-- Top line, no heading: lenses run, each skipped lens with its reason, lenses in `missing`, and
-  each `blocked` entry.
+- Top line, no heading: lenses run and each skipped lens with its reason.
+- `failed` not empty → add a `**Failed lenses:**` bullet under the top line, one entry per lens.
+- `coverageGaps` not empty → add a `**Coverage gaps:**` bullet, each lens with its unread areas.
+- Review mode, a diff over ~2,000 changed lines (insertions plus deletions) and `coverageGaps` not
+  empty → end the `**Coverage gaps:**` bullet by suggesting a rerun of qa-review at a higher session
+  effort (e.g. `/effort high`).
+
+```
+Lenses run: architect-reviewer, test-coverage-reviewer.
+- **Failed lenses:** test-coverage-reviewer — incomplete, no unread-areas line.
+- **Coverage gaps:** architect-reviewer — `src/db/`, `migrations/`. Rerun qa-review at a higher effort (`/effort high`).
+```
+
 - Render each item in one or two lines with its `id`, status icon, claim, `location`, and fix.
 - Put exactly one status icon immediately after the `id`: ☑️ for verified and ❔ for suspected.
 - Append `(disputed)` when `disputed` is set.
