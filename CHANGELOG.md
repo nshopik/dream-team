@@ -11,6 +11,7 @@ All notable changes to this plugin are documented in this file. The format is ba
 
 ### Removed
 
+- **Breaking:** `craft-it-loop` no longer runs a gate agent or build-fix rounds after a writing agent, so Review starts right after the implementer commits and a fix round goes straight to re-review; its `stopAfterGate` argument is renamed `stopAfterImplement`, `startAtReview` now takes `head` and `changedFiles`, and the result drops `untrackedPaths` and the `gate` failure stage.
 - `jit-context.py` no longer adds the `<project_notes>` block at session start, so agents no longer record each mistake or correction in `CLAUDE.local.md` or `AGENTS.local.md`; existing local notes still load.
 - `milestone-close` no longer proposes promoting `CLAUDE.local.md` or `AGENTS.local.md` lines to the tracked file, and holds the docs MR only for a proposal that cuts an `AGENTS.md` or `CLAUDE.md` line.
 

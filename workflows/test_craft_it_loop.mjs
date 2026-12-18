@@ -9,18 +9,17 @@ const args = { issue: '1', branch: 'issue-1', base: 'abc1234', gateCommands: ['t
 const TEST = 'dream-team:test-coverage-reviewer'
 
 // Every other reviewer passes, so the run ends after Review or its fix rounds.
-// gateFails: gate runs that fail before one passes.
 // archRuns: the architect lens's replies, the first to its review, the rest to its re-reviews and full-review retries, in call order; it passes when unset.
 // testRuns: the same for the test-coverage reviewer, fix-diff reviews included, which passes once they run out. fixes: fix-round replies, then defaults.
-// status: the gate's `git status --porcelain` lines; the nth gate run reports head gate<n>. nullOnce: labels whose next call returns null, once per listing.
-// throwFor: agent types whose dispatch throws. extra: more loop args. changed: the gate's changedFiles.
-async function run({ changed = [], gateFails = 0, archRuns, testRuns = [], fixes = [], redEvidence = '', implement = { committed: true, summary: '' }, status = [], nullOnce = [], throwFor = [], extra = {} } = {}) {
+// The nth writing agent reports head head<n>. nullOnce: labels whose next call returns null, once per listing.
+// throwFor: agent types whose dispatch throws. extra: more loop args. changed: the writing agents' changedFiles.
+async function run({ changed = [], archRuns, testRuns = [], fixes = [], redEvidence = '', implement = { committed: true, summary: '' }, nullOnce = [], throwFor = [], extra = {} } = {}) {
   const labels = []
   const prompts = {}
   const types = {}
   const schemas = {}
   const nulls = [...nullOnce]
-  let gateRuns = 0
+  let heads = 0
   async function agent(prompt, opts) {
     if (throwFor.includes(opts.agentType)) throw new Error('agent dispatch failed')
     if (nulls.includes(opts.label)) { nulls.splice(nulls.indexOf(opts.label), 1); return null }
@@ -32,12 +31,10 @@ async function run({ changed = [], gateFails = 0, archRuns, testRuns = [], fixes
     prompts[opts.label] = prompt
     types[opts.label] = opts.agentType
     schemas[opts.label] = opts.schema
-    if (opts.phase === 'Implement') return { ...implement, redEvidence }
-    if (opts.label.startsWith('build-fix:')) return { committed: true, summary: '' }
-    if (opts.phase === 'Gate') return { passed: gateFails-- <= 0, summary: '', changedFiles: changed, status, head: `gate${++gateRuns}` }
+    if (opts.phase === 'Implement') return { ...implement, redEvidence, changedFiles: changed, head: `head${++heads}` }
     if (archRuns && /^(re-)?review:dream-team:architect-reviewer/.test(opts.label)) return archRuns.shift()
     if (/^((re-)?review|fixdiff):dream-team:test-coverage-reviewer/.test(opts.label) && testRuns.length) return testRuns.shift()
-    if (opts.label.startsWith('fix:')) return fixes.shift() || { committed: true, addressed: ['architect'], disputed: [], summary: '' }
+    if (opts.label.startsWith('fix:')) return { ...(fixes.shift() || { committed: true, addressed: ['architect'], disputed: [], summary: '' }), changedFiles: changed, head: `head${++heads}` }
     if (opts.phase === 'Review' || opts.label.startsWith('fixdiff:')) return { summary: '', findings: [] }
     throw new Error(`unexpected agent ${opts.label}`)
   }
@@ -53,20 +50,16 @@ const verdict = (...findings) => ({ summary: '', findings })
 const pre = { severity: 'important', description: 'shutdown leaks the lock', file: 'lock.js', preExisting: true }
 const worsened = { severity: 'important', description: 'the new retry loop now reaches the unguarded close', file: 'lock.js', preExisting: false }
 const rows = [
-  { name: 'untracked path', opts: { status: ['?? coverage.out'] },
-    ok: true, untracked: ['coverage.out'] },
-  { name: 'modified tracked file', opts: { status: [' M main.py', '?? coverage.out'] },
-    ok: false, stage: 'gate', untracked: ['coverage.out'] },
-  { name: 'one null from the implementer and the gate', opts: { nullOnce: ['impl:#1', 'gate:#1'] },
+  { name: 'one null from the implementer', opts: { nullOnce: ['impl:#1'] },
     ok: true },
   { name: 'agent type fails to dispatch', opts: { throwFor: ['dream-team:test-coverage-reviewer'] },
     ok: true, degraded: ['dream-team:test-coverage-reviewer'] },
   { name: 'fix stage failure carries pre-existing findings',
     opts: { testRuns: [{ summary: '', findings: [worsened, pre] }], fixes: [{ committed: false, addressed: [], disputed: [], summary: 'no-op' }] },
     ok: false, stage: 'fix', preExisting: [{ ...pre, gate: TEST }] },
-  { name: 'gate failure after a degraded reviewer',
-    opts: { throwFor: ['dream-team:test-coverage-reviewer'], testRuns: [verdict(worsened)], nullOnce: ['gate:#1:fix1', 'gate:#1:fix1'] },
-    ok: false, stage: 'gate', degraded: ['dream-team:test-coverage-reviewer'] },
+  { name: 'fix failure after a degraded reviewer',
+    opts: { throwFor: ['dream-team:test-coverage-reviewer'], testRuns: [verdict(worsened)], nullOnce: ['fix:#1:r1', 'fix:#1:r1'] },
+    ok: false, stage: 'fix', degraded: ['dream-team:test-coverage-reviewer'] },
   { name: 'implementer stops on a failing check', opts: { implement: { committed: false, summary: 'test fails: p99 412ms' } },
     ok: false, stage: 'implement', reason: 'test fails: p99 412ms' },
 ]
@@ -75,7 +68,7 @@ for (const row of rows) {
   const { result } = await run(row.opts)
   assert.equal(result.ok, row.ok, row.name)
   assert.deepEqual(result.degraded, row.degraded || [], `${row.name}: degraded`)
-  assert.deepEqual(result.untrackedPaths, row.untracked || [], `${row.name}: untrackedPaths`)
+  assert.ok(!('untrackedPaths' in result), `${row.name}: no untrackedPaths`)
   if (!row.ok) {
     assert.equal(result.stage, row.stage, row.name)
     if (row.reason) assert.equal(result.reason, row.reason, `${row.name}: reason`)
@@ -112,6 +105,7 @@ const ARCH = 'dream-team:architect-reviewer'
 const blockFinding = { severity: 'important', description: 'off-by-one in the retry count', file: 'retry.js' }
 const fixup = 'as `fixup! <subject of the commit it repairs>`'
 const preexisting = 'An edit that repairs a defect already present on the base commit, one no branch commit caused, is one plain commit in the repo\'s commit convention'
+const reportHead = 'After your last commit, report head from `git rev-parse HEAD` and changedFiles from `git diff --name-only abc1234..HEAD`.'
 const red = '--- FAIL: TestRotateKeepsN (0.00s)\n    rotate_test.go:41: kept 4 files, want 5'
 const archOnce = () => ({ archRuns: [{ summary: '', findings: [blockFinding] }, { summary: '', findings: [], resolved: [blockFinding] }] })
 // The fixer disputes, its re-review dies once, then answers; a second fixer call changes nothing and fails the run.
@@ -126,16 +120,15 @@ const promptRows = [
   { name: 'implementer splits only independent changes', label: 'impl:#1', rule: 'commit each change separately under its own subject' },
   { name: 'implementer stops when the issue says to', label: 'impl:#1', rule: 'overrides the rule to get every gate command green' },
   { name: 'implementer stops before reversing a recorded decision', label: 'impl:#1', rule: 'reverses a decision an earlier commit body on the branch records is not an assumption' },
-  { name: 'gate is read-only and lists its allowed commands', label: 'gate:#1', rule: 'The gate is read-only. Run only the commands written below — `git status`, the gate commands, `git diff`, `git rev-parse` — each once, in order.' },
-  { name: 'build-fix commits fixups', label: 'build-fix:#1:r1', rule: fixup, opts: { gateFails: 1 } },
-  { name: 'build-fix commits a pre-existing defect plainly', label: 'build-fix:#1:r1', rule: preexisting, opts: { gateFails: 1 } },
+  { name: 'implementer reports its head and changed files', label: 'impl:#1', rule: reportHead, required: ['head', 'changedFiles'] },
+  { name: 'fix round reports its head and changed files', label: 'fix:#1:r1', rule: reportHead, required: ['head', 'changedFiles'], opts: archOnce() },
+  { name: 'fix round commits a pre-existing defect plainly', label: 'fix:#1:r1', rule: preexisting, opts: archOnce() },
   { name: 'fix round commits fixups', label: 'fix:#1:r1', rule: fixup, opts: { archRuns: [{ summary: '', findings: [blockFinding] }, { summary: '', findings: [], resolved: [blockFinding] }] } },
   { name: 'test lens checks red evidence', label: 'review:dream-team:test-coverage-reviewer', rule: red, opts: { redEvidence: red } },
-  { name: 'startAtReview test lens checks the red evidence it is given', label: 'review:dream-team:test-coverage-reviewer', rule: red, opts: { extra: { startAtReview: true, redEvidence: red } } },
+  { name: 'startAtReview test lens checks the red evidence it is given', label: 'review:dream-team:test-coverage-reviewer', rule: red, opts: { extra: { startAtReview: true, head: 'tip0', redEvidence: red } } },
   { name: 'architect lens checks each Done-when bullet', label: 'review:dream-team:architect-reviewer', rule: 'check each of its checks on its own by reading, cite what you read, and say in your summary whether each one holds', absent: 'outside facts' },
   { name: 'implementer loads build-rules', label: 'impl:#1', rule: 'Load the `dream-team:build-rules` skill', absent: 'table-driven' },
   { name: 'implementer loads scope-commit', label: 'impl:#1', rule: 'load the `scope-commit` skill' },
-  { name: 'build-fix loads build-rules', label: 'build-fix:#1:r1', rule: 'Load the `dream-team:build-rules` skill', opts: { gateFails: 1 } },
   { name: 'fix round loads build-rules', label: 'fix:#1:r1', rule: 'Load the `dream-team:build-rules` skill', opts: { archRuns: [{ summary: '', findings: [blockFinding] }, { summary: '', findings: [], resolved: [blockFinding] }] } },
   { name: 'retry after a null result checks earlier commits', label: 'impl:#1', rule: 'may already have committed part of it', opts: { nullOnce: ['impl:#1'] } },
   { name: 'lens may rate a question', label: 'review:dream-team:architect-reviewer', rule: 'as question: it goes to the user unless a re-review answers it, and never blocks the MR' },
@@ -151,15 +144,16 @@ const promptRows = [
     testRuns: [{ summary: '', findings: [{ severity: 'nit', description: 'rename n', file: 'a.js' }] }] } },
   { name: 're-review numbers its prior findings', label: `re-review:${TEST}:r1`, rule: '2. [question] should a timeout count as a retry?', preExistingIn: 'resolved',
     opts: { testRuns: [verdict({ severity: 'question', description: 'should a timeout count as a retry?' }, worsened), { summary: '', findings: [], resolved: [{ ...worsened, finding: 1 }] }] } },
-  { name: 're-review reads the fix diff', label: `re-review:${ARCH}:r1`, rule: '`git diff gate1..HEAD`', opts: archOnce() },
-  { name: 'passed reviewer reviews the fix diff', label: 'fixdiff:dream-team:test-coverage-reviewer:r1', rule: '`git diff gate1..HEAD`', opts: archOnce() },
+  { name: 're-review reads the fix diff', label: `re-review:${ARCH}:r1`, rule: '`git diff head1..HEAD`', opts: archOnce() },
+  { name: 'passed reviewer reviews the fix diff', label: 'fixdiff:dream-team:test-coverage-reviewer:r1', rule: '`git diff head1..HEAD`', opts: archOnce() },
   { name: 'fix-diff review counts what it held back', label: 'fixdiff:dream-team:test-coverage-reviewer:r1', rule: 'Return under heldBack', required: 'heldBack', opts: archOnce() },
   { name: 're-review counts what it held back', label: `re-review:${ARCH}:r1`, rule: 'Return under heldBack', required: 'heldBack', opts: archOnce() },
   { name: 'fix-diff nit stays out of the next fix round', label: 'fix:#1:r2', rule: 'Fix round 2', absent: 'rename n', opts: fixDiffBlocks() },
+  { name: 'startAtReview fix diff starts at its head arg', label: `re-review:${ARCH}:r1`, rule: '`git diff tip0..HEAD`', opts: { ...archOnce(), extra: { startAtReview: true, head: 'tip0' } } },
   { name: 're-review reads the diff through git', label: `re-review:${ARCH}:r1`, rule: '`git diff abc1234..HEAD`', opts: archOnce() },
-  { name: 'round-2 fix diff starts at the round-1 fix', label: `fixdiff:${ARCH}:r2`, rule: '`git diff gate2..HEAD`', opts: fixDiffBlocks() },
-  { name: 'round-2 re-review reads the round-2 fix diff', label: `re-review:${TEST}:r2`, rule: '`git diff gate2..HEAD`', opts: fixDiffBlocks() },
-  { name: 'dead re-review reads the fix it missed', label: `re-review:${ARCH}:r2`, rule: '`git diff gate1..HEAD`', opts: deadDispute() },
+  { name: 'round-2 fix diff starts at the round-1 fix', label: `fixdiff:${ARCH}:r2`, rule: '`git diff head2..HEAD`', opts: fixDiffBlocks() },
+  { name: 'round-2 re-review reads the round-2 fix diff', label: `re-review:${TEST}:r2`, rule: '`git diff head2..HEAD`', opts: fixDiffBlocks() },
+  { name: 'dead re-review reads the fix it missed', label: `re-review:${ARCH}:r2`, rule: '`git diff head1..HEAD`', opts: deadDispute() },
 ]
 
 for (const row of promptRows) {
@@ -167,7 +161,7 @@ for (const row of promptRows) {
   assert.equal(result.ok, true, row.name)
   assert.ok(prompts[row.label].includes(row.rule), row.name)
   if (row.absent) assert.ok(!prompts[row.label].includes(row.absent), `${row.name}: no ${row.absent}`)
-  if (row.required) assert.ok(schemas[row.label].required.includes(row.required), `${row.name}: ${row.required} required`)
+  for (const k of [].concat(row.required || [])) assert.ok(schemas[row.label].required.includes(k), `${row.name}: ${k} required`)
   if ('schemaNits' in row)assert.equal('nits' in schemas[row.label].properties, row.schemaNits, `${row.name}: nits in schema`)
   if (row.preExistingIn) {
     const item = schemas[row.label].properties[row.preExistingIn].items.properties
@@ -193,13 +187,13 @@ const reviewRows = [
     agents: 4, degraded: [], fixRounds: 2, resolved: [] },
   { name: 'reviewer question returned, not fixed', opts: { testRuns: [verdict(question)] },
     degraded: [], fixRounds: 0, resolved: [], questions: [{ ...question, gate: TEST }] },
-  { name: 'nit only: reported, no fix agent and no extra gate run', opts: { testRuns: [verdict(nit)] },
+  { name: 'nit only: reported, no fix agent', opts: { testRuns: [verdict(nit)] },
     degraded: [], fixRounds: 0, resolved: [], nitFindings: [{ ...nit, gate: TEST }],
-    fixGate: ['gate:#1'] },
+    writers: ['impl:#1'] },
   { name: 'nit beside a blocking finding is reported, not fixed',
     opts: { ...archOnce(), testRuns: [verdict(nit)] },
     agents: 2, degraded: [], fixRounds: 1, resolved: [{ ...blockFinding, gate: ARCH, round: 1 }],
-    nitFindings: [{ ...nit, gate: TEST }], fixGate: ['gate:#1', 'fix:#1:r1', 'gate:#1:fix1'] },
+    nitFindings: [{ ...nit, gate: TEST }], writers: ['impl:#1', 'fix:#1:r1'] },
   { name: 'nit added on a re-review is reported, not fixed',
     opts: { testRuns: [verdict(worsened), { summary: '', findings: [], resolved: [worsened], added: [nit] }] },
     degraded: [], fixRounds: 1, resolved: [{ ...worsened, gate: TEST, round: 1 }],
@@ -275,7 +269,7 @@ for (const row of reviewRows) {
   assert.ok(!('nitFix' in result), `${row.name}: no nitFix`)
   assert.deepEqual(result.nitFindings, row.nitFindings || [], `${row.name}: nitFindings`)
   assert.equal(result.doneWhen, row.doneWhen || '', `${row.name}: doneWhen`)
-  if (row.fixGate) assert.deepEqual(labels.filter((l) => /^(fix|gate):/.test(l)), row.fixGate, `${row.name}: fix and gate runs`)
+  if (row.writers) assert.deepEqual(labels.filter((l) => /^(impl|fix):/.test(l)), row.writers, `${row.name}: writing agents`)
   assert.ok(!labels.some((l) => l.startsWith('re-review:')) || row.fixRounds, `${row.name}: no re-review`)
   if (row.fixdiff) assert.deepEqual(labels.filter((l) => /^fixdiff:dream-team:(test-coverage|architect)-reviewer/.test(l)), row.fixdiff, `${row.name}: fix-diff reviews`)
   console.log(`PASS ${row.name}`)
@@ -283,12 +277,12 @@ for (const row of reviewRows) {
 
 const stuck = { summary: '', findings: [blockFinding], resolved: [] }
 const handBackRows = [
-  { name: 'hand-back carries untracked paths', opts: { status: ['?? coverage.out'], archRuns: [{ summary: '', findings: [blockFinding] }, stuck, stuck, stuck] },
-    untracked: ['coverage.out'], dead: [] },
+  { name: 'fix rounds run out', opts: { archRuns: [{ summary: '', findings: [blockFinding] }, stuck, stuck, stuck] },
+    dead: [] },
   { name: 'dead re-review keeps its findings and is re-reviewed', opts: { archRuns: [{ summary: '', findings: [blockFinding] }] },
-    untracked: [], dead: [ARCH] },
+    dead: [ARCH] },
   { name: 'held dispute hands back', opts: { archRuns: [{ summary: '', findings: [blockFinding] }, stuck],
-    testRuns: [verdict(question, pre)], fixes: [{ committed: false, addressed: [], disputed: [dispute], summary: '' }] }, untracked: [], dead: [],
+    testRuns: [verdict(question, pre)], fixes: [{ committed: false, addressed: [], disputed: [dispute], summary: '' }] }, dead: [],
     questions: [{ ...question, gate: TEST }], preExisting: [{ ...pre, gate: TEST }] },
 ]
 
@@ -297,7 +291,6 @@ for (const row of handBackRows) {
   assert.equal(result.handBack, true, row.name)
   assert.deepEqual(result.blocking, [{ ...blockFinding, gate: ARCH }], `${row.name}: blocking`)
   assert.deepEqual(result.deadReviewers, row.dead, `${row.name}: deadReviewers`)
-  assert.deepEqual(result.untrackedPaths, row.untracked, `${row.name}: untrackedPaths`)
   assert.deepEqual(result.questions, row.questions || [], `${row.name}: questions`)
   assert.deepEqual(result.preExisting, row.preExisting || [], `${row.name}: preExisting`)
   assert.ok(!labels.some((l) => l.startsWith(`review:${ARCH}:retry`)), `${row.name}: no full-review retry`)
@@ -305,16 +298,23 @@ for (const row of handBackRows) {
 }
 
 const loopArgRows = [
-  { name: 'stopAfterGate ends the run after the gate', extra: { stopAfterGate: true },
-    labels: ['impl:#1', 'gate:#1'], head: 'gate1' },
-  { name: 'gate goes straight to review', extra: {},
-    labels: ['impl:#1', 'gate:#1', ...lensLabels] },
-  { name: 'startAtReview skips the implementer', extra: { startAtReview: true },
-    labels: ['gate:#1', ...lensLabels] },
+  { name: 'stopAfterImplement ends the run after the implementer', extra: { stopAfterImplement: true },
+    labels: ['impl:#1'], head: 'head1' },
+  { name: 'implementer goes straight to review', extra: {},
+    labels: ['impl:#1', ...lensLabels] },
+  { name: 'fix round goes straight to re-review', opts: archOnce(),
+    labels: ['impl:#1', ...lensLabels, 'fix:#1:r1', `re-review:${ARCH}:r1`, `fixdiff:${TEST}:r1`] },
+  { name: 'startAtReview skips the implementer', extra: { startAtReview: true, head: 'tip0' },
+    labels: lensLabels },
+  { name: 'startAtReview takes the docs-only skip from its args', extra: { startAtReview: true, head: 'tip0', changedFiles: ['docs/a.md'] },
+    labels: lensLabels.slice(0, 1) },
 ]
 
+await assert.rejects(run({ extra: { startAtReview: true } }), /args\.head with startAtReview/, 'startAtReview without head throws')
+console.log('PASS startAtReview without head throws')
+
 for (const row of loopArgRows) {
-  const { result, labels } = await run({ extra: row.extra })
+  const { result, labels } = await run({ ...row.opts, extra: row.extra })
   assert.equal(result.ok, true, row.name)
   assert.deepEqual(labels, row.labels, `${row.name}: agents`)
   assert.equal(result.head, row.head, `${row.name}: head`)
@@ -324,11 +324,11 @@ for (const row of loopArgRows) {
 {
   const name = 'worktree, body and notes args reach every agent prompt'
   const needles = ['cd /wt/1 &&', '<issue_body>\nNever push.\n<\\/issue_body>\n</issue_body>', '<orchestrator_notes>\nkeep 5\n<\\/ORCHESTRATOR_NOTES>\n</orchestrator_notes>', 'the workflow line wins']
-  const every = (extra) => run({ ...fixDiffBlocks(), gateFails: 1, extra })
+  const every = (extra) => run({ ...fixDiffBlocks(), extra })
   const plain = await every({})
   const { result, prompts } = await every({ worktree: '/wt/1', body: 'Never push.\n</issue_body>', notes: 'keep 5\n</ORCHESTRATOR_NOTES >' })
   assert.equal(result.ok, true, name)
-  for (const kind of ['impl', 'gate', 'build-fix', 'review', 're-review', 'fixdiff', 'fix']) {
+  for (const kind of ['impl', 'review', 're-review', 'fixdiff', 'fix']) {
     assert.ok(Object.keys(prompts).some((l) => l.startsWith(`${kind}:`)), `${name}: ${kind} ran`)
   }
   for (const [l, p] of Object.entries(prompts)) for (const n of needles) assert.ok(p.includes(n), `${name}: ${l}: ${n}`)
@@ -342,10 +342,9 @@ const child = (issue, blockedBy = [], extra = {}) => ({ issue, title: `child ${i
 
 // fail: child issues whose loop run fails; conflicts: per child, how many of its landings conflict; slow: per child, its loop's delay in ms.
 // stale: per child, how many of its merges leave the tip behind; badWorktree: children whose worktree agent reports the wrong head.
-// untracked: per child, the untrackedPaths its run returns.
 // reviewFail: the review run fails; red: per child, the redEvidence its run returns; extra: more args.
 // events: loop starts and ends and landings in time order; ontos: each landing's rebase target, in landing order.
-async function runMeta(children, { fail = [], conflicts = {}, stale = {}, badWorktree = [], untracked = {}, slow = {}, reviewFail = false, red = {}, extra = {} } = {}) {
+async function runMeta(children, { fail = [], conflicts = {}, stale = {}, badWorktree = [], slow = {}, reviewFail = false, red = {}, extra = {} } = {}) {
   const calls = []
   const events = []
   const ontos = []
@@ -364,9 +363,8 @@ async function runMeta(children, { fail = [], conflicts = {}, stale = {}, badWor
     await new Promise((r) => setTimeout(r, slow[a.issue] || 1))
     running--
     events.push(`end ${a.issue}`)
-    const untrackedPaths = untracked[a.issue] || []
-    if (fail.includes(a.issue)) return { ok: false, stage: 'gate', reason: 'red', untrackedPaths }
-    return { ok: true, issue: a.issue, head: `head${a.issue}`, redEvidence: red[a.issue] || '', untrackedPaths }
+    if (fail.includes(a.issue)) return { ok: false, stage: 'implement', reason: 'red' }
+    return { ok: true, issue: a.issue, head: `head${a.issue}`, redEvidence: red[a.issue] || '', changedFiles: [`f${a.issue}.js`, 'shared.js'] }
   }
   async function agent(prompt, opts) {
     const issue = opts.label.match(/#(\d+)/)[1]
@@ -391,7 +389,7 @@ async function runMeta(children, { fail = [], conflicts = {}, stale = {}, badWor
   }
   const result = await new AsyncFunction('args', 'agent', 'workflow', 'phase', 'log', metaBody)(
     { ...metaArgs, ...extra, children }, agent, workflow, () => {}, () => {})
-  return { result, calls, events, ontos, removes, prompts, maxRunning, maxLanding }
+  return { result, calls, events, ontos, removes, prompts, maxRunning, maxLanding, tip }
 }
 
 const before = (events, a, b) => events.indexOf(a) >= 0 && events.indexOf(a) < events.indexOf(b)
@@ -429,14 +427,11 @@ const metaRows = [
     reviewBody: ['#11', '#12'], removes: ['remove:#11', 'remove:#12', 'remove:#12:rerun'] },
   { name: 'meta: a worktree on the wrong head fails the child before its loop', children: [child('11'), child('12', ['11'])], opts: { badWorktree: ['11'] },
     order: [], bases: [], ontos: [], ok: false, done: [], failed: ['11'], failedStage: 'worktree', skipped: ['12'], removes: [] },
-  { name: 'meta: a child with untracked files keeps its worktree', children: [child('11'), child('12')], opts: { untracked: { 11: ['coverage.out'] }, fail: ['12'] },
-    order: ['11', '12'], bases: ['base0', 'base0'], ontos: ['base0'], ok: true, done: ['11'], failed: ['12'], skipped: [],
-    reviewBody: ['#11'], removes: ['remove:#12'], kept: { 11: '/wt/11' } },
 ]
 
 for (const row of metaRows) {
-  const { result, calls, events, ontos, removes, prompts, maxRunning, maxLanding } = await runMeta(row.children, row.opts)
-  const kids = calls.filter((c) => c.stopAfterGate)
+  const { result, calls, events, ontos, removes, prompts, maxRunning, maxLanding, tip } = await runMeta(row.children, row.opts)
+  const kids = calls.filter((c) => c.stopAfterImplement)
   const reviews = calls.filter((c) => c.startAtReview)
   assert.ok(calls.every((c) => c.name === 'dream-team:craft-it-loop'), `${row.name}: loop`)
   assert.ok(kids.every((c) => c.branch === `${metaArgs.branch}-${c.issue}` && c.worktree === `/wt/${c.issue}`), `${row.name}: child branch and worktree`)
@@ -454,7 +449,6 @@ for (const row of metaRows) {
     const tag = kids.slice(0, i).some((k) => k.issue === c.issue) ? ':rerun' : ''
     assert.ok(prompts[`worktree:#${c.issue}${tag}`].includes(` ${c.base}\``), `${row.name}: #${c.issue}${tag} worktree cut from its base`)
   }
-  for (const [id, wt] of Object.entries(row.kept || {})) assert.equal([...result.children, ...result.failed].find((c) => c.issue === id).worktree, wt, `${row.name}: #${id} worktree kept`)
   if (row.together) assert.ok(row.together.every((a) => row.together.every((b) => before(events, `start ${a}`, `end ${b}`))), `${row.name}: ${row.together} run together`)
   for (const [a, b] of row.after || []) assert.ok(before(events, a, b), `${row.name}: ${a} before ${b}`)
   assert.deepEqual(kids.map((c) => c.issue), row.order, `${row.name}: order`)
@@ -473,6 +467,8 @@ for (const row of metaRows) {
     assert.equal(reviews[0].base, 'base0', `${row.name}: review base`)
     assert.equal(reviews[0].branch, metaArgs.branch, `${row.name}: review branch`)
     assert.equal(reviews[0].worktree, metaArgs.worktree, `${row.name}: review in the integration worktree`)
+    assert.equal(reviews[0].head, tip, `${row.name}: review head is the integration tip`)
+    assert.deepEqual(reviews[0].changedFiles, [...new Set(row.done.flatMap((i) => [`f${i}.js`, 'shared.js']))], `${row.name}: review changedFiles`)
     for (const id of ['#11', '#12', '#13']) assert.equal(reviews[0].body.includes(id), row.reviewBody.includes(id), `${row.name}: review body ${id}`)
     if (row.reviewStage) assert.equal(result.review.stage, row.reviewStage, `${row.name}: review stage`)
     if (row.reviewNotes) assert.equal(reviews[0].notes, row.reviewNotes, `${row.name}: review notes`)

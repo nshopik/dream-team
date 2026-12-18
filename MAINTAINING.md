@@ -152,6 +152,8 @@ Planning stays explicit, at issue size, because you review every plan.
   so a prompt injection in the diff cannot reach the user's MCP servers, hooks or plugins (#673).
 - `craft-it-loop` has no Simplify phase: every writing agent loads `build-rules`, and the pass
   cost an Opus review, an implementer pass and a gate run per issue (#621).
+- `craft-it-loop` runs no gate after a writing agent: the writing agent runs `gateCommands`
+  itself, and CI catches what it misses (#750).
 - `craft-it-loop` fix rounds take only blocking findings; nits return in `nitFindings` unfixed,
   since fixing them cost rounds and a gate run without blocking any MR (#625).
 - `heldBack` is informational: no stage blocks on it and no agent acts on it; a full sweep of

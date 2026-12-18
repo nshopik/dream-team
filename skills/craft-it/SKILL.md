@@ -18,10 +18,9 @@ Spell `<scratchpad>` as your scratchpad directory's literal path.
 
 You are the orchestrator. You read, triage, branch and ship. **You do not write the change** — the
 workflow's implementer does. Everything between the issue branch and the MR happens in dispatched
-agents, except the subagent loop's gate runs, which are yours. Your only edits are step 5's
-settled disputes and small adjacent fixes, which step 6 reruns `gateCommands` on, a
-light-tier issue's edit with its decision record, a doc-tier issue's doc and its fix, and a
-research note the user asks for (step 2a).
+agents. Your only edits are step 5's settled disputes and small adjacent fixes, which step 6
+reruns `gateCommands` on, a light-tier issue's edit with its decision record, a doc-tier issue's
+doc and its fix, and a research note the user asks for (step 2a).
 
 **Lab work is yours, not the workflow's.** Loop agents, from the workflow or the subagent loop,
 never ssh to a lab host. Anything the issue or the repo's `CLAUDE.md` or `AGENTS.md` needs run on
@@ -262,9 +261,8 @@ remote's default branch unless the project's `CLAUDE.md` or `AGENTS.md` names an
   absolute path of `docs/CONVENTIONS.md`, or of the upstream file or folder the path came from,
   and tell the implementer to add its record per that source, in the same commit as the change.
 - `gateCommands`: the build, test and lint commands the repo's CI config runs that also run in this
-  checkout — CI config first, `CLAUDE.md`, `AGENTS.md` and README second. The mechanical gate
-  runs exactly these after the implementation and after every fix commit. Leave out lab work.
-  Required.
+  checkout — CI config first, `CLAUDE.md`, `AGENTS.md` and README second. The implementer and
+  every fix agent run exactly these before they commit. Leave out lab work. Required.
 
 Then report, before the workflow returns or subagent-loop stage 1 starts:
 
@@ -350,7 +348,7 @@ fixup per commit an edit repairs. If you or step 5's agent changed anything, run
 it, or hand the branch back.
 
 Fold the branch to one commit per change. The implementer commits once per independent change;
-build-fix and fix rounds add `fixup! <subject>` and `amend! <subject>` commits, and a plain
+fix rounds add `fixup! <subject>` and `amend! <subject>` commits, and a plain
 commit for a defect already on the base commit. Count the changes:
 
 ```sh
@@ -390,8 +388,6 @@ OLD=$(git rev-parse HEAD) && echo "$OLD" &&
 
 After either fold, `git diff --quiet "$OLD" HEAD` non-zero → stop and report: the fold changed the
 tree.
-
-- `untrackedPaths` non-empty → list them to the user before you push.
 
 Then push and open the MR/PR against the branch the project's `CLAUDE.md` or `AGENTS.md` names.
 
@@ -481,7 +477,6 @@ The report carries only what the user must know or act on.
 - Then end with `Work on #<n> is handed back: <branch> in
   .claude/worktrees/issue-<n>-<slug> — <why> (<hand-back comment link>)`.
 - Name each `degraded` entry, and each dead reviewer the hand-back `<why>` does not name.
-- No MR/PR and `untrackedPaths` non-empty → list them under one bold label.
 - Name each dispute you settled, which way, and why.
 - Name each adjacent fix committed on the branch by its subject, one line each.
 - Name each issue filed for an adjacent defect by its link, one line each, never the defect itself.
