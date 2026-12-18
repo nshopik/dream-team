@@ -98,7 +98,6 @@
   agreed in chat; one that departs from it is a fix before the PR, not an assumption to report.
 - In craft-it `notes`, never ask the implementer to run a paid headless `claude -p` eval; the
   implement stage ends before the run does. Run it yourself at step 5.
-- Run every craft-it-loop eval agent at `effort: 'high'`.
 - A headless `claude -p` that runs a Workflow `scriptPath` outside its cwd needs `--add-dir
   <script dir>`; without it the tool can refuse the path ("scriptPath must be a script path this
   tool returned") and the run ends with nothing done.
