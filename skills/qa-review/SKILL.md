@@ -28,7 +28,6 @@ deduplicates their reports itself (step 4).
 - Without a named Dream Team lens → use [bundled agent prompts](role-fallback.md).
 - Ask each question to the user per the `chat-questions.md` file in brainstorm's base
   directory, beside its advertised `SKILL.md`.
-- Pass Claude model and effort fields only to Claude Agent calls.
 
 ## 1. Pick the mode and scope
 
@@ -47,7 +46,7 @@ review. Name the repo docs a reviewer must read first if `CLAUDE.md` or `AGENTS.
 
 ### Audit map
 
-- Launch one Agent: `subagent_type` `Explore`, `model` `haiku`, `prompt` the map block below.
+- Launch one Agent: `subagent_type` `Explore`, `prompt` the map block below.
 - Map agent errors, returns nothing or gives no total → say so, then ask the user for the paths
   to audit.
 - Mapped code over ~10K lines → print the module table (path, lines, role) and the unmapped
@@ -85,8 +84,6 @@ skill if one is loaded. Forge unreachable → skip and say so.
 Launch one agent per lens:
 
 - `subagent_type`: the lens.
-- `model`: the session model's tier (`opus`, `sonnet`, `haiku` or `fable`), taken from the
-  environment section of your system prompt.
 - `prompt`: the lens prompt below.
 - `effort`: none; step 5's rerun suggestion leaves the cost to the user.
 
@@ -175,8 +172,6 @@ into batches of six items, each item with every step-4 field.
 Launch one Agent per batch, all in one message, and wait for every report:
 
 - `subagent_type`: `general-purpose`.
-- `model`: the session model's tier, as in step 4.
-- `effort`: `medium`.
 - `prompt`: `<scope>`, a blank line, the verify block with `<scratch>` replaced by your scratchpad
   directory, a blank line, then the batch as JSON.
 

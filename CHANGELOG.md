@@ -12,6 +12,7 @@ All notable changes to this plugin are documented in this file. The format is ba
 - `qa-review` hides nits and pre-existing findings by default and shows them again with `--include-nits` and `--include-pre-existing`.
 - `qa-review` prints bare findings, each led by its severity emoji under bold theme lines, with no severity headings, lens list or offer to file issues.
 - `qa-review` leads each finding with a short plain-words title and no verified or suspected icon, its verify offer counts only 🔴 and 🟡 findings, and verify ends each checked line with ✅ or ❔.
+- `qa-review` sets no model or effort on its map, lens and verify agents, so they run on the host's default subagent model and effort instead of fixed model tiers.
 
 ### Removed
 
