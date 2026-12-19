@@ -152,7 +152,7 @@ const isDocsOnly = (files) => files.length > 0 &&
 // that writes code pins Opus, or a fix round would silently run weaker than the
 // implementation it is repairing.
 const reviewerRoster = (agentType) => ({ agentType, model: 'opus' })
-const IMPLEMENTER = { model: 'opus', effort: 'high' }
+const IMPLEMENTER = { model: 'opus' }
 
 const MISSING_TYPES = new Set()
 const degrade = ({ agentType, ...o }) => o
