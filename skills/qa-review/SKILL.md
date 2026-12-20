@@ -129,15 +129,21 @@ that are not `preExisting`, then questions, then `preExisting` items.
 ## 5. Report to the user
 
 - Print no heading, lens list or top line.
-- Render each item on one line: its `severity` emoji, `id`, bold `claim`, `location`, and fix.
+- Render each item on one line, in exactly this shape:
+
+```
+<severity> <id> **<claim.>** `<location>`. <why, one short sentence.> Fix: <fix, one sentence.>
+```
+
+- `Fix:` is literal text; never drop or reword it.
 - Append `[#N]` when `coveredBy` is set.
 
 ```
-🔴 F1 **Zone stays write-locked after failed load.** `authzone.c:6684`. Fix: Call `zone_unlock()` on the `load_failed` path.
+🔴 F1 **Zone stays write-locked after failed load.** `authzone.c:6684`. The error path returns before the unlock, so every later write blocks. Fix: Call `zone_unlock()` on the `load_failed` path.
 ```
 
 ```
-🟡 F2 **Cache entries can collide across users.** `cache.py:18`. Fix: Add `user_id` to `cache_key()`.
+🟡 F2 **Cache entries can collide across users.** `cache.py:18`. The key omits the user, so one user can read another's entry. Fix: Add `user_id` to `cache_key()`.
 ```
 
 - Group every item that is not `preExisting` under a bold `theme` line. Omit an empty theme.
@@ -154,10 +160,11 @@ that are not `preExisting`, then questions, then `preExisting` items.
   plus deletions), then each `failed` lens with what did not run.
 - Audit mode → give the mapped code lines in place of the changed lines.
 - Review mode, a diff over ~2,000 changed lines → end the `Coverage:` line by suggesting a rerun of
-  qa-review at a higher session effort (`/effort high`).
+  qa-review at a higher effort than this run; never name a level, since the run's effort is
+  unknown.
 
 ```
-Coverage: 7 of 40 files not read (2,310 changed lines); test-coverage-reviewer failed (no unread-files line). Rerun qa-review at a higher effort (`/effort high`).
+Coverage: 7 of 40 files not read (2,310 changed lines); test-coverage-reviewer failed (no unread-files line). Rerun qa-review at a higher effort than this run.
 ```
 
 ## 6. Verify (opt-in)
