@@ -11,6 +11,8 @@
   the line a change breaks.
 - Add a skill or agent rule only for a failure seen in a real run or eval; never for a
   hypothetical one.
+- Add a top-level `evals/` case only for a failure seen in a real run or an eval, or when the user
+  asks for that eval.
 - Prefer editing or deleting an existing rule over adding a new one.
 - Before editing a `SKILL.md` or `skills/*/agents/*.md` `description:`, apply each of these:
   - Write it in the third person: "Writes …", not "Write …".
