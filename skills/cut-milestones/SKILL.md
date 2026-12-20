@@ -25,11 +25,14 @@ the numbers.
 
 - Every milestone has a measurable exit criterion.
 - One milestone, one exit gate: a design review, a build test, or field evidence.
-- Two gates → two milestones.
+- Split work into two milestones only for a different gate type or for a kill-gate.
+- An `M<n>` milestone that would hold one issue is an issue, not a milestone.
+- The MVP is one milestone unless one of those split reasons applies.
+- These split rules apply when drafting; a draft the user approved is created as approved.
 - Work deferred to "its own plan" or "before Mn" is a ROADMAP row. List it now.
-- The first milestone is the cheapest proof the approach works.
-- A first milestone that can disprove the approach is a kill-gate: its criterion names the
-  redesign on failure.
+- Work that can disprove the approach and is worth proving before the rest is built is a
+  kill-gate, the first milestone.
+- A kill-gate's criterion names the redesign on failure.
 - Milestones with no dependency between them are listed as parallel.
 - The dependency graph is drawn as a mermaid flowchart below the ROADMAP table.
 - A milestone is `M<n>`: a capital M and a plain integer, no dash.

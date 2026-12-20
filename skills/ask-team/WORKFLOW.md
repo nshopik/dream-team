@@ -59,8 +59,8 @@ decision-record test, which `scope-issue` applies) also gets a record in the rec
 
 - You: "Cut milestones from the spec."
 - Agent: `cut-milestones` drafts milestones with one exit gate each (design review, build test, or
-  field evidence), plus the dependency graph. The first milestone is the cheapest proof the approach
-  works: M1 kill-gates, "within 5% of the reference resolver's QPS or redesign".
+  field evidence), plus the dependency graph. It splits only for a different gate type or a
+  kill-gate: M1 kill-gates, "within 5% of the reference resolver's QPS or redesign".
 - You: set the numbers (14 days, SERVFAIL ≤1%, val corpus >99%). The agent leaves them as
   placeholders; they are product decisions.
 - Result: a ROADMAP table with every milestone and a dependency graph naming which run in
