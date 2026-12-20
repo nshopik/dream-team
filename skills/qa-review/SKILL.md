@@ -129,15 +129,21 @@ that are not `preExisting`, then questions, then `preExisting` items.
 ## 5. Report to the user
 
 - Print no heading, lens list or top line.
-- Render each item on one line: its `severity` emoji, `id`, bold `claim`, `location`, and fix.
+- Render each item on one line, in exactly this shape:
+
+```
+<severity> <id> **<claim.>** `<location>`. <why, one short sentence.> Fix: <fix, one sentence.>
+```
+
+- `Fix:` is literal text; never drop or reword it.
 - Append `[#N]` when `coveredBy` is set.
 
 ```
-🔴 F1 **Zone stays write-locked after failed load.** `authzone.c:6684`. Fix: Call `zone_unlock()` on the `load_failed` path.
+🔴 F1 **Zone stays write-locked after failed load.** `authzone.c:6684`. The error path returns before the unlock, so every later write blocks. Fix: Call `zone_unlock()` on the `load_failed` path.
 ```
 
 ```
-🟡 F2 **Cache entries can collide across users.** `cache.py:18`. Fix: Add `user_id` to `cache_key()`.
+🟡 F2 **Cache entries can collide across users.** `cache.py:18`. The key omits the user, so one user can read another's entry. Fix: Add `user_id` to `cache_key()`.
 ```
 
 - Group every item that is not `preExisting` under a bold `theme` line. Omit an empty theme.
