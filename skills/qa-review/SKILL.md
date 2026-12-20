@@ -160,10 +160,11 @@ that are not `preExisting`, then questions, then `preExisting` items.
   plus deletions), then each `failed` lens with what did not run.
 - Audit mode → give the mapped code lines in place of the changed lines.
 - Review mode, a diff over ~2,000 changed lines → end the `Coverage:` line by suggesting a rerun of
-  qa-review at a higher session effort (`/effort high`).
+  qa-review at a higher effort than this run; never name a level, since the run's effort is
+  unknown.
 
 ```
-Coverage: 7 of 40 files not read (2,310 changed lines); test-coverage-reviewer failed (no unread-files line). Rerun qa-review at a higher effort (`/effort high`).
+Coverage: 7 of 40 files not read (2,310 changed lines); test-coverage-reviewer failed (no unread-files line). Rerun qa-review at a higher effort than this run.
 ```
 
 ## 6. Verify (opt-in)
