@@ -36,3 +36,9 @@ Untested behaviour:
 - Limits reached: queue full, capacity hit, waiting work resumed
 - Upgrade, restart and recovery paths
 - Error reporting: the failure is visible to the caller
+
+Severity:
+- A skill, prompt or agent diff with no eval case → rate the gap 🔵, unless the diff fixes a failure
+  seen in a real run or its issue asks for an eval.
+- That 🔵 gap with no issue in the brief → ask as ❓ whether an issue asks for an eval, in place
+  of the 🔵.
