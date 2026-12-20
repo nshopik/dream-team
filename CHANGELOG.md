@@ -14,6 +14,7 @@ All notable changes to this plugin are documented in this file. The format is ba
 - `qa-review` leads each finding with a short plain-words title and no verified or suspected icon, its verify offer counts only 🔴 and 🟡 findings, and verify ends each checked line with ✅ or ❔.
 - `qa-review` sets no model or effort on its map, lens and verify agents, so they run on the host's default subagent model and effort instead of fixed model tiers.
 - `external-review` asks the reviewer for one line per finding: a bold plain-words title, the location, one short why and the fix.
+- `test-coverage-reviewer` rates a missing eval case on a skill, prompt or agent diff 🔵 instead of 🟡, unless the diff fixes a failure seen in a real run or its issue asks for an eval, and asks ❓ whether an issue asks for an eval when no issue is in its brief.
 
 ### Removed
 
