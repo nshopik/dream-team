@@ -125,9 +125,12 @@ Research tier when the title starts `Research:` (below). Otherwise doc tier when
 
 - No runtime behaviour change: docs, comments, help or usage text, CI config, test fixtures, or a
   rename. Or a bug fix you reproduced yourself before the edit: a lab probe or a test seen failing.
+  Or a change to skill or prompt text whose proposal names the exact edit.
 - The proposal names the exact edit, or the diff changes only docs, comments or help or usage
   text to match the code; no design choice left.
 - A bug fix's edit copies a pattern the repo already uses, in under ~50 lines in one module.
+- A skill or prompt text change stays under ~50 lines in one skill or agent prompt, besides its
+  changelog entry.
 - Touches no path the project's `CLAUDE.md` or `AGENTS.md` puts under a parity or perf gate,
   unless the change there is comments only.
 
