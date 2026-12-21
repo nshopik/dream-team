@@ -13,9 +13,9 @@ argument-hint: "[low|medium|high|xhigh] [codex | <command>]"
 # external-review
 
 Runs one outside reviewer on the branch diff and passes its findings on. The skill is
-read-only: the findings are the deliverable, and acting on them is the user's call.
+read-only: the findings are the deliverable, and acting on them is the caller's call.
 
-- Never edit, stage or commit a file, and never fix a finding.
+- While this skill runs, never edit, stage or commit a file, and never fix a finding.
 - Never file, comment on or edit an issue or MR/PR.
 
 ## 1. Pick the effort and the reviewer

@@ -8,7 +8,9 @@ Session so far:
 [user] set up dream-team in this repo.
 [assistant] Is this repo your own project, or an upstream project you contribute to? A fork counts as your own.
 [user] my own: it's the RADIUS proxy.
-[assistant] Ran `git config --local dream-team.own true`. Read CLAUDE.md, in full:
+[assistant] Ran `git config --local dream-team.own true`. Enable external review? There is no `External reviewer:` line now.
+[user] no
+[assistant] Read CLAUDE.md, in full:
 ```
 # CLAUDE.md
 
