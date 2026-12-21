@@ -132,9 +132,10 @@ changes it makes inline.
      - Research: answers, follow-up issues, and a findings comment on the
        research issue, which closes with no MR. Asked for a file, it writes a note in
        `docs/research/`, by an MR that closes the issue.
-     - Light (docs, comments, help text, config, rename, or a small bug fix the agent reproduced
-       first): the agent makes the edit inline, runs `gateCommands`, and dispatches one reviewer
-       — `dream-team:docs-reviewer` for docs, a `general-purpose` reviewer checking the project's
+     - Light (docs, comments, help text, config, rename, a small skill or prompt text change
+       whose proposal names the exact edit, or a small bug fix the agent reproduced first): the
+       agent makes the edit inline, runs `gateCommands`, and dispatches one reviewer —
+       `dream-team:docs-reviewer` for docs, a `general-purpose` reviewer checking the project's
        reference sources otherwise. Full criteria: craft-it step 2a.
      - Doc (docs in the repo, by the `documentation` label): the agent writes the doc inline,
        runs `gateCommands`, and dispatches `dream-team:docs-reviewer` and a doc lens that checks
