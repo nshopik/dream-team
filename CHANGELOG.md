@@ -5,6 +5,10 @@ All notable changes to this plugin are documented in this file. The format is ba
 
 ## [Unreleased]
 
+### Added
+
+- `external-review` takes an optional first argument `low`, `medium`, `high` or `xhigh`, runs Codex at that reasoning effort or at `medium` by default instead of the effort in `~/.codex/config.toml`, and shows the effort next to the model on its `Reviewer:` line.
+
 ### Changed
 
 - The `<claude_md>` block `jit-context.py` adds on edits to `AGENTS.md`, `CLAUDE.md` and their local notes keeps only the placement rules: hostnames, IPs, internal URLs and lab access in ignored local notes, one fact per bullet and the 8 KB cap.
