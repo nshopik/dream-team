@@ -136,7 +136,8 @@ changes it makes inline.
        whose proposal names the exact edit, or a small bug fix the agent reproduced first): the
        agent makes the edit inline, runs `gateCommands`, and dispatches one reviewer —
        `dream-team:docs-reviewer` for docs, a `general-purpose` reviewer checking the project's
-       reference sources otherwise. Full criteria: craft-it step 2a.
+       reference sources otherwise. With an `External reviewer:` line set, it also runs
+       `external-review low`. Full criteria: craft-it step 2a.
      - Doc (docs in the repo, by the `documentation` label): the agent writes the doc inline,
        runs `gateCommands`, and dispatches `dream-team:docs-reviewer` and a doc lens that checks
        each claim against its cited source. A blocking finding gets one fix round, re-reviewed by

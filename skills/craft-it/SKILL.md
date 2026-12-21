@@ -141,13 +141,19 @@ Light path, no workflow:
 - The issue says a decision gets a decision record, it has none yet and the top of this skill
   gives a record path → write the record at that path, in that template, in the edit's commit.
 - Run every `gateCommands` entry.
+- Commit the edit per `scope-commit`.
 - Dispatch one reviewer with the issue and the base, told to read the diff with `git diff <base>`,
   its type picked below.
-- A blocking finding → fix it inline and rerun `gateCommands`, or hand the branch back.
+- An `External reviewer:` line names a reviewer, read as `external-review` step 1 reads it →
+  after the reviewer returns, call the Skill tool with `external-review low` inline.
+- A 🔴/🟡 finding from either review → fix it inline in one fix pass and rerun
+  `gateCommands`, or hand the branch back.
+- A 🔵 `external-review` finding → take no action.
+- `external-review` reports the review skipped → go on to the MR.
 - A bug fix → rerun the reproduction on the branch head and see it pass.
 - Run lab work only for that rerun or a measurement the issue asks for, per step 5's lab steps.
 - Run step 5's docs drift check, unless the reviewer was `dream-team:docs-reviewer`.
-- Settle the reviewer's questions per step 5.
+- Settle the reviewer's and `external-review`'s questions per step 5.
 - The diff outgrows the criteria → `git reset --hard <base>` and run the full loop.
 - Open the MR per step 6.
 - Report the tier and the criterion that allowed it.
@@ -487,6 +493,7 @@ The report carries only what the user must know or act on.
 - A decision record the branch adds in a clone not marked own → one `**Conventions:**` bullet:
   the path, naming and the upstream file or folder they came from.
 - Say so when `redEvidence` is empty on a bug fix.
+- Light-path `external-review` skipped → one `**External review:**` bullet: the skip reason.
 - Give a lab step one line: its verdict, or its numbers when there are fewer than three.
 - Give each pipeline failure step 7 acts on one `**Pipeline:**` line in a follow-up message: the
   job, real or flake, and the fix commit.

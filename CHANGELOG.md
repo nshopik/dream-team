@@ -11,6 +11,8 @@ All notable changes to this plugin are documented in this file. The format is ba
 
 ### Changed
 
+- `craft-it` runs `external-review low` on the light tier when an `External reviewer:` line names a reviewer, fixes its 🔴 and 🟡 findings before the MR opens, and reports a skipped review with its reason.
+- `setup-dream-team` asks on every run, in own and upstream clones, whether to enable external review, and writes `External reviewer: codex` on a yes or `External reviewer: none` on a no to `CLAUDE.local.md`, or `AGENTS.local.md` on Codex.
 - `craft-it` takes a skill or prompt text change of under about 50 lines in one skill, whose proposal names the exact edit, on the light tier, with one inline edit and one reviewer, instead of the full loop.
 - The `<claude_md>` block `jit-context.py` adds on edits to `AGENTS.md`, `CLAUDE.md` and their local notes keeps only the placement rules: hostnames, IPs, internal URLs and lab access in ignored local notes, one fact per bullet and the 8 KB cap.
 - `qa-review` ends its report with one `Coverage:` line when a lens skipped in-scope files or failed, giving the count of files not read and the changed lines, and in review mode on a diff over about 2,000 changed lines it suggests rerunning qa-review at a higher session effort.

@@ -5,6 +5,8 @@ description: >-
   flow, applies fixes that change no code after one OK, commits its doc edits and files one
   maintenance issue for the other failing checks; in an upstream clone it writes the local
   tracker rules to .dream-team/TRACKER.md and keeps that folder and `AGENTS.local.md` and `CLAUDE.local.md` out of git.
+  In either clone it asks whether to enable external review and writes the answer to the local
+  notes.
   Use when the user asks to set up, audit or align a project with the dream-team flow, or to
   mark a clone as their own. Not for working an issue (use craft-it) or closing a milestone (use
   milestone-close).
@@ -17,7 +19,8 @@ Bringing a project into line is a program, not a change. This skill audits, make
 **Direct fixes** below after one confirm, commits its doc edits and files one issue for the rest.
 It changes no code; the filed issue goes through `craft-it`. It marks an own clone with the
 `dream-team.own` key; in an upstream clone it only writes `.dream-team/TRACKER.md` and adds
-`.dream-team/` and `AGENTS.local.md` and `CLAUDE.local.md` to the git exclude file.
+`.dream-team/` and `AGENTS.local.md` and `CLAUDE.local.md` to the git exclude file. In both it
+asks the **External review** question.
 
 - Ask each question to the user per the `chat-questions.md` file in brainstorm's base
   directory, beside its advertised `SKILL.md`.
@@ -141,6 +144,18 @@ sets a colour only on a label it creates.
 - A failing check that needs a code change, or a decision the draft cannot state such as a missing
   exit criterion → an item in the maintenance issue (step 14).
 
+## External review
+
+- Ask whether to enable external review, showing the current `External reviewer:` value when
+  the project's or global `AGENTS.md`, `CLAUDE.md` or their local notes give one.
+- On Codex CLI → write the answer to `AGENTS.local.md`.
+- On any other host → write the answer to `CLAUDE.local.md`.
+- Yes → write `External reviewer: codex`.
+- No → write `External reviewer: none`.
+- That file is not ignored by `git check-ignore` → add it to the file
+  `git rev-parse --git-path info/exclude` prints before writing.
+- That file has an `External reviewer:` line → replace it.
+
 ## Steps
 
 1. Ask whether the repo is the user's own project or an upstream project; a fork counts as own.
@@ -150,10 +165,12 @@ sets a colour only on a label it creates.
      to that exclude file.
    - Upstream → write `./tracker-local.md`, verbatim, to `.dream-team/TRACKER.md` in the main
      checkout, the first `worktree` path `git worktree list --porcelain` prints.
+   - Upstream → ask the **External review** question.
    - Upstream → write no marker and no `docs/CONVENTIONS.md`, report each exclude line as added
-     or already there and `.dream-team/TRACKER.md` as written, and stop; change nothing else in
-     the repo or its tracker.
-   - Own → run `git config --local dream-team.own true`, then go on to step 2.
+     or already there, `.dream-team/TRACKER.md` as written and the external-review answer, and
+     stop; change nothing else in the repo or its tracker.
+   - Own → run `git config --local dream-team.own true`, ask the **External review** question,
+     then go on to step 2.
 2. Read the project’s `AGENTS.md` or `CLAUDE.md`, the contributor doc, the ROADMAP and the specs
    folder, at the paths `./repo-conventions.md` resolves.
 3. Read the tracker's milestones, labels, open issues and every issue with a `type::` label
