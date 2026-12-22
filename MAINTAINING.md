@@ -148,8 +148,8 @@ Planning stays explicit, at issue size, because you review every plan.
 
 - `craft-it-loop` and `assemble-meta-loop` run no external reviewer: in the loop it found
   nothing the Opus lens panel missed, so it is the on-demand `external-review` skill (#689).
-  craft-it's light tier, with one reviewer, runs `external-review low` when one is configured
-  (#772).
+  craft-it's light tier, which has no lens panel, runs `external-review low` when one is
+  configured (#772).
 - The Codex-host `claude -p` reviewer runs with `--strict-mcp-config --setting-sources project`,
   so a prompt injection in the diff cannot reach the user's MCP servers, hooks or plugins (#673).
 - `craft-it-loop` has no Simplify phase: every writing agent loads `build-rules`, and the pass
@@ -219,5 +219,5 @@ eval shows. Evals run in a local harness kept out of the repo.
 ## Open items
 
 - `Evidence:` issues use `maintenance`; no `evidence` label exists.
-- Untried in practice: the light and doc tiers. Their first real use is their test; fix the skill
-  from what goes wrong.
+- Untried in practice: the light tier on a `documentation` issue. Its first real use is its test;
+  fix the skill from what goes wrong.

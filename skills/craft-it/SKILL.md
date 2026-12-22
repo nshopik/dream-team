@@ -19,8 +19,8 @@ Spell `<scratchpad>` as your scratchpad directory's literal path.
 You are the orchestrator. You read, triage, branch and ship. **You do not write the change** — the
 workflow's implementer does. Everything between the issue branch and the MR happens in dispatched
 agents. Your only edits are step 5's settled disputes and small adjacent fixes, which step 6
-reruns `gateCommands` on, a light-tier issue's edit with its decision record, a doc-tier issue's
-doc and its fix, and a research note the user asks for (step 2a).
+reruns `gateCommands` on, a light-tier issue's edit with its decision record and its fix, and a
+research note the user asks for (step 2a).
 
 **Lab work is yours, not the workflow's.** Loop agents, from the workflow or the subagent loop,
 never ssh to a lab host. Anything the issue or the repo's `CLAUDE.md` or `AGENTS.md` needs run on
@@ -120,8 +120,15 @@ The answer:
 A tier the project's `CLAUDE.md` or `AGENTS.md` sets for the issue overrides the criteria and the
 label below.
 
-Research tier when the title starts `Research:` (below). Otherwise doc tier when the issue has the
-`documentation` label (below). Otherwise light tier when all hold; otherwise full (step 3 on):
+The first match wins:
+
+- The title starts `Research:` → research tier (below).
+- The issue has the `documentation` label and its diff changes only docs, design choices
+  included → light tier (below).
+- All the light-tier criteria hold → light tier.
+- Anything else → full tier (step 3 on).
+
+Light-tier criteria:
 
 - No runtime behaviour change: docs, comments, help or usage text, CI config, test fixtures, or a
   rename. Or a bug fix you reproduced yourself before the edit: a lab probe or a test seen failing.
@@ -134,68 +141,52 @@ Research tier when the title starts `Research:` (below). Otherwise doc tier when
 - Touches no path the project's `CLAUDE.md` or `AGENTS.md` puts under a parity or perf gate,
   unless the change there is comments only.
 
-Light path, no workflow:
-
-- Branch per step 3.
-- Make the edit inline.
-- The issue says a decision gets a decision record, it has none yet and the top of this skill
-  gives a record path → write the record at that path, in that template, in the edit's commit.
-- Run every `gateCommands` entry.
-- Commit the edit per `scope-commit`.
-- Dispatch one reviewer with the issue and the base, told to read the diff with `git diff <base>`,
-  its type picked below.
-- An `External reviewer:` line names a reviewer, read as `external-review` step 1 reads it →
-  after the reviewer returns, call the Skill tool with `external-review low` inline.
-- A 🔴/🟡 finding from either review → fix it inline in one fix pass and rerun
-  `gateCommands`, or hand the branch back.
-- A 🔵 `external-review` finding → take no action.
-- `external-review` reports the review skipped → go on to the MR.
-- A bug fix → rerun the reproduction on the branch head and see it pass.
-- Run lab work only for that rerun or a measurement the issue asks for, per step 5's lab steps.
-- Run step 5's docs drift check, unless the reviewer was `dream-team:docs-reviewer`.
-- Settle the reviewer's and `external-review`'s questions per step 5.
-- The diff outgrows the criteria → `git reset --hard <base>` and run the full loop.
-- Open the MR per step 6.
-- Report the tier and the criterion that allowed it.
-
-Light-path reviewer type:
-
-- Docs, comments, help or usage text only → `dream-team:docs-reviewer`.
-- Anything else → `general-purpose`, told to check the diff against the reference sources and
-  invariants the project's `CLAUDE.md` or `AGENTS.md` names, with the failing evidence for a bug
-  fix.
-
-Doc path, no workflow:
+Light tier, no workflow:
 
 1. Branch per step 3.
-2. Write the doc inline.
-3. Run every `gateCommands` entry.
-4. Commit the doc per `scope-commit`.
-5. Dispatch two reviewers in parallel, each with the issue and the base, told to read the diff
-   with `git diff <base>`: `dream-team:docs-reviewer`, and a `general-purpose` doc lens.
-6. A 🔴/🟡 finding → run the fix round below.
-7. Settle the reviewers' questions per step 5.
-8. Open the MR per step 6.
-9. Report the tier and that the `documentation` label selected it.
+2. Make the edit inline.
+3. The issue says a decision gets a decision record, it has none yet and the top of this skill
+   gives a record path → write the record at that path, in that template, in the edit's commit.
+4. Run every `gateCommands` entry.
+5. Commit the edit per `scope-commit`.
+6. Dispatch the reviewers the table below picks, in parallel, each with the issue and the base,
+   told to read the diff with `git diff <base>`.
+7. An `External reviewer:` line names a reviewer, read as `external-review` step 1 reads it →
+   after the dispatched reviewers return, call the Skill tool with `external-review low` inline.
+8. No 🔴/🟡 finding from any review → go to step 14.
+9. Fix each 🔴/🟡 finding inline, in one pass.
+10. Run every `gateCommands` entry.
+11. Commit the fix as `fixup! <the edit commit's subject>`.
+12. Re-dispatch only the step-6 reviewers that raised a 🔴/🟡 finding, each with its numbered
+    🔴/🟡 findings, told to read `git diff <edit commit>..HEAD` and list each finding as resolved
+    or standing.
+13. A finding still standing or a new 🔴/🟡 → hand the branch back.
+14. A bug fix → rerun the reproduction on the branch head and see it pass.
+15. Run lab work only for that rerun or a measurement the issue asks for, per step 5's lab steps.
+16. Run step 5's docs drift check, unless `dream-team:docs-reviewer` ran.
+17. Settle every review's questions per step 5.
+18. Open the MR per step 6.
+19. Report the tier and the criterion or label that allowed it.
 
+The first matching row picks the reviewers:
+
+| Change | Reviewers |
+|---|---|
+| `documentation` label, docs-only diff | `dream-team:docs-reviewer` and a `general-purpose` doc lens |
+| Docs, comments, help or usage text only | `dream-team:docs-reviewer` |
+| Anything else | `general-purpose` |
+
+- Tell the "anything else" reviewer to check the diff against the reference sources and invariants
+  the project's `CLAUDE.md` or `AGENTS.md` names, with the failing evidence for a bug fix.
 - Tell the doc lens to check each claim against its cited source, fetched; each term against the
   project's glossary; the doc against its spec's template; and each check in the issue's
   `## Acceptance criteria` section, or on an older issue its `## Done when` section or
   `Done when …` paragraph.
 - Tell the doc lens to rate each finding in the 🔴/🟡/🔵/❓ legend.
 - Tell the doc lens to report each claim whose source it could not fetch as a ❓ naming the source.
-- The diff changes anything but docs → `git reset --hard <base>` and run the full loop.
-- Skip step 5's docs drift check: docs-reviewer already ran.
-
-Doc-path fix round, run once:
-
-1. Fix each 🔴/🟡 finding inline.
-2. Run every `gateCommands` entry.
-3. Commit the fix as `fixup! <the doc commit's subject>`.
-4. Re-dispatch only the reviewers that raised a 🔴/🟡 finding, each with its numbered 🔴/🟡
-   findings, told to read `git diff <doc commit>..HEAD` and list each finding as resolved or
-   standing.
-5. A finding still standing or a new 🔴/🟡 → hand the branch back; run no second fix round.
+- A 🔵 `external-review` finding → take no action.
+- `external-review` reports the review skipped → carry on without it.
+- The diff no longer matches a light-tier line above → `git reset --hard <base>` and run the full loop.
 
 Research tier: no workflow, no code. Answer the proposal's questions yourself, then:
 
@@ -493,7 +484,7 @@ The report carries only what the user must know or act on.
 - A decision record the branch adds in a clone not marked own → one `**Conventions:**` bullet:
   the path, naming and the upstream file or folder they came from.
 - Say so when `redEvidence` is empty on a bug fix.
-- Light-path `external-review` skipped → one `**External review:**` bullet: the skip reason.
+- Light-tier `external-review` skipped → one `**External review:**` bullet: the skip reason.
 - Give a lab step one line: its verdict, or its numbers when there are fewer than three.
 - Give each pipeline failure step 7 acts on one `**Pipeline:**` line in a follow-up message: the
   job, real or flake, and the fix commit.
