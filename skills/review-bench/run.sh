@@ -5,7 +5,7 @@
 #   line per reviewer; runner=claude (default) or codex; {base} and {head} expand;
 #   :lenses grades each subagent's report as a lens;
 #   shown= replaces model= in the score table's model column.
-#   Env: N runs per reviewer (default 1), reviewer EFFORT (high) for a line without effort=, P
+#   Env: N runs per reviewer (default 1), reviewer EFFORT (medium) for a line without effort=, P
 #   parallel runs and, on a frozen ledger, parallel grades (default 1), PLUGIN_DIR (Claude only,
 #   unset: installed plugins). The grader runs on opus at effort medium.
 # A rerun skips finished runs and graded runs; delete <out>/<run> to redo a run, its marks.txt to
@@ -22,7 +22,7 @@ while read -r prefix prompt || [ -n "$prefix" ]; do
     *:lenses) lenses=lenses prefix=${prefix%:lenses} ;;
     *) lenses= ;;
   esac
-  model= runner=claude effort=${EFFORT:-high} shown=
+  model= runner=claude effort=${EFFORT:-medium} shown=
   while [[ $prompt =~ $kv ]]; do
     printf -v "${BASH_REMATCH[1]}" %s "${BASH_REMATCH[2]}" && prompt=${BASH_REMATCH[3]}
   done

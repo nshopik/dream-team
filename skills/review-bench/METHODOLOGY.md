@@ -55,12 +55,12 @@ identifiers to separate lens reports from helper output.
 One line per run, or per lens of a run:
 
 ```
-qa-high-r1.arch C1 I1 P1 T1~
-qa-high-r1.sre C1 C2~
+qa-medium-r1.arch C1 I1 P1 T1~
+qa-medium-r1.sre C1 C2~
 code-review-r1 C1~ I1
 Rejected (code-review-r1): <claim> (<why the code refutes it>).
-Excluded (qa-high-r1.sre): <claim> (<pre-existing or own-rule>).
-Candidate (qa-high-r1.arch, code-review-r1): <claim>.
+Excluded (qa-medium-r1.sre): <claim> (<pre-existing or own-rule>).
+Candidate (qa-medium-r1.arch, code-review-r1): <claim>.
 ```
 
 - Scored line: `<PREFIX>-r<k>[.<lens>] ID ID~ …`; the prefix (ASCII letters, digits and `-`,
