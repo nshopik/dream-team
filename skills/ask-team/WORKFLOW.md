@@ -132,19 +132,18 @@ changes it makes inline.
      - Research: answers, follow-up issues, and a findings comment on the
        research issue, which closes with no MR. Asked for a file, it writes a note in
        `docs/research/`, by an MR that closes the issue.
-     - Light (docs, comments, help text, config, rename, a small skill or prompt text change
-       whose proposal names the exact edit, or a small bug fix the agent reproduced first): the
-       agent makes the edit inline, runs `gateCommands`, and dispatches one reviewer —
-       `dream-team:docs-reviewer` for docs, a `general-purpose` reviewer checking the project's
-       reference sources otherwise. With an `External reviewer:` line set, it also runs
-       `external-review low`. Full criteria: craft-it step 2a.
-     - Doc (docs in the repo, by the `documentation` label): the agent writes the doc inline,
-       runs `gateCommands`, and dispatches `dream-team:docs-reviewer` and a doc lens that checks
-       each claim against its cited source. A blocking finding gets one fix round, re-reviewed by
-       only the reviewers that raised one.
+     - Light (docs edits that match the code, any docs-only change with the `documentation`
+       label, comments, help text, config, rename, a small skill or prompt text change whose
+       proposal names the exact edit, or a small bug fix the agent reproduced first): the agent
+       makes the edit inline, runs `gateCommands`, and dispatches `dream-team:docs-reviewer` for
+       docs, or a `general-purpose` reviewer checking the project's reference sources otherwise. The
+       `documentation` label adds a doc lens that checks each claim against its cited source.
+       With an `External reviewer:` line set, it also runs `external-review low`. Blocking
+       findings get one fix pass, re-checked by only the dispatched reviewers that raised one.
+       Full criteria: craft-it step 2a.
      - Full: implementer, quality reviewers, bounded fix rounds on the blocking findings; the
        implementer and fixer run `gateCommands` before they commit.
-     - Light, doc and full tiers settle reviewer questions before the MR; only those nothing
+     - Light and full tiers settle reviewer questions before the MR; only those nothing
        settles reach you, in one dialog.
   4. Lab work (perf gate, tests that need root) through a generic subagent that loads the
      `lab-runner` skill, on the host the repo's `CLAUDE.md`, `CLAUDE.local.md` or `AGENTS.md`

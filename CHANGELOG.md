@@ -11,6 +11,7 @@ All notable changes to this plugin are documented in this file. The format is ba
 
 ### Changed
 
+- `craft-it` runs issues labelled `documentation` on the light tier instead of a separate doc tier, and on every light-tier change makes one fix pass for 🔴 and 🟡 findings that only the dispatched reviewers that raised one re-check.
 - `craft-it` runs `external-review low` on the light tier when an `External reviewer:` line names a reviewer, fixes its 🔴 and 🟡 findings before the MR opens, and reports a skipped review with its reason.
 - `setup-dream-team` asks on every run, in own and upstream clones, whether to enable external review, and writes `External reviewer: codex` on a yes or `External reviewer: none` on a no to `CLAUDE.local.md`, or `AGENTS.local.md` on Codex.
 - `craft-it` takes a skill or prompt text change of under about 50 lines in one skill, whose proposal names the exact edit, on the light tier, with one inline edit and one reviewer, instead of the full loop.
