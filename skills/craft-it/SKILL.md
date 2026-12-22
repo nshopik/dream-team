@@ -22,9 +22,9 @@ Spell `<scratchpad>` as your scratchpad directory's literal path.
 
 You are the orchestrator. You read, triage, branch and ship. **You do not write the change** — the
 workflow's implementer does. Everything between the issue branch and the MR happens in dispatched
-agents. Your only edits are step 5's settled disputes and small adjacent fixes, which step 6
-reruns `gateCommands` on, a light-tier issue's edit with its decision record and its fix, and a
-research note the user asks for (step 2a).
+agents. Your only edits are step 5's settled disputes, external-review fixes and small adjacent
+fixes, which step 6 reruns `gateCommands` on, a light-tier issue's edit with its decision record
+and its fix, and a research note the user asks for (step 2a).
 
 **Lab work is yours, not the workflow's.** Loop agents, from the workflow or the subagent loop,
 never ssh to a lab host. Anything the issue or the repo's `CLAUDE.md` or `AGENTS.md` needs run on
@@ -270,14 +270,17 @@ remote's default branch unless the project's `CLAUDE.md` or `AGENTS.md` names an
 
 Then report, before the workflow returns or subagent-loop stage 1 starts:
 
-- One bullet, the label in bold: the branch.
-- After it, 1-2 sentences on what the change builds, from the issue.
-- Nothing before the bullet or after the sentences.
+- Two bullets, the labels in bold: the branch, then the external reviewer.
+- The external reviewer's value: the reviewer the `External reviewer:` line names, read as
+  `external-review` step 1 reads it, or `none` without one.
+- After them, 1-2 sentences on what the change builds, from the issue.
+- Nothing before the bullets or after the sentences.
 
 Layout:
 
 ```
 - **Branch:** `issue-42-slug`
+- **External reviewer:** <codex | none>
 
 <1-2 sentences: what the change builds.>
 ```
@@ -289,6 +292,21 @@ not final. Once you have it, read
 [`workflow-result.md`](workflow-result.md): what each result field means and
 what to do with it.
 
+External review, once the result is `ok` or its settled disputes let it carry on to step 6, and
+before any step-5 edit, a dispute's fix included:
+
+- An `External reviewer:` line names a reviewer, read as `external-review` step 1 reads it →
+  call the Skill tool with `external-review low` inline, once.
+- A 🔴/🟡 finding you judge wrong → drop it, as a settled dispute.
+- 🔴/🟡 findings left → fix them inline, in one pass, before the lab steps.
+- Fixes made → commit them per step 6, before the lab steps and the docs drift check.
+- A 🔴/🟡 finding that pass cannot fix → hand the branch back.
+- 🔵 findings → take no action.
+- ❓ findings → settle them with the result's questions, below.
+- `external-review` reports the review skipped → carry on without it.
+
+Lab steps and disputes:
+
 - **Lab steps** — once the result is `ok`, run the lab work on the branch head. Treat a lab failure
   like a red `gateCommands` run: fix it before the MR, or hand the branch back. Put measured
   numbers in the MR description, or in the hand-back comment when no MR opens.
@@ -299,7 +317,7 @@ what to do with it.
 Docs drift, once the result is `ok`:
 
 - Dispatch `dream-team:docs-reviewer`, told to read the diff with `git diff <base>..HEAD`, before
-  your other step-5 edits.
+  your remaining step-5 edits.
 - Make those edits while it runs.
 - A 🔴/🟡 finding you judge wrong → drop it, as a settled dispute.
 - 🔴/🟡 findings left → after your edits, dispatch `dream-team:docs-editor` in drift mode with
@@ -308,8 +326,8 @@ Docs drift, once the result is `ok`:
 - ❓ findings → settle them with the result's questions, below.
 - The editor's edits are step-5 changes: step 6 commits and gates them.
 
-Questions — `questions`, `preExisting` entries with severity `question`, and the docs reviewer's
-❓ findings — on a result that carries on to step 6, settle each before step 6:
+Questions — `questions`, `preExisting` entries with severity `question`, and the external and docs
+reviewers' ❓ findings — on a result that carries on to step 6, settle each before step 6:
 
 - The code, the issue, the spec or a project rule settles it → answer it yourself and drop it.
 - Ask the rest per step 2's reading, enumerable and non-enumerable rules, in one batch: one
@@ -488,7 +506,7 @@ The report carries only what the user must know or act on.
 - A decision record the branch adds in a clone not marked own → one `**Conventions:**` bullet:
   the path, naming and the upstream file or folder they came from.
 - Say so when `redEvidence` is empty on a bug fix.
-- Light-tier `external-review` skipped → one `**External review:**` bullet: the skip reason.
+- `external-review` skipped → one `**External review:**` bullet: the skip reason.
 - Give a lab step one line: its verdict, or its numbers when there are fewer than three.
 - Give each pipeline failure step 7 acts on one `**Pipeline:**` line in a follow-up message: the
   job, real or flake, and the fix commit.

@@ -6,8 +6,8 @@
   - *The fixer disputed every finding it was given and the reviewers held.* Settle each entry in
     `disputes` yourself, per the `disputes` bullet below. A `blocking` entry with no `disputes`
     entry was not given to the fixer that round → hand the branch back. With every entry in
-    `blocking` settled and `deadReviewers` empty, carry on to step 5's lab steps and step 6;
-    otherwise hand the branch back.
+    `blocking` settled and `deadReviewers` empty, carry on to step 5's external review, its lab
+    steps and step 6; otherwise hand the branch back.
   - `deadReviewers` non-empty → those reviewers returned nothing on their last try; one that died
     on a re-review keeps its earlier findings in `blocking`; a dead fix-diff review keeps its pass
     and is not listed. Do not open the MR; hand the branch back.

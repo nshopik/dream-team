@@ -141,11 +141,13 @@ changes it makes inline, or gated and reviewed when you run `craft-it` with a br
        makes the edit inline, runs `gateCommands`, and dispatches `dream-team:docs-reviewer` for
        docs, or a `general-purpose` reviewer checking the project's reference sources otherwise. The
        `documentation` label adds a doc lens that checks each claim against its cited source.
-       With an `External reviewer:` line set, it also runs `external-review low`. Blocking
-       findings get one fix pass, re-checked by only the dispatched reviewers that raised one.
-       Full criteria: craft-it step 2a.
+       Blocking findings get one fix pass, re-checked by only the dispatched reviewers that raised
+       one. Full criteria: craft-it step 2a.
      - Full: implementer, quality reviewers, bounded fix rounds on the blocking findings; the
        implementer and fixer run `gateCommands` before they commit.
+     - Light and full tiers run `external-review low` once when an `External reviewer:` line names
+       a reviewer, on the full tier after the loop. Its blocking findings are fixed or the branch
+       is handed back before the MR; the full tier can also drop one as a dispute.
      - Light and full tiers settle reviewer questions before the MR; only those nothing
        settles reach you, in one dialog.
   4. Lab work (perf gate, tests that need root) through a generic subagent that loads the
@@ -166,8 +168,9 @@ changes it makes inline, or gated and reviewed when you run `craft-it` with a br
 - A `Meta:` issue: "assemble-meta #40". The agent runs `assemble-meta`: it triages the
   Meta issue and every child before any code, asking all open questions in one batch, builds the
   children two at a time, oldest ready child first, each in its own worktree, lands each on one
-  integration branch in finish order, reviews and fixes the whole branch once, and opens one MR
-  with one commit per change. A child whose run fails is dropped with the children it blocks.
+  integration branch in finish order, reviews and fixes the whole branch once, the external
+  reviewer included when one is set, and opens one MR with one commit per change. A child whose
+  run fails is dropped with the children it blocks.
 
   Milestone Meta: two or more non-research issues filed for M4 that can run unattended, and that
   the grouped issue below does not take, go under one `Meta:` issue set to M4. Asking "file M4's
@@ -178,8 +181,8 @@ changes it makes inline, or gated and reviewed when you run `craft-it` with a br
   Grouped issue, not a Meta: two or three such changes under one `area::` label that fit the
   500-word cap together are filed as one issue with a section per change; craft-it ships it as
   one MR with one commit per change.
-- You: check the branch line, any assumptions at the top of the report, the MR, and any
-  `**Pipeline:**` follow-up.
+- You: check the branch and external reviewer lines, any assumptions at the top of
+  the report, the MR, and any `**Pipeline:**` follow-up.
 
 ### 4. You read the MR
 

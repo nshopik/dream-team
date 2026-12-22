@@ -87,8 +87,8 @@ object:
 - **`review`** — the one craft-it-loop result for the whole branch, from Review on, with the
   Meta issue as its issue.
 - `review` is `null` → no child landed: hand the branch back.
-
-Otherwise run craft-it step 5 on `review`, its lab work once on the branch head.
+- `review` is not `null` → run craft-it step 5 on it.
+- Run step 5's external review and lab work once each, on the integration branch, never per child.
 
 ## 6. Open the MR/PR
 

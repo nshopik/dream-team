@@ -14,7 +14,8 @@ All notable changes to this plugin are documented in this file. The format is ba
 ### Changed
 
 - `craft-it` runs issues labelled `documentation` on the light tier instead of a separate doc tier, and on every light-tier change makes one fix pass for 🔴 and 🟡 findings that only the dispatched reviewers that raised one re-check.
-- `craft-it` runs `external-review low` on the light tier when an `External reviewer:` line names a reviewer, fixes its 🔴 and 🟡 findings before the MR opens, and reports a skipped review with its reason.
+- `craft-it`, on the light and full tiers, and `assemble-meta`, on the whole integration branch, run `external-review low` once when an `External reviewer:` line names a reviewer, settle its 🔴 and 🟡 findings before the MR opens, and report a skipped review with its reason.
+- The start report of `craft-it` and `assemble-meta` names the configured external reviewer, or `none`, under the branch.
 - `setup-dream-team` asks on every run, in own and upstream clones, whether to enable external review, and writes `External reviewer: codex` on a yes or `External reviewer: none` on a no to `CLAUDE.local.md`, or `AGENTS.local.md` on Codex.
 - `craft-it` takes a skill or prompt text change of under about 50 lines in one skill, whose proposal names the exact edit, on the light tier, with one inline edit and one reviewer, instead of the full loop.
 - The `<claude_md>` block `jit-context.py` adds on edits to `AGENTS.md`, `CLAUDE.md` and their local notes keeps only the placement rules: hostnames, IPs, internal URLs and lab access in ignored local notes, one fact per bullet and the 8 KB cap.
