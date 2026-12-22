@@ -77,7 +77,7 @@ adds a component, or needs a lab check.
 - Issue found during other work, not a `Research:` issue, open items in its proposal → add the
   `workflow::needs-brainstorm` label.
 - Lab or research result for an open issue → post it as a comment on that issue; do not prompt.
-- Smaller → make the change inline.
+- Smaller → make the change inline, or through `craft-it` when the user runs it with a brief.
 </issue_sized>"""
 
 CLAUDE_MD = """<claude_md>

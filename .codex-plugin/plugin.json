@@ -1,7 +1,7 @@
 {
   "name": "dream-team",
   "version": "26.12.1",
-  "description": "Takes one tracker issue to a reviewed pull request with Dream Team skills and convention hooks.",
+  "description": "Takes one tracker issue or chat brief to a reviewed pull request with Dream Team skills and convention hooks.",
   "skills": [
     "./skills/ask-team/",
     "./skills/brainstorm/",

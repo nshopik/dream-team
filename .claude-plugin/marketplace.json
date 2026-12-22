@@ -8,7 +8,7 @@
     {
       "name": "dream-team",
       "source": "./",
-      "description": "One tracker issue to one reviewed MR/PR, with Scoped Commits messages and short MR/PR and issue descriptions."
+      "description": "One tracker issue or chat brief to one reviewed MR/PR, with Scoped Commits messages and short MR/PR and issue descriptions."
     }
   ]
 }
