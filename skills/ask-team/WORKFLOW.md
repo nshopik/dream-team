@@ -19,6 +19,8 @@ flowchart TD
   S5 -.->|you accept the offer| S6(["6 · Release"])
   SI(["Brainstorm"]) --> S0
   SI -.->|issue| S2
+  SI -.->|brief| S3
+  brief[/chat brief,<br/>no issue/] -.->|craft-it| S3
   classDef gate stroke:#d98a2b,stroke-width:2px
   class S1,S5 gate
   linkStyle 9,10 stroke:#d9534f,stroke-width:2px
@@ -36,7 +38,7 @@ release you accept.
   (scale, what is out of scope, how parity is proven), until every decision the idea branches
   into is settled.
 - Agent: states the shared understanding and names the next skill: `scope-spec`, `scope-issue`,
-  or none.
+  `craft-it` with a brief when you want no issue, or none.
 - You: confirm or correct the shared understanding, then run or ask for the next step.
 
 ### 0. Idea to spec (once per project)
@@ -110,10 +112,11 @@ issue-sized: it needs a decision from you, contradicts the spec, adds a componen
 check. The agent gives its assessment and offers to file the issue instead of editing. Before
 filing, it settles what reading the code can, grills you on an undecided hard-to-reverse choice,
 asks you any other open question, milestone included, and writes the answers into the issue. An
-issue it finds during other work, such as a craft-it run or a review, it files without asking:
-open questions go in the issue as listed items, and the issue gets `workflow::needs-brainstorm`.
+issue it finds during other work, such as a craft-it run on an issue or a review, it files without
+asking: open questions go in the issue as listed items, and the issue gets
+`workflow::needs-brainstorm`.
 It posts a lab or research result for an open issue there as a comment, without asking. Smaller
-changes it makes inline.
+changes it makes inline, or gated and reviewed when you run `craft-it` with a brief (step 3).
 
 ### 3. Issue to MR (the daily loop)
 
@@ -155,6 +158,11 @@ changes it makes inline.
      defects are filed as issues, never left in the MR text.
   7. Watches the MR pipeline: retries a flake once, pushes up to two folded fixes for a real
      failure, else posts a CI hand-back comment on the MR.
+- A chat brief, no issue: "/dream-team:craft-it retry the upload on a 503". The agent runs the same
+  tiers in any repo, set up or not, on a `<slug>` branch in its own worktree. It asks you to
+  confirm the gate commands before the build, and asks again before it opens the MR. It writes
+  nothing to the tracker: settled questions and adjacent defects are in its report. When the
+  change needs your decision, a new component or a lab check, it stops and offers to file an issue.
 - A `Meta:` issue: "assemble-meta #40". The agent runs `assemble-meta`: it triages the
   Meta issue and every child before any code, asking all open questions in one batch, builds the
   children two at a time, oldest ready child first, each in its own worktree, lands each on one
@@ -228,6 +236,6 @@ Steps 3 and 4 repeat per issue. Bugs found on the way become issues in the right
 | 0 | Approve the spec |
 | 1 | Exit criteria and their numbers |
 | 2 | Is anything missing from the issue list; design and scope choices `triage-issue` asks |
-| 3 | Which issue is next; triage and reviewer-question dialogs, only when a decision is open |
+| 3 | Which issue is next; triage and reviewer-question dialogs, only when a decision is open; for a chat brief, the gate commands and whether to open the MR |
 | 4 | Read the MR, note what you learned, merge |
 | 5 | Gap issues to file; close or move per leftover issue; new milestones; each cut; yes or another version to the release offer |

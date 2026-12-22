@@ -18,7 +18,7 @@ disable-model-invocation: true
 
 Each skill runs alone, in any order, without the tracked flow. A one-off feature in an upstream
 project runs `brainstorm`, `scope-issue` to a local issue file, then `craft-it <n>`, with no
-milestone.
+milestone. A change that needs no issue runs `craft-it <brief>` in any repo.
 
 - **Main flow:** `scope-spec` ([step 0](WORKFLOW.md#0-idea-to-spec-once-per-project)),
   `cut-milestones` ([step 1](WORKFLOW.md#1-spec-to-milestones)), `scope-issue`

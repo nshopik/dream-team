@@ -37,7 +37,8 @@ description: >-
   flat list.
 - A decision with parts (files, steps, checks) → sub-bullets under it.
 - A fact that bears on the decision → one note paragraph of 1-2 sentences after the bullets.
-- End with one line naming the next skill: `scope-spec`, `scope-issue`, or none.
+- End with one line naming the next skill: `scope-spec`, `scope-issue`, `craft-it`, or none.
+- The user wants the change built without an issue → name `craft-it <one-line brief>`.
 - Wait for the user to confirm the shared understanding.
 - The user asks for the issue → call the Skill tool with `scope-issue` before any further question.
 
@@ -52,5 +53,5 @@ description: >-
 
 <note>
 
-Next: `/dream-team:<skill>` | none
+Next: `/dream-team:<skill> [<brief>]` | none
 ```

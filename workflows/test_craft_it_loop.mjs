@@ -101,6 +101,25 @@ for (const [name, changed, lenses] of [
   console.log(`PASS ${name}`)
 }
 
+{
+  const name = 'chat brief args run the loop'
+  const doc = readFileSync(new URL('../skills/craft-it/chat-brief.md', import.meta.url), 'utf8')
+  const brief = JSON.parse(doc.match(/```json\n([\s\S]*?)```/)[1])
+  assert.equal(brief.issue, brief.branch, `${name}: the slug is the issue and the branch`)
+  const { result, labels, prompts } = await run({ extra: brief })
+  assert.equal(result.ok, true, name)
+  assert.equal(result.issue, brief.issue, `${name}: result issue`)
+  assert.equal(result.branch, brief.branch, `${name}: result branch`)
+  assert.deepEqual(labels, [`impl:#${brief.issue}`, ...lensLabels], `${name}: agents`)
+  for (const label of labels) {
+    for (const text of [brief.title, brief.body, brief.notes, `Branch: ${brief.branch} `, `Base: ${brief.base}.`]) {
+      assert.ok(prompts[label].includes(text), `${name}: ${label} gets ${text}`)
+    }
+  }
+  assert.ok(prompts[labels[0]].includes(brief.gateCommands[0]), `${name}: gate commands`)
+  console.log(`PASS ${name}`)
+}
+
 const ARCH = 'dream-team:architect-reviewer'
 const blockFinding = { severity: 'important', description: 'off-by-one in the retry count', file: 'retry.js' }
 const fixup = 'as `fixup! <subject of the commit it repairs>`'

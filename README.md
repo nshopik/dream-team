@@ -47,14 +47,15 @@ These examples use Claude Code syntax. For other hosts, see the
 
 - **New project:** `/dream-team:setup-dream-team`, then `/dream-team:scope-spec`
 - **Existing tracked project:** `/dream-team:craft-it <issue>`
-- **Upstream or untracked one-off:** `/dream-team:brainstorm`
+- **Upstream or untracked one-off:** `/dream-team:craft-it <brief>`, or `/dream-team:brainstorm`
+  when the idea is still vague
 - **Not sure:** `/dream-team:ask-team`
 
 Run `setup-dream-team` in each clone, and again after an upgrade note asks for it. In your own
 project or fork it marks the clone with `git config --local dream-team.own true` and writes
 `docs/CONVENTIONS.md`; in an upstream clone it writes the local tracker rules to
 `.dream-team/TRACKER.md`. In both it asks whether to enable external review. A git repo without
-that key gets the upstream-project rules.
+that key gets the upstream-project rules. `craft-it <brief>` runs without this setup.
 
 ## How it works
 
@@ -77,7 +78,8 @@ walkthrough is in [`WORKFLOW.md`](skills/ask-team/WORKFLOW.md).
   needs-brainstorm issue against the code before it is built, and rewrites it in `scope-issue`
   form.
 - **[craft-it](skills/craft-it/SKILL.md)**: takes one issue, from the tracker or, in an
-  upstream clone, a local issue file, to an open MR/PR via the `craft-it-loop` workflow.
+  upstream clone, a local issue file, to an open MR/PR via the `craft-it-loop` workflow. Also
+  takes a change described in chat, with no issue, in any repo, and asks before it opens the MR/PR.
 - **[assemble-meta](skills/assemble-meta/SKILL.md)**: takes a Meta issue's children to one MR/PR on
   one integration branch via the `assemble-meta-loop` workflow.
 - **[setup-dream-team](skills/setup-dream-team/SKILL.md)**: marks a clone of your own project or

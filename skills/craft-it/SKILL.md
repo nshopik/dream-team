@@ -1,18 +1,22 @@
 ---
 name: craft-it
 description: >-
-  Takes one issue from its number to an open MR/PR: reads it from the tracker, or from a local
-  issue file in a clone not marked own, triages it, runs the craft-it-loop workflow, and opens
-  the MR/PR from the result. Use when the user points at an issue by number and asks to work on,
-  take, pick up, handle, do or close it — e.g. "work on #42", "do GL-88 end to end". Not for
-  vague feature ideas with no issue (use brainstorm), and not for reviewing an existing PR (use
-  qa-review).
-argument-hint: <issue-number>
+  Takes one issue, or a chat brief with no issue, to an open MR/PR: reads the issue from the
+  tracker, or from a local issue file in a clone not marked own, triages it, builds it inline or
+  through the craft-it-loop workflow, reviews it, and opens the MR/PR, asking first on a brief.
+  Use when the user points at an issue by number and asks to work on, take, pick up, handle, do
+  or close it — e.g. "work on #42", "do GL-88 end to end" — or runs /dream-team:craft-it with a
+  described change, or asks to build one gated and reviewed without an issue. Not for vague
+  feature ideas (use brainstorm), and not for reviewing an existing PR (use qa-review).
+argument-hint: <issue-number> | <brief>
 ---
 
 # craft-it
 
-One issue per invocation. If the user names several, do them one at a time.
+One issue or chat brief per invocation. If the user names several, do them one at a time.
+
+- The argument describes a change and names no issue to build, or is empty right after a
+  `brainstorm` → read [chat-brief.md](chat-brief.md) before anything below.
 
 Spell `<scratchpad>` as your scratchpad directory's literal path.
 
