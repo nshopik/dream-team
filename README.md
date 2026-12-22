@@ -113,7 +113,8 @@ walkthrough is in [`WORKFLOW.md`](skills/ask-team/WORKFLOW.md).
 - **[qa-review](skills/qa-review/SKILL.md)**: reviews a branch or audits a repo with parallel
   read-only lenses.
 - **[external-review](skills/external-review/SKILL.md)**: reviews the branch diff against the
-  default branch with Codex or a command you name, and prints that reviewer's findings.
+  default branch with Codex or a command you name, and prints that reviewer's findings. With a
+  reviewer configured, `craft-it` and `assemble-meta` run it once before they open the MR/PR.
 - **[review-bench](skills/review-bench/SKILL.md)**: benchmarks code reviewers against qa-review on
   one pull request and prints a score table.
 - **[web-research](skills/web-research/SKILL.md)**: assesses web source quality and checks
