@@ -35,13 +35,14 @@ description: >-
 ## 2. Warm up the ledger
 
 - Name a qa-review reviewer file `<out>/qa-<effort>.txt` and its prefix `qa-<effort>`, so its run
-  directories read `qa-medium-r1`, `qa-max-r1`.
+  directories read `qa-medium-r1`, `qa-xhigh-r1`.
 - `<model-id>` below is a full model ID, such as `claude-opus-4-8`, never an alias such as `opus`.
 - Write `<out>/qa-medium.txt` as `qa-medium:lenses model=<model-id> /dream-team:qa-review {base}`.
-- Write `<out>/qa-max.txt` as `qa-max:lenses model=<model-id> /dream-team:qa-review {base}`.
+- Write `<out>/qa-xhigh.txt` as `qa-xhigh:lenses model=<model-id> /dream-team:qa-review {base}`.
 - Run
   `N=3 EFFORT=medium <skill-dir>/run.sh <clone> <base-sha> <head-sha> <out>/qa-medium.txt <out>`.
-- Then run `N=2 EFFORT=max <skill-dir>/run.sh <clone> <base-sha> <head-sha> <out>/qa-max.txt <out>`.
+- Then run
+  `N=2 EFFORT=xhigh <skill-dir>/run.sh <clone> <base-sha> <head-sha> <out>/qa-xhigh.txt <out>`.
 - These five runs are the warm-up; no stop rule ends it earlier or later.
 - A warm-up run with `early-exit` and a non-zero `exit=` in `stats.txt` → delete `<out>/<run>` and
   rerun its command before step 3.
@@ -50,7 +51,7 @@ description: >-
 ## 3. Freeze the ledger
 
 - Set `"frozen": true` in `<out>/ledger.json`; leave `version` at 1.
-- Delete `<out>/qa-medium-r{1..3}/marks.txt` and `<out>/qa-max-r{1,2}/marks.txt`.
+- Delete `<out>/qa-medium-r{1..3}/marks.txt` and `<out>/qa-xhigh-r{1,2}/marks.txt`.
 - Rerun the step 2 `qa-medium.txt` command to regrade all five; the warm-up runs stay scored runs.
 - The frozen ledger lacks a `critical` or an `important` row → drop this pull request and go back
   to step 1 with another and a new `<out>`.
@@ -59,6 +60,7 @@ description: >-
 
 - No reviewer named → skip to step 6; the table holds qa-review alone.
 - qa-review at another effort → `<out>/qa-<effort>.txt` per step 2, run with `EFFORT=<effort>`.
+- A reviewer at effort `max` → ask the user before running it, unless they named `max` themselves.
 - A reviewer named later → reuse the same `<out>` and run steps 4 to 6.
 - Write each reviewer as a
   `<PREFIX>[:lenses] model=<model-id> [runner=claude|codex] [effort=<e>] [shown=<name>] <prompt>`

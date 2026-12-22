@@ -13,7 +13,7 @@ All notable changes to this plugin are documented in this file. The format is ba
 
 ### Changed
 
-- `review-bench` runs reviewers at medium effort by default instead of high, and warms up its ledger with three medium and two max qa-review runs.
+- `review-bench` runs reviewers at medium effort by default instead of high, and warms up its ledger with three medium and two xhigh qa-review runs; a run at max effort needs the user's approval.
 - `craft-it` runs issues labelled `documentation` on the light tier instead of a separate doc tier, and on every light-tier change makes one fix pass for 🔴 and 🟡 findings that only the dispatched reviewers that raised one re-check.
 - `craft-it`, on the light and full tiers, and `assemble-meta`, on the whole integration branch, run `external-review low` once when an `External reviewer:` line names a reviewer, settle its 🔴 and 🟡 findings before the MR opens, and report a skipped review with its reason.
 - The start report of `craft-it` and `assemble-meta` names the configured external reviewer, or `none`, under the branch.
