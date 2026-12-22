@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """PreToolUse: inject a rule block the first time a session touches its subject.
-SessionStart: inject the <issue_sized> block.
+SessionStart: inject the <issue_sized> block and the build rules.
+SubagentStart: inject the build rules.
 
-Holds conventions that only matter in the minority of sessions that reach for
-them, so CLAUDE.md does not carry them in every session. Each block is emitted
+The build rules are the body of skills/build-rules/SKILL.md, read on each run.
+RULES holds conventions that only matter in the minority of sessions that reach for
+them, so CLAUDE.md does not carry them in every session. Each RULES block is emitted
 at most once per session — a sentinel file keyed by session id and rule name.
 
 Adding a rule: append `(name, tool_input field, regex, text[, predicate])` to RULES.
@@ -16,6 +18,8 @@ import sys
 
 CODEX = sys.argv[1:] == ['--codex']
 STATE = '/tmp/codex-jit-context' if CODEX else '/tmp/claude-jit-context'
+BUILD_RULES = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                           'skills', 'build-rules', 'SKILL.md')
 GUIDANCE = r'(?:AGENTS|CLAUDE)(?:\.local)?\.md'
 
 
@@ -157,6 +161,16 @@ def fired(session, name):
         return True
 
 
+def build_rules():
+    """The build-rules skill body in a <build_rules> block, or '' if it cannot be read."""
+    try:
+        with open(BUILD_RULES, encoding='utf-8') as f:
+            body = f.read().split('---\n', 2)[2].strip()
+    except (OSError, ValueError, IndexError):
+        return ''
+    return f'<build_rules>\nFollow these whenever you write or change code.\n\n{body}\n</build_rules>'
+
+
 def emit(event, text):
     if CODEX:
         text = text.replace('/dream-team:setup-dream-team', '$dream-team:setup-dream-team')
@@ -168,8 +182,12 @@ def main():
         payload = json.load(sys.stdin)
     except Exception:
         return
-    if payload.get('hook_event_name') == 'SessionStart':
-        emit('SessionStart', ISSUE_SIZED)
+    event = payload.get('hook_event_name')
+    if event in ('SessionStart', 'SubagentStart'):
+        blocks = [ISSUE_SIZED] if event == 'SessionStart' else []
+        text = '\n\n'.join(filter(None, [*blocks, build_rules()]))
+        if text:
+            emit(event, text)
         return
     fields = payload.get('tool_input', {})
     inputs = [fields]

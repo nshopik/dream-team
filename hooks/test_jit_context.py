@@ -1,11 +1,12 @@
-import json, os, subprocess, sys, tempfile, uuid
+import json, os, shutil, subprocess, sys, tempfile, uuid
 
 HOOK = os.path.join(os.path.dirname(os.path.abspath(__file__)), "jit-context.py")
 
 
-def context(tool_input, cwd="/", session=None, *, codex=False, tool_name=None, event="PreToolUse"):
+def context(tool_input, cwd="/", session=None, *, codex=False, tool_name=None, event="PreToolUse",
+            hook=HOOK):
     env = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}
-    p = subprocess.run([sys.executable, HOOK, *(["--codex"] if codex else [])],
+    p = subprocess.run([sys.executable, hook, *(["--codex"] if codex else [])],
                        text=True, capture_output=True, env=env, check=True,
                        input=json.dumps({"session_id": session or uuid.uuid4().hex, "cwd": cwd,
                                          "tool_input": tool_input, "tool_name": tool_name,
@@ -63,4 +64,28 @@ assert "<vcs_workflow>" in context({"command": "git commit -m x"}, mine, codex=T
 for codex in (False, True):
     lab = context({"command": "ssh example"}, codex=codex, tool_name="Bash")
     assert "`lab-runner` skill" in lab and "dream-team:lab-runner" not in lab
+
+SKILL = "skills/build-rules/SKILL.md"
+with open(os.path.join(os.path.dirname(os.path.dirname(HOOK)), SKILL), encoding="utf-8") as f:
+    body = f.read().split("---\n", 2)[2].strip()
+for codex in (False, True):
+    start = context({}, codex=codex, event="SessionStart")
+    sub = context({}, codex=codex, event="SubagentStart")
+    assert body in start and body in sub
+    assert "<issue_sized>" not in sub and "name: build-rules" not in start + sub
+    assert len(start) < 10_000                                 # Claude Code's additionalContext cap
+
+plugin = tempfile.mkdtemp()                                    # a copy whose skill file can change
+os.makedirs(os.path.join(plugin, "hooks"))
+os.makedirs(os.path.join(plugin, os.path.dirname(SKILL)))
+copy = shutil.copy(HOOK, os.path.join(plugin, "hooks"))
+for text, rules in [(None, False), (b"no frontmatter", False), (b"\xff", False),
+                    (b"---\nname: x\n---\n\n- Edited rule.\n", True)]:
+    if text is not None:
+        with open(os.path.join(plugin, SKILL), "wb") as f:
+            f.write(text)
+    start, sub = (context({}, event=e, hook=copy) for e in ("SessionStart", "SubagentStart"))
+    assert "<issue_sized>" in start, text
+    assert ("- Edited rule." in start) == ("- Edited rule." in sub) == rules, text
+    assert bool(sub) == ("<build_rules>" in start) == rules, text
 print("ok")

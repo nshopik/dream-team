@@ -10,6 +10,9 @@ All notable changes to this plugin are documented in this file. The format is ba
 - `craft-it` takes a change described in chat in place of an issue number, in any repo and without `setup-dream-team`: it builds on a `<slug>` branch through the same tiers, confirms the gate commands first, asks before opening the MR/PR, and writes nothing to the tracker.
 - `brainstorm` can name `craft-it` with a brief as the next skill when the user wants the change built without an issue.
 - `external-review` takes an optional first argument `low`, `medium`, `high` or `xhigh`, runs Codex at that reasoning effort or at `medium` by default instead of the effort in `~/.codex/config.toml`, and shows the effort next to the model on its `Reviewer:` line.
+- `jit-context.py` adds the `build-rules` text to every session and every subagent at start, without the skill being invoked.
+- **Upgrade note:** On Codex, open `/hooks` and trust the changed `jit-context.py` hooks, which Codex skips until then.
+- `build-rules` also has a change list every place it must reach and what it could break for users, skip and name unrequested features, pick existing code, the standard library, an installed dependency, one line or new code in that order, keep the error handling of moved code, never cut security, accessibility or data-loss handling, test new non-trivial logic, and mark a shortcut with a `shortcut:` comment.
 
 ### Changed
 

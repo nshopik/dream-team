@@ -99,8 +99,9 @@ walkthrough is in [`WORKFLOW.md`](skills/ask-team/WORKFLOW.md).
   triages its open issues, checks docs against code, and offers a release.
 - **[ship-it](skills/ship-it/SKILL.md)**: releases main, with or without a milestone: version
   bump, CHANGELOG move, then a tag, pushed when the version is the argument, else offered.
-- **[build-rules](skills/build-rules/SKILL.md)**: the build rules a code change follows, loaded
-  before the first edit and by `craft-it-loop`'s implementer and fixers.
+- **[build-rules](skills/build-rules/SKILL.md)**: the build rules a code change follows. On Claude
+  Code and Codex, a hook adds them to every session and subagent; on other hosts, the skill is
+  loaded before the first edit. `craft-it-loop`'s implementer and fixers also load the skill.
 - **[lab-runner](skills/lab-runner/SKILL.md)**: the rules for work on a lab host, loaded by a
   dispatched subagent that returns a compact summary.
 - **[scope-commit](skills/scope-commit/SKILL.md)**: commit messages in
@@ -137,7 +138,8 @@ The reviewer agents review a diff or paths, read-only.
 
 ### Hooks
 
-- `jit-context.py`: injects project conventions the first time a session touches each.
+- `jit-context.py`: injects project conventions the first time a session touches each, the
+  issue-sized rules at session start, and the `build-rules` text at session and subagent start.
 
 ## License
 
