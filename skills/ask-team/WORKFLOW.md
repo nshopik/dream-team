@@ -162,9 +162,10 @@ changes it makes inline, or gated and reviewed when you run `craft-it` with a br
      failure, else posts a CI hand-back comment on the MR.
 - A chat brief, no issue: "/dream-team:craft-it retry the upload on a 503". The agent runs the same
   tiers in any repo, set up or not, on a `<slug>` branch in its own worktree. It asks you to
-  confirm the gate commands before the build, and asks again before it opens the MR. It writes
-  nothing to the tracker: settled questions and adjacent defects are in its report. When the
-  change needs your decision, a new component or a lab check, it stops and offers to file an issue.
+  confirm the gate commands before the build, showing the acceptance criteria it drafted when the
+  brief has none, and asks again before it opens the MR. It writes nothing to the tracker: settled
+  questions and adjacent defects are in its report. When the change needs your decision, a new
+  component or a lab check, it stops and offers to file an issue.
 - A `Meta:` issue: "assemble-meta #40". The agent runs `assemble-meta`: it triages the
   Meta issue and every child before any code, asking all open questions in one batch, builds the
   children two at a time, oldest ready child first, each in its own worktree, lands each on one

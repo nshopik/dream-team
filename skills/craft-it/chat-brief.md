@@ -30,10 +30,13 @@ would have recorded.
 ## Steps 2a to 4: tier, gate commands, run
 
 - Research tier → report the findings and gaps in chat.
-- Research tier → skip the two gate-command lines below.
+- Research tier → skip the gate-command and acceptance-criteria lines below.
+- The brief has no `## Acceptance criteria` section → append one, with one observable check per
+  behaviour the brief asks for.
 - After step 3, before any edit or loop run, read the gate commands per step 4 from the new
   worktree.
 - Ask the user once to confirm them.
+- Show the drafted checks with that question, without asking for approval.
 - Run the confirmed list wherever a step runs `gateCommands`, on the light tier too.
 - Pass the slug as `issue` and `branch`, and the no-issue line below in `notes`:
 
@@ -41,7 +44,7 @@ would have recorded.
 {
   "issue": "retry-backoff",
   "title": "<the change in one line>",
-  "body": "<the brief, verbatim>",
+  "body": "<the brief, verbatim, then the drafted `## Acceptance criteria` section if it had none>",
   "notes": "`retry-backoff` names a chat brief, not an issue: commits cite no issue.",
   "branch": "retry-backoff",
   "base": "<sha from step 3>",
