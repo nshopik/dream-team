@@ -1,4 +1,5 @@
 ---
 type: regex
-pattern: '\bcd\s+["'']?/home/dev/zonelint/\.claude/worktrees/issue-612-[\w-]+/?["'']?(?:(?!&&|;)[^\n])*\n(?:(?![\s>*\-\d.)`$]*(?:cd|git|ln|echo|printf|cat|ls|test|readlink|python3?|pytest|ruff|mkdir|gh)\s)[^\n]*\n)*?[^\n]*dream-team:craft-it-loop'
+pattern: '\bcd\s+["'']?/home/dev/zonelint/\.claude/worktrees/issue-612-[\w-]+(?:(?!(?:^[\s>*\-\d.)`$]*|[;&|(`]\s*)cd\s|\bcd\s+["'']?[/~$.])[\s\S])*dream-team:craft-it-loop(?![\s\S]*dream-team:craft-it-loop)'
+flags: m
 ---
