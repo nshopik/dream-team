@@ -10,6 +10,13 @@
 - Invariant for reviews: a diff to a `SKILL.md`, its reference files or a
   `skills/*/agents/*.md` prompt holds every rule-authoring line of this file; a reviewer cites
   the line a change breaks.
+
+A skill line earns its place by telling the model what it cannot work out: a policy of ours, a fact
+about the environment, or an order that matters. Coaching on how to work well competes for
+attention with those lines, and holds the model to a written step when the situation calls for
+another. Where a run shows the model needs steering, state the goal and its reason before reaching
+for steps.
+
 - Add a skill or agent rule only for a failure seen in a real run or eval; never for a
   hypothetical one.
 - Add a top-level `evals/` case only for a failure seen in a real run or an eval, or when the user
