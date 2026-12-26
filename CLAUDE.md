@@ -1,11 +1,12 @@
 # CLAUDE.md
 
-- Write every skill instruction as an atomic `-` bullet, one condition and one action each, except
-  the judgement case below; a step's body is instructions too.
-- Write an ordered sequence as a numbered list, one action per number.
-- A paragraph may state a goal, its reason, and an instruction that needs judgement to apply.
+Pick the form of a skill instruction by what it asks of the model. Where it needs judgement, write
+one or two sentences giving the goal and its reason, so the model can handle a case the rule did
+not foresee. Everything else is a bullet, a step's body included.
+
 - A condition with its action, a ban, or a mechanical fact (path, command, limit, output format)
-  stays a bullet, even when a paragraph explains it.
+  → one atomic `-` bullet each, even when a paragraph explains it.
+- Write an ordered sequence as a numbered list, one action per number.
 - A paragraph never branches on the run's state (who asked, what a step found).
 - Invariant for reviews: a diff to a `SKILL.md`, its reference files or a
   `skills/*/agents/*.md` prompt holds every rule-authoring line of this file; a reviewer cites
