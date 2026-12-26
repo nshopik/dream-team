@@ -1,8 +1,8 @@
 ---
 name: friction
 description: >-
-  Scans the current session, its subagents and its workflow runs, or with `all` every past
-  craft-it-loop run, for agent friction (skill or tool hunting under ~/.claude, denied or
+  Scans the current session, its subagents and its workflow runs, or with `all` every craft-it-loop
+  run of the last 30 days, for agent friction (skill or tool hunting under ~/.claude, denied or
   erroring tool calls, repeated failing commands, forbidden actions, a skill the prompt names but
   the agent skipped, self-reported friction, token and tool-call outliers) and reports each pattern
   with the deterministic check that would stop it or the prompt line it points to; on the current
@@ -21,7 +21,9 @@ disable-model-invocation: true
   started.
 - `all` → run `python3 <this skill's base directory>/friction.py all`.
 - `all` and the user asks for run times → add `--time`; print its table and stop.
-- `all` scans every workflow run not yet in the cache and appends its hits there.
+- `all` covers the last 30 days: it drops older records from the cache, skips older run
+  directories, then scans every workflow run not yet in the cache and appends its hits there.
+- The user names another period → add `--days <N>`.
 - `all` prints each pattern + role seen in 2 or more runs; one-off hits stay in the cache only.
 - Output is only its `scanned …` line → report no friction.
 - No friction and `all` → stop.
@@ -39,7 +41,7 @@ Pattern names the script prints:
 - `skill-skipped`: an agent whose prompt tells it to load the `build-rules` or `scope-commit`
   skill and whose transcript has no Skill call for it.
 - `self-report`: an entry from the agent's `friction` output field.
-- `tokens-outlier`, `tools-outlier`: over 2x the role's median over earlier runs.
+- `tokens-outlier`, `tools-outlier`: over 2x the role's median over earlier runs in the window.
 
 For each printed pattern:
 
