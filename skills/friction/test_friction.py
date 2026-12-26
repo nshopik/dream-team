@@ -9,6 +9,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from datetime import date, timedelta
 from pathlib import Path
 
 SCRIPT = Path(__file__).with_name("friction.py")
@@ -36,6 +37,10 @@ def age(d):
     aged[0] += 1
     for f in [*d.iterdir(), d]:
         os.utime(f, (aged[0], aged[0]))
+
+
+def day(ago):
+    return (date.today() - timedelta(days=ago)).isoformat()
 
 
 def run_dir(run, label, calls, friction=(), fresh=False, session="sess", prompt=""):
@@ -177,8 +182,8 @@ print("PASS a torn cache tail does not eat the next run")
 
 # A run cached before stats carried minutes is left out of the table.
 with open(cache_path, "a") as f:
-    f.write(json.dumps({"type": "stats", "run": "wf_old", "role": "gate", "agentType": "", "tokens": 1, "tools": 1}) + "\n")
-    f.write(json.dumps({"type": "run", "run": "wf_old", "date": "2026-10-01"}) + "\n")
+    f.write(json.dumps({"type": "stats", "run": "wf_old", "date": day(1), "role": "gate", "agentType": "", "tokens": 1, "tools": 1}) + "\n")
+    f.write(json.dumps({"type": "run", "run": "wf_old", "date": day(1)}) + "\n")
 # Two agents, the second starting ten minutes in: the run spans first start to last end.
 late = run_dir("wf_l-012", "impl:#13", [("make", False)])
 with open(late / "journal.jsonl", "a") as f:
@@ -213,6 +218,71 @@ assert scan("s-603").splitlines() == [
     "  - build-rules",
 ], scan("s-603")
 print("PASS no argument scans one session and reports a skipped build-rules load")
+
+# The retention window: 30 days unless --days says otherwise.
+home = Path(tempfile.mkdtemp())
+cache_path = home / ".claude/dream-team/friction.jsonl"
+cache_path.parent.mkdir(parents=True)
+seeded = []
+for ago, pattern, tokens, runs in ((29, "recent", 1000, "abc"), (31, "stale", 1, "defg"), (60, "older", 1, "hijk")):
+    for run in runs:
+        base = {"run": f"wf_{run}", "date": day(ago)}
+        seeded += [{"type": "stats", **base, "role": "impl", "agentType": "", "tokens": tokens, "tools": tokens, "minutes": 1.0},
+                   {"type": "hit", **base, "pattern": pattern, "role": "impl", "agentType": "", "evidence": pattern},
+                   {"type": "run", **base, "minutes": 1.0}]
+cache_path.write_text("".join(json.dumps(r) + "\n" for r in seeded))
+transcript(home / "top.jsonl", [])
+run_dir("wf_s-020", "impl:#20", [("make", False)] * 3, session="s-796")
+(home / "top.jsonl").rename(home / ".claude/projects/-r/s-796.jsonl")
+gone = run_dir("wf_x-021", "impl:#21", [("make", False)])
+os.utime(gone, (time.time() - 60 * 86400,) * 2)
+
+
+def patterns(out):
+    return {line.split(" | ")[0] for line in out.splitlines() if " | " in line}
+
+
+def cached():
+    return {r["run"] for r in friction.read_jsonl(cache_path)}
+
+
+before = cache_path.read_bytes()
+assert patterns(scan("s-796")) == set(), "stale stats must not set a session's median"
+assert patterns(scan("s-796", "--days", "90")) == {"tokens-outlier", "tools-outlier"}
+for days in ("-1", "1000000000"):
+    bad = subprocess.run([sys.executable, str(SCRIPT), "all", "--days", days], capture_output=True, env={**os.environ, "HOME": str(home)})
+    assert bad.returncode == 2 and cache_path.read_bytes() == before, "session mode and a bad --days leave the cache alone"
+
+out = scan("all", "--days", "90")
+assert out.startswith("scanned 2 new runs") and {"recent", "stale", "older"} <= patterns(out), out
+assert {"wf_h", "wf_x-021"} <= cached()
+out = scan("all")
+assert out.startswith("scanned 0 new runs") and patterns(out) == {"recent"}, out
+assert cached() == {"wf_a", "wf_b", "wf_c", "wf_s-020"}, cached()
+assert "| impl | 4 | 4 |" in scan("all", "--time")
+
+# The first `all` over an unpruned cache: medians skip the stale stats.
+cache_path.write_bytes(before)
+assert patterns(scan("all")) == {"recent"}
+assert not any(r["pattern"].endswith("-outlier") for r in friction.read_jsonl(cache_path) if r["type"] == "hit")
+print("PASS records and runs outside the window are pruned, unscanned and unused")
+
+# A kill before the rewrite completes keeps the old cache.
+cache_path.write_bytes(before)
+friction.HOME, friction.CACHE = home, cache_path
+replace = os.replace
+def killed(*args):
+    raise RuntimeError("killed")
+os.replace = killed
+sys.argv = [str(SCRIPT), "all"]
+try:
+    friction.main()
+    raise AssertionError("the rewrite did not go through os.replace")
+except RuntimeError:
+    pass
+os.replace = replace
+assert cache_path.read_bytes() == before
+print("PASS a kill mid-rewrite keeps the cache")
 
 # A crash on one run keeps the runs scanned before it.
 home = Path(tempfile.mkdtemp())

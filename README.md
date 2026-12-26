@@ -110,7 +110,8 @@ walkthrough is in [`WORKFLOW.md`](skills/ask-team/WORKFLOW.md).
 - **[scope-issue](skills/scope-issue/SKILL.md)**: tracker issues, or local issue files in an
   upstream clone (problem, proposal, acceptance criteria).
 - **[friction](skills/friction/SKILL.md)**: reports agent friction in the current session with
-  retro candidates, or with `all` the friction repeated across past `craft-it-loop` runs.
+  retro candidates, or with `all` the friction repeated across `craft-it-loop` runs of the last 30
+  days.
 - **[qa-review](skills/qa-review/SKILL.md)**: reviews a branch or audits a repo with parallel
   read-only lenses.
 - **[external-review](skills/external-review/SKILL.md)**: reviews the branch diff against the

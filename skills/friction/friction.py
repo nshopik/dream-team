@@ -1,15 +1,18 @@
 #!/usr/bin/env python3
 """With `all`, scans unscanned craft-it-loop workflow runs for agent friction, caches every hit,
-and prints the patterns seen in two or more runs, or with --time each role's wall clock in minutes.
+prunes the cache to the last --days days, and prints the patterns seen in two or more runs, or with
+--time each role's wall clock in minutes.
 With a session id, prints every hit in that session's transcript, its subagents and its workflow runs.
 """
+import argparse
 import json
+import os
 import re
 import statistics
 import sys
 import time
 from collections import defaultdict
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 HOME = Path.home()
@@ -35,6 +38,7 @@ FORBIDDEN = re.compile(
 OUTLIER_FACTOR = 2  # twice the role's median
 OUTLIER_MIN_RUNS = 3  # prior runs of a role before its median means anything
 ACTIVE_SECONDS = 600  # a run with a file this fresh may still be going; journals have no end event
+RETENTION_DAYS = 30
 
 
 def role_of(label):
@@ -50,6 +54,10 @@ def read_jsonl(path):
             except ValueError:  # blank, half-written, or torn mid-character
                 pass
     return records
+
+
+def run_date(mtime):
+    return date.fromtimestamp(mtime).isoformat()
 
 
 def minutes(start, end):
@@ -198,33 +206,43 @@ def scan_session(sid, stats):
 
 
 def main():
-    args = sys.argv[1:]
-    if not args:
-        sys.exit("usage: friction.py all [--time] | friction.py <session id>")
-    cache = read_jsonl(CACHE) if CACHE.exists() else []
+    parser = argparse.ArgumentParser()
+    parser.add_argument("target", metavar="all | <session id>")
+    parser.add_argument("--time", action="store_true", help="with all: print minutes per role")
+    parser.add_argument("--days", type=int, default=RETENTION_DAYS, help="retention window, 0 or more days (default: %(default)s)")
+    args = parser.parse_args()
+    if args.days < 0:
+        parser.error("--days must be 0 or more")
+    try:
+        oldest = (date.today() - timedelta(days=args.days)).isoformat()
+    except OverflowError:
+        parser.error("--days reaches past the earliest date")
+    cache = [r for r in read_jsonl(CACHE) if r["date"] >= oldest] if CACHE.exists() else []
     stats = defaultdict(list)
     for r in cache:
         if r["type"] == "stats":
             stats[r["role"]].append((r["run"], r["tokens"], r["tools"]))
-    if args[0] != "all":
-        return scan_session(args[0], stats)
+    if args.target != "all":
+        return scan_session(args.target, stats)
     seen = {r["run"] for r in cache if r["type"] == "run"}
-    unseen = [p for p in (HOME / ".claude").glob(RUNS) if p.name not in seen and (p / "journal.jsonl").exists()]
+    unseen = [p for p in (HOME / ".claude").glob(RUNS)
+              if p.name not in seen and (p / "journal.jsonl").exists() and run_date(p.stat().st_mtime) >= oldest]
     active = [p for p in unseen if max(f.stat().st_mtime for f in [p, *p.iterdir()]) > time.time() - ACTIVE_SECONDS]
     runs = sorted((p.stat().st_mtime, p) for p in unseen if p not in active)
     new = []
     CACHE.parent.mkdir(parents=True, exist_ok=True)
-    if CACHE.exists() and not CACHE.read_bytes().endswith(b"\n"):  # a killed append's tail
-        with open(CACHE, "a") as f:
-            f.write("\n")
+    pruned = CACHE.with_suffix(f".{os.getpid()}.tmp")  # per process: overlapping scans must not share it
+    with open(pruned, "w") as f:
+        f.writelines(json.dumps(r) + "\n" for r in cache)
+    os.replace(pruned, CACHE)  # atomic: a kill mid-write leaves the old cache whole
     for mtime, run_dir in runs:
-        records = scan_run(run_dir, time.strftime("%Y-%m-%d", time.localtime(mtime)), stats)
+        records = scan_run(run_dir, run_date(mtime), stats)
         with open(CACHE, "a") as f:
             f.writelines(json.dumps(r) + "\n" for r in records)
         new += records
 
     print(f"scanned {len(runs)} new runs; skipped {len(active)} in progress; cache {CACHE}")
-    if "--time" in args:
+    if args.time:
         print_times(cache + new)
         return
     groups = defaultdict(list)
