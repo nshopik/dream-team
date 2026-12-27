@@ -24,8 +24,6 @@ Facts about writing cases, graders and runners are in `MAINTAINING.md`.
 
 ## Headless sessions
 
-- Run up to 10 headless `claude -p` sessions at once, counting each eval run's `JOBS` (3 runs ×
-  `JOBS=3` = 9).
 - In a headless `claude -p` run, pipe the prompt on stdin or put it before `--allowed-tools`; that
   flag is variadic and swallows a trailing prompt ("Input must be provided").
 - A headless `claude -p` craft-it or assemble-meta eval never exits on its own: craft-it
