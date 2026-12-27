@@ -38,6 +38,10 @@ All notable changes to this plugin are documented in this file. The format is ba
 - `jit-context.py` no longer adds the `<project_notes>` block at session start, so agents no longer record each mistake or correction in `CLAUDE.local.md` or `AGENTS.local.md`; existing local notes still load.
 - `milestone-close` no longer proposes promoting `CLAUDE.local.md` or `AGENTS.local.md` lines to the tracked file, and holds the docs MR only for a proposal that cuts an `AGENTS.md` or `CLAUDE.md` line.
 
+### Fixed
+
+- `craft-it` keeps a commit message reworded in a fix round when it was started with more than one word after its name.
+
 ## [26.12.1] - 2026-12-17
 
 ### Added
