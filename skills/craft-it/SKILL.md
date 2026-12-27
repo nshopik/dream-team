@@ -398,7 +398,7 @@ call:
 ```sh
 OLD=$(git rev-parse HEAD) && echo "$OLD" &&
   F=$(git rev-list --reverse <base>..HEAD | head -1) && [ -n "$F" ] &&
-  A=$(git log --format='%H %s' <base>..HEAD | awk '$2 == "amend!" { print $1; exit }') &&
+  A=$(git log --format='%H %s' <base>..HEAD | sed -n '/^[0-9a-f]* amend! /{s/ .*//p;q;}') &&
   { if [ -n "$A" ]; then git log -1 --format=%b "$A"; else git log -1 --format=%B "$F"; fi; } \
     > <scratchpad>/fold-msg &&
   git reset --soft <base> && git commit -F <scratchpad>/fold-msg &&

@@ -14,6 +14,10 @@ FOLD = next(b for b in BLOCKS if '--autosquash' in b)
 FOLD_ONE = next(b for b in BLOCKS if 'reset --soft' in b)
 POLL = next(b for b in BLOCKS if 'merge_requests/<iid>/pipelines' in b)
 
+# Claude Code replaces $0, $1, ... in a loaded skill with the words of its arguments.
+assert not re.search(r'\$\d', SKILL), 'positional $N in SKILL.md'
+print('PASS SKILL.md has no positional $N')
+
 env = {**os.environ, 'GIT_EDITOR': 'false'}
 
 
