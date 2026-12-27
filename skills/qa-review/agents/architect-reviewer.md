@@ -156,3 +156,4 @@ Ownership and invariants:
 - The same state kept in two places that can diverge
 - A key field of a copied or cached object changed while the fields derived from it (hash,
   length, index) are not recomputed
+- An accepted setting or input that a later step cannot handle
