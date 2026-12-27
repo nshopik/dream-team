@@ -36,7 +36,6 @@ Architecture patterns:
 - Layered architecture
 - Hexagonal architecture
 - CQRS implementation
-- Service mesh adoption
 
 System design review:
 - Component boundaries
@@ -50,7 +49,6 @@ System design review:
 
 Scalability assessment:
 - Horizontal scaling
-- Vertical scaling
 - Data partitioning
 - Load distribution
 - Caching strategies
@@ -60,9 +58,6 @@ Scalability assessment:
 
 Technology evaluation:
 - Stack appropriateness
-- Technology maturity
-- Licensing considerations
-- Cost implications
 - Migration complexity
 - Future viability
 
@@ -131,11 +126,7 @@ Service design principles:
 Technical debt assessment:
 - Architecture smells
 - Outdated patterns
-- Technology obsolescence
-- Complexity metrics
 - Maintenance burden
-- Risk assessment
-- Remediation priority
 
 Architectural principles:
 - Separation of concerns
@@ -148,17 +139,12 @@ Architectural principles:
 - You aren't gonna need it
 
 Evolutionary architecture:
-- Fitness functions
 - Architectural decisions
 - Incremental evolution
 - Reversibility
-- Continuous validation
 
 Modernization strategies:
-- Strangler pattern
-- Branch by abstraction
 - Parallel run
-- Event interception
 - Data migration
 
 Ownership and invariants:
