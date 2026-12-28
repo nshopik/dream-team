@@ -15,9 +15,7 @@ WEIGHT = {"critical": 10, "important": 4, "performance": 3, "test": 3, "minor": 
 B = 2000
 
 ledger = json.load(open(sys.argv[1]))
-weight = {}
-for r in ledger["rows"]:
-    weight[r["id"]] = WEIGHT[r["severity"]] * (0.5 if r["plausible"] else 1)
+weight = {r["id"]: WEIGHT[r["severity"]] for r in ledger["rows"]}
 crit = [r["id"] for r in ledger["rows"] if r["severity"] == "critical"]
 
 runs = {}  # run -> {id: best credit across its lenses}

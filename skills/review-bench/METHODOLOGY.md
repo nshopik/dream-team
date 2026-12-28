@@ -23,15 +23,13 @@ identifiers to separate lens reports from helper output.
 
 ```json
 {"version": 1, "frozen": true, "rows": [{"id": "C1", "finding": "…", "location": "src/a.c:412",
-  "severity": "critical", "plausible": false}]}
+  "severity": "critical"}]}
 ```
 
 - `frozen`: true or false; default false (absent).
 - `id`: the severity's letter (C, I, P, T, or N for minor) and the next free number.
 - `severity`: `critical` (crash, use-after-free, deadlock, data loss, build break), `important`
   (risk, race, regression, silent failure), `performance`, `test` (test gap) or `minor`.
-- `plausible`: true when every reviewer who reported the row marked it suspected or unverified,
-  even if the grader later traced it.
 - IDs stay stable across versions.
 
 ## Grading a run
@@ -80,8 +78,7 @@ Candidate (qa-medium-r1.arch, code-review-r1): <claim>.
 ## Scoring
 
 ```
-w_i     = base(severity_i) × (0.5 if plausible_i else 1)
-base    = critical 10, important 4, performance 3, test 3, minor 0.5
+w_i     = critical 10, important 4, performance 3, test 3, minor 0.5
 quality = 100 × Σ_i w_i·c_i / Σ_i w_i        per run, c_i in {1, 0.5, 0}
 ```
 
