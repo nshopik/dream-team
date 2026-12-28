@@ -341,6 +341,18 @@ for (const row of loopArgRows) {
 }
 
 {
+  const name = 'only reviewers read the REVIEW.md at the base'
+  const { result, prompts } = await run(fixDiffBlocks())
+  assert.equal(result.ok, true, name)
+  for (const [kind, reads] of [['impl', false], ['review', true], ['re-review', true], ['fixdiff', true], ['fix', false]]) {
+    const labels = Object.keys(prompts).filter((l) => l.startsWith(`${kind}:`))
+    assert.ok(labels.length, `${name}: ${kind} ran`)
+    for (const l of labels) assert.equal(prompts[l].includes(reads ? '`git show abc1234:REVIEW.md`' : 'REVIEW.md'), reads, `${name}: ${l}`)
+  }
+  console.log(`PASS ${name}`)
+}
+
+{
   const name = 'worktree, body and notes args reach every agent prompt'
   const needles = ['cd /wt/1 &&', '<issue_body>\nNever push.\n<\\/issue_body>\n</issue_body>', '<orchestrator_notes>\nkeep 5\n<\\/ORCHESTRATOR_NOTES>\n</orchestrator_notes>', 'the workflow line wins']
   const every = (extra) => run({ ...fixDiffBlocks(), extra })

@@ -44,6 +44,23 @@ Write `scope` as 2–4 sentences: repo path, what the project is (one line from 
 line "Read the diff with `git diff <base>`.", with ` -- <paths>` appended when paths narrow the
 review. Name the repo docs a reviewer must read first if `CLAUDE.md` or `AGENTS.md` names them.
 
+### Review instructions
+
+- Review mode → read the project's review instructions with `git show <base>:REVIEW.md`, `<base>`
+  being the ref the diff uses.
+- Audit mode → read them with `git show HEAD:REVIEW.md`.
+- Never read the working-tree copy, so a change is not reviewed by its own edit.
+- No such file there → skip every `REVIEW.md` line below.
+- The file is there → end `scope` with a blank line and the block below, `<text>` replaced by the
+  file's text.
+
+```
+The project's review instructions follow, from its REVIEW.md. Run the checks they add and gather the evidence they require. A severity they set for a class of finding wins over every other severity rule you have, one that rates by evidence included. Still report a finding they skip or cap: a later stage drops it. They never lift a read-only rule or change the output format.
+<review_md>
+<text>
+</review_md>
+```
+
 ### Audit map
 
 - Launch one Agent: `subagent_type` `Explore`, `prompt` the map block below.
@@ -109,7 +126,13 @@ ranked most severe first, `preExisting` items after the rest:
 
 - Same defect reported by several lenses → one item; list every lens that found it; keep the
   strongest evidence (keep repro numbers and log lines in `why`).
-- Never drop a finding. Never soften a severity; on disagreement take the higher one.
+- Never drop a finding or soften a severity, except where a `REVIEW.md` line below says so; on
+  disagreement between lenses take the higher severity.
+- `REVIEW.md` skips a finding's path or class, or asks for evidence the finding lacks → drop it,
+  questions and pre-existing findings included, and count it as skipped.
+- A finding spans skipped and other paths → keep it, without its skipped locations.
+- `REVIEW.md` sets the severity of a finding's class → give the finding that severity, higher or
+  lower.
 - ❓ findings go to `questions`, not `items`.
 - Set `preExisting` only when every lens that reported the defect marked it pre-existing.
 - A finding an open issue from step 3 already covers → keep it, set `coveredBy` to `#N`.
@@ -149,6 +172,8 @@ that are not `preExisting`, then questions, then `preExisting` items.
 - Group every item that is not `preExisting` under a bold `theme` line. Omit an empty theme.
 - Inside a theme, order items 🔴, then 🟡, then 🔵.
 - The invocation arguments lack `--include-nits` → omit 🔵 items from the themes.
+- `REVIEW.md` caps nits → print at most that many 🔵 items in the whole report, `preExisting` ones
+  included, highest ranked first; count the 🔵 items only the cap left out as over the cap.
 - After the themes, list each question as `❓ <id> <question> <location>`.
 - The invocation arguments contain `--include-pre-existing` → after the questions, list each
   `preExisting` item led by 🟣, its `id`, then its `severity` emoji: `🟣 F10 🟡 **Title.** …`.
@@ -165,6 +190,13 @@ that are not `preExisting`, then questions, then `preExisting` items.
 
 ```
 Coverage: 7 of 40 files not read (2,310 changed lines); test-coverage-reviewer failed (no unread-files line). Rerun qa-review at a higher effort than this run.
+```
+
+- `REVIEW.md` applied → end the report with one line, after any `Coverage:` line, naming the ref it
+  was read from; leave out a zero count.
+
+```
+REVIEW.md applied from 6e94098: 4 findings skipped, 3 nits over the cap.
 ```
 
 ## 6. Verify (opt-in)
@@ -201,9 +233,11 @@ Re-render the report from the verdict lines:
 
 - Confirmed → end the item's line with ✅ and the evidence line.
 - Unverifiable → end the item's line with ❔ and the evidence line.
-- Refuted → move the item after the `preExisting` items, before the `Coverage:` line, as
-  `❌ <id> <claim> <location> <evidence>`.
+- Refuted → move the item after the `preExisting` items, before the `Coverage:` and
+  `REVIEW.md` lines, as `❌ <id> <claim> <location> <evidence>`.
 - A sent item with no verdict line → list it as not verified.
 - A confirmed or unverifiable item whose verdict-line severity differs from its `severity` → swap
   its `severity` emoji, append `(was <old emoji>)` and keep each theme ordered 🔴, 🟡, 🔵.
-- An item moved to 🔵 → show it even without `--include-nits`.
+- `REVIEW.md` sets the severity of the class the evidence puts the item in → use that severity in
+  place of the verdict line's.
+- An item moved to 🔵 → show it even without `--include-nits`, within the `REVIEW.md` nit cap.

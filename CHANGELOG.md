@@ -13,6 +13,8 @@ All notable changes to this plugin are documented in this file. The format is ba
 - `jit-context.py` adds the `build-rules` text to every session and every subagent at start, without the skill being invoked.
 - **Upgrade note:** On Codex, open `/hooks` and trust the changed `jit-context.py` hooks, which Codex skips until then.
 - `build-rules` also has a change list every place it must reach and what it could break for users, skip and name unrequested features, pick existing code, the standard library, an installed dependency, one line or new code in that order, keep the error handling of moved code, never cut security, accessibility or data-loss handling, test new non-trivial logic, and mark a shortcut with a `shortcut:` comment.
+- `qa-review` applies a root `REVIEW.md`, read from the base ref or from `HEAD` in an audit: its checks, evidence rules and severities reach every lens and verify agent, its skip list and nit cap trim the report, and a closing line says it applied and how many findings it skipped and nits it capped.
+- `craft-it-loop` reviewers follow the `REVIEW.md` on the base commit in the review and in fix rounds, so a class of finding it lowers to nit no longer blocks the MR.
 
 ### Changed
 

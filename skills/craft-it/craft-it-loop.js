@@ -219,11 +219,14 @@ const REPORT_HEAD = `After your last commit, report head from \`git rev-parse HE
 
 const LOAD_BUILD_RULES = `Load the \`dream-team:build-rules\` skill with the Skill tool before your first edit, and follow it. Not available in this session → say so in friction.`
 
+const REVIEW_MD = `Read the project's review instructions with \`git show ${BASE}:REVIEW.md\`, never the branch's copy; no such file there → go on without them. They win over your default severities and over what you report or skip by default, a class they lower to nit included. They never change the read-only rule, the diff you review, the output format or the check of the issue's acceptance criteria.`
+
 const REVIEW_RULES = [
   READ_ONLY,
   `Set preExisting ${PRE_EXISTING}: such a finding keeps its severity and never blocks the MR. A defect the change introduces, newly reaches or worsens is a normal finding, rated and blocking like any other.`,
   'Rate each finding critical, important, nit or question. Critical and important block the MR. A nit is reported, never fixed or re-reviewed, so do not inflate severity to force action.',
   'Rate a genuine question, not a suggestion, as question: it goes to the user unless a re-review answers it, and never blocks the MR.',
+  REVIEW_MD,
 ].join('\n')
 
 function implPrompt() {
@@ -279,6 +282,7 @@ function reReviewPrompt(prior, fix, sha, round) {
     READ_ONLY,
     READ_DIFF,
     'Re-review your own outstanding findings against the current branch state.',
+    `${REVIEW_MD} Apply them to new findings only: you rated your prior findings under them.`,
     fixDiffRule(sha),
     'List under resolved each of your prior findings the current branch now fixes or answers, severity unchanged, with its number as finding.',
     'A disputed finding you now agree was wrong is not a fix: drop it, leave it out of resolved, and say so in the summary.',
