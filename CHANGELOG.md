@@ -20,6 +20,8 @@ All notable changes to this plugin are documented in this file. The format is ba
 
 - `scope-issue` raises the hard cap on an issue from 500 to 600 words.
 - `review-bench` runs reviewers at medium effort by default instead of high, and warms up its ledger with three medium and two xhigh qa-review runs; a run at max effort needs the user's approval.
+- `review-bench` weighs each ledger row by severity alone and no longer reads a row's `plausible` field, which halved the weight.
+- **Upgrade note:** Rescore a `review-bench` ledger that has `plausible` rows before comparing a new run with scores posted earlier.
 - `craft-it` runs issues labelled `documentation` on the light tier instead of a separate doc tier, and on every light-tier change makes one fix pass for 🔴 and 🟡 findings that only the dispatched reviewers that raised one re-check.
 - `craft-it`, on the light and full tiers, and `assemble-meta`, on the whole integration branch, run `external-review low` once when an `External reviewer:` line names a reviewer, settle its 🔴 and 🟡 findings before the MR opens, and report a skipped review with its reason.
 - The start report of `craft-it` and `assemble-meta` names the configured external reviewer, or `none`, under the branch.

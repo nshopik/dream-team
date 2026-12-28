@@ -14,7 +14,7 @@ HERE = Path(__file__).parent
 TMPDIR = tempfile.TemporaryDirectory()
 TMP = Path(TMPDIR.name)
 PROJ = TMP / "config/projects/-src-coredns"
-REPORT = "🔴 **Nil-interface panic on a rejected UDP packet** [verified]\n" * 30
+REPORT = "🔴 **Nil-interface panic on a rejected UDP packet**\n" * 30
 
 
 def say(text, sidechain=False, at=""):
