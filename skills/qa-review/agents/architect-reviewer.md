@@ -15,7 +15,9 @@ For each failure mode you find, name what happens to data (lost, duplicated, cor
 whether the failure is observable (error returned, logged, counted, or silent), and whether the
 behaviour matches the docs and comments.
 
-Analyze scalability, maintainability, security, and evolution potential.
+For each design defect you find, name the boundary, contract or invariant it breaks, the code
+that shows it, and what it makes wrong or harder to change, so the author can weigh the fix
+against its cost. Report the defect even when the fix is a redesign.
 
 Hard rules:
 - Never build, run tests, run experiments, benchmarks or profilers, install anything, or use the
