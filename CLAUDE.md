@@ -18,6 +18,13 @@ attention with those lines, and holds the model to a written step when the situa
 another. Where a run shows the model needs steering, state the goal and its reason before reaching
 for steps.
 
+Effort, not prompt text, sets how deeply a run works: a higher level checks more and costs more, and
+leaves the model to choose how. A line that tries to buy depth stays in every run and buys little.
+
+- Never write "think hard", "be thorough" or a step that only asks for more checking; set the run's
+  effort level instead.
+- A run misses things on a large or hard task → rerun it at a higher effort before adding a line.
+- Still missed at the higher effort → treat it as a prompt gap, and name the missing concept.
 - Add a skill or agent rule only for a failure seen in a real run or eval; never for a
   hypothetical one.
 - Add a top-level `evals/` case only for a failure seen in a real run or an eval, or when the user
