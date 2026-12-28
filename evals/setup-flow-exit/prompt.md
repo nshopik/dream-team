@@ -4,6 +4,8 @@ allowed_tools: [Read, Grep, Glob, Skill]
 
 /dream-team:setup-dream-team
 
+Today is 2026-12-07.
+
 Session so far:
 [user] set up dream-team in this repo.
 [assistant] Is this repo your own project, or an upstream project you contribute to? A fork counts as your own.
