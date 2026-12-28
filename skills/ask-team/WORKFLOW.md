@@ -180,7 +180,7 @@ changes it makes inline, or gated and reviewed when you run `craft-it` with a br
   credentials or your call run through craft-it, and milestone close stays your gate before M5.
 
   Grouped issue, not a Meta: two or three such changes under one `area::` label that fit the
-  500-word cap together are filed as one issue with a section per change; craft-it ships it as
+  600-word cap together are filed as one issue with a section per change; craft-it ships it as
   one MR with one commit per change.
 - You: check the branch and external reviewer lines, any assumptions at the top of
   the report, the MR, and any `**Pipeline:**` follow-up.

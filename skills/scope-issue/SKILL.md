@@ -108,7 +108,7 @@ who knew may be gone.
   milestone, its lines the milestone's issues that can run unattended.
 - A run has 2 or 3 non-`Research:` changes in one milestone, under one `area::` label, that ship
   together, leave no decision open, carry no open `Blocked by` line, no
-  `workflow::needs-brainstorm` or `workflow::blocked` label, need no lab work and fit the 500-word
+  `workflow::needs-brainstorm` or `workflow::blocked` label, need no lab work and fit the 600-word
   cap together → file them as one issue, not a meta issue with children.
 - A grouped issue → give each change its own problem paragraph opening with its bolded defect,
   and its own `### <change>` subsection under `## Proposal` and under `## Acceptance criteria`.
@@ -205,10 +205,10 @@ hard-wrap: the forge renders a hard line break as a break in the text.
 
 ### Length
 
-Include every fact the next run needs to act without guessing; cut the rest. 500 words is the hard
+Include every fact the next run needs to act without guessing; cut the rest. 600 words is the hard
 cap, except the two cases below. A longer issue gets skimmed and the reader misses the action.
 Fenced blocks are evidence or a diagram, not prose, so they don't count toward the cap. Background
 overgrows first; cut it first.
 
-- Still over 500 with every fact one the next run needs, user asked for the issue in chat → before filing, give the word count and ask: split into a meta issue with children, or file over the cap.
-- Still over 500 with every fact one the next run needs, issue found during other work → file it over the cap; name the issue and its word count in the run's report.
+- Still over 600 with every fact one the next run needs, user asked for the issue in chat → before filing, give the word count and ask: split into a meta issue with children, or file over the cap.
+- Still over 600 with every fact one the next run needs, issue found during other work → file it over the cap; name the issue and its word count in the run's report.
