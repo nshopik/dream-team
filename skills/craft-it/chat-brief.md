@@ -4,8 +4,8 @@ A chat brief is a change described in chat, with no issue behind it. It runs cra
 tiers in any repo, with nothing written to a tracker, so the user hears in chat whatever an issue
 would have recorded.
 
-- A line here wins over any craft-it line it conflicts with, in `SKILL.md`, `workflow-result.md` or
-  `subagent-loop.md`.
+- A line here wins over any craft-it line it conflicts with, in `SKILL.md`, `workflow-result.md`,
+  `subagent-loop.md` or `external-fix-review.md`.
 - Read "the issue" and "the proposal" in those files as the brief.
 - Read `issue-<n>-<slug>` and `issue-<n>-*` there as `<slug>`, a short kebab-case name for the
   change.

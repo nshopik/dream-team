@@ -88,7 +88,8 @@ object:
   Meta issue as its issue.
 - `review` is `null` → no child landed: hand the branch back.
 - `review` is not `null` → run craft-it step 5 on it.
-- Run step 5's external review and lab work once each, on the integration branch, never per child.
+- Run step 5's external review, the re-review of its fixes and the lab work once each, on the
+  integration branch, never per child.
 
 ## 6. Open the MR/PR
 

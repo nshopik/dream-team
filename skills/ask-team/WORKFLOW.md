@@ -142,12 +142,14 @@ changes it makes inline, or gated and reviewed when you run `craft-it` with a br
        docs, or a `general-purpose` reviewer checking the project's reference sources otherwise. The
        `documentation` label adds a doc lens that checks each claim against its cited source.
        Blocking findings get one fix pass, re-checked by only the dispatched reviewers that raised
-       one. Full criteria: craft-it step 2a.
+       one, or by all of them when it fixed an external finding. Full criteria: craft-it step 2a.
      - Full: implementer, quality reviewers, bounded fix rounds on the blocking findings; the
        implementer and fixer run `gateCommands` before they commit.
      - Light and full tiers run `external-review low` once when an `External reviewer:` line names
        a reviewer, on the full tier after the loop. Its blocking findings are fixed or the branch
-       is handed back before the MR; the full tier can also drop one as a dispute.
+       is handed back before the MR; the full tier can also drop one as a dispute. The run's own
+       reviewers re-review those fixes before any lab work; what they still block on gets one more
+       fix and re-review, then the branch is handed back.
      - Light and full tiers settle reviewer questions before the MR; only those nothing
        settles reach you, in one dialog.
   4. Lab work (perf gate, tests that need root) through a generic subagent that loads the
@@ -170,8 +172,8 @@ changes it makes inline, or gated and reviewed when you run `craft-it` with a br
   Meta issue and every child before any code, asking all open questions in one batch, builds the
   children two at a time, oldest ready child first, each in its own worktree, lands each on one
   integration branch in finish order, reviews and fixes the whole branch once, the external
-  reviewer included when one is set, and opens one MR with one commit per change. A child whose
-  run fails is dropped with the children it blocks.
+  reviewer and the re-review of its fixes included when one is set, and opens one MR with one
+  commit per change. A child whose run fails is dropped with the children it blocks.
 
   Milestone Meta: two or more non-research issues filed for M4 that can run unattended, and that
   the grouped issue below does not take, go under one `Meta:` issue set to M4. Asking "file M4's
