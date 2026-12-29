@@ -98,7 +98,7 @@ walkthrough is in [`WORKFLOW.md`](skills/ask-team/WORKFLOW.md).
 - **[milestone-close](skills/milestone-close/SKILL.md)**: checks a milestone's exit criterion,
   triages its open issues, checks docs against code, and offers a release.
 - **[ship-it](skills/ship-it/SKILL.md)**: releases main, with or without a milestone: version
-  bump, CHANGELOG move, then a tag, pushed when the version is the argument, else offered.
+  bump, CHANGELOG move, merge on green CI, then a tag.
 - **[build-rules](skills/build-rules/SKILL.md)**: the build rules a code change follows. On Claude
   Code and Codex, a hook adds them to every session and subagent; on other hosts, the skill is
   loaded before the first edit. `craft-it-loop`'s implementer and fixers also load the skill.

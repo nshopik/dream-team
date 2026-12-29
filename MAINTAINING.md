@@ -63,9 +63,10 @@ Planning stays explicit, at issue size, because you review every plan.
   through `ship-it`. A milestone close is the release point for most projects; a pre-1.0 opt-in
   line left the rest closing milestones with no release. A yes or a named version runs `ship-it`
   with it as the argument: the bump joins the docs MR while it is open and the tag is pushed once
-  the MR merges, one reply for version and tag. No reply releases nothing. The close keeps no
-  version rules of its own: its CalVer-after-MVP proposal stopped a SemVer `0.x` close; a scheme
-  change or a major release happens when the user names the version.
+  the MR merges, one reply for version and tag. For an MR that holds only the bump, the approval
+  also covers the merge, which `ship-it` makes once CI passes. No reply releases nothing. The close
+  keeps no version rules of its own: its CalVer-after-MVP proposal stopped a SemVer `0.x` close; a
+  scheme change or a major release happens when the user names the version.
 - `milestone-close` asks only for what leaves the docs MR or changes agent rules; drift fixes,
   ROADMAP status, facts and backed spec notes ride in the docs MR, whose review approves them.
   A numbered approval per page edit asked twice for one decision.
