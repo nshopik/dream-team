@@ -38,6 +38,7 @@ All notable changes to this plugin are documented in this file. The format is ba
 - `external-review` asks the reviewer for one line per finding: a bold plain-words title, the location, one short why and the fix.
 - `friction all` drops cached records older than 30 days and skips run directories older than that, both it and the current-session scan compute outlier medians only from records in that window, and `--days N` sets another window.
 - `test-coverage-reviewer` rates a missing eval case on a skill, prompt or agent diff 🔵 instead of 🟡, unless the diff fixes a failure seen in a real run or its issue asks for an eval, and asks ❓ whether an issue asks for an eval when no issue is in its brief.
+- `ship-it` merges its own bump MR once every CI check passes and pushes the tag without a second question, asks first when main has new commits, and leaves the merge to the user when the bump sits in a `milestone-close` docs MR, the MR has no CI checks, or `CLAUDE.md` or `AGENTS.md` forbids agent merges.
 
 ### Removed
 

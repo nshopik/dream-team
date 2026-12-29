@@ -228,9 +228,12 @@ Steps 3 and 4 repeat per issue. Bugs found on the way become issues in the right
   happens. No reply: no release.
 - Agent: runs `ship-it` with that version. It bumps each version file and renames the CHANGELOG
   `[Unreleased]` section to the new version, where they exist, in one commit: in the docs MR
-  while it is open, else in an MR of its own. It says it waits for the merge, then pushes a tag
-  on the merge commit without asking, unless the project's `CLAUDE.md` forbids tagging. CI
+  while it is open, else in an MR of its own. It merges an MR of its own once every CI check
+  passes, asking first only when main has new commits. After the merge, it pushes a tag on the
+  merge commit without asking, unless the project's `CLAUDE.md` or `AGENTS.md` forbids tagging. CI
   builds the release from the tag.
+- You: merge the MR when the bump sits in the docs MR, the MR has no CI checks, or the project's
+  `CLAUDE.md` or `AGENTS.md` forbids agent merges; the agent says it waits, then tags.
 - Releases between closes, and releases of a project without milestones, are yours to ask for:
   "cut a release" runs `ship-it`.
 
