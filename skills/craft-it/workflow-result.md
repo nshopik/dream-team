@@ -40,6 +40,5 @@
 - **`redEvidence`** — the new test's failing output from before the fix; the test reviewer checked
   it. Empty on a bug-fix issue means nobody saw the test fail.
 - **`doneWhen`** — the architect-reviewer lens's first-review report on each check in the issue's
-  `## Acceptance criteria` section, or on an older issue its `## Done when` section or
-  `Done when …` paragraph. A check it reports as not held, with
-  no `resolved` entry for it → hand the branch back.
+  `## Acceptance criteria` section. A check it reports as not held, with no `resolved` entry for
+  it → hand the branch back.
