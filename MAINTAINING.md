@@ -149,6 +149,8 @@ Planning stays explicit, at issue size, because you review every plan.
 - `craft-it-loop` and `assemble-meta-loop` run no external reviewer (#689): `craft-it`, on its
   light and full tiers, and `assemble-meta` run `external-review low` once from the main session
   when one is configured, after the loop where there is one (#772, #784).
+- The run's own reviewers, not the external one, re-review the external-review fixes, with at most
+  one more fix and re-review before a hand-back (#810).
 - The Codex-host `claude -p` reviewer runs with `--strict-mcp-config --setting-sources project`,
   so a prompt injection in the diff cannot reach the user's MCP servers, hooks or plugins (#673).
 - `craft-it-loop` has no Simplify phase: every writing agent loads `build-rules`, and the pass

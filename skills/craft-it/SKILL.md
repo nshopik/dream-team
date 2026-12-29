@@ -22,9 +22,10 @@ Spell `<scratchpad>` as your scratchpad directory's literal path.
 
 You are the orchestrator. You read, triage, branch and ship. **You do not write the change** — the
 workflow's implementer does. Everything between the issue branch and the MR happens in dispatched
-agents. Your only edits are step 5's settled disputes, external-review fixes and small adjacent
-fixes, which step 6 reruns `gateCommands` on, a light-tier issue's edit with its decision record
-and its fix, and a research note the user asks for (step 2a).
+agents. Your only edits are step 5's settled disputes, external-review fixes, the fix their
+re-review asks for and small adjacent fixes, which step 6 reruns `gateCommands` on, a light-tier
+issue's edit with its decision record and its fixes, and a research note the user asks for (step
+2a).
 
 **Lab work is yours, not the workflow's.** Loop agents, from the workflow or the subagent loop,
 never ssh to a lab host. Anything the issue or the repo's `CLAUDE.md` or `AGENTS.md` needs run on
@@ -161,9 +162,12 @@ Light tier, no workflow:
 9. Fix each 🔴/🟡 finding inline, in one pass.
 10. Run every `gateCommands` entry.
 11. Commit the fix as `fixup! <the edit commit's subject>`.
-12. Re-dispatch only the step-6 reviewers that raised a 🔴/🟡 finding, each with its numbered
-    🔴/🟡 findings, told to read `git diff <edit commit>..HEAD` and list each finding as resolved
-    or standing.
+12. Re-review the fix, by whether step 9 fixed an `external-review` finding:
+    - It did → re-review per [external-fix-review.md](external-fix-review.md), with the edit
+      commit as the head before the fixes, then go to step 14.
+    - It did not → re-dispatch only the step-6 reviewers that raised a 🔴/🟡 finding, each with
+      its numbered 🔴/🟡 findings, told to read `git diff <edit commit>..HEAD` and list each
+      finding as resolved or standing.
 13. A finding still standing or a new 🔴/🟡 → hand the branch back.
 14. A bug fix → rerun the reproduction on the branch head and see it pass.
 15. Run lab work only for that rerun or a measurement the issue asks for, per step 5's lab steps.
@@ -297,9 +301,13 @@ before any step-5 edit, a dispute's fix included:
 - An `External reviewer:` line names a reviewer, read as `external-review` step 1 reads it →
   call the Skill tool with `external-review low` inline, once.
 - A 🔴/🟡 finding you judge wrong → drop it, as a settled dispute.
-- 🔴/🟡 findings left → fix them inline, in one pass, before the lab steps.
-- Fixes made → commit them per step 6, before the lab steps and the docs drift check.
+- 🔴/🟡 findings left → record `git rev-parse HEAD` as the head before the fixes, then fix them
+  inline, in one pass.
 - A 🔴/🟡 finding that pass cannot fix → hand the branch back.
+- Fixes made → commit them per step 6, run every `gateCommands` entry, then re-review them per
+  [external-fix-review.md](external-fix-review.md), all before the lab steps and the docs drift
+  check.
+- No external finding fixed → no re-review.
 - 🔵 findings → take no action.
 - ❓ findings → settle them with the result's questions, below.
 - `external-review` reports the review skipped → carry on without it.
@@ -325,8 +333,9 @@ Docs drift, once the result is `ok`:
 - ❓ findings → settle them with the result's questions, below.
 - The editor's edits are step-5 changes: step 6 commits and gates them.
 
-Questions — `questions`, `preExisting` entries with severity `question`, and the external and docs
-reviewers' ❓ findings — on a result that carries on to step 6, settle each before step 6:
+Questions — `questions`, `preExisting` entries with severity `question`, and the ❓ findings of the
+external review, its re-review and the docs reviewer — on a result that carries on to step 6, settle
+each before step 6:
 
 - The code, the issue, the spec or a project rule settles it → answer it yourself and drop it.
 - Ask the rest per step 2's reading, enumerable and non-enumerable rules, in one batch: one

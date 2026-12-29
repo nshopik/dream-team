@@ -19,6 +19,8 @@
     generic agent.
   - In subagent mode, a reviewer role that ran without either the named agent or its bundled
     prompt.
+- **`reviewers`** — the agent types that reviewed the branch, on an `ok` result only; a `handBack`
+  has them as the keys of `verdicts`. Step 5 re-reviews external-review fixes with them.
 - **`disputes`** — the fixer refused a finding and gave evidence. Check it yourself. The fixer may
   be right; it may also be rationalizing. Apply the fix or accept the dispute.
 - **`resolved`** — blocking findings a fix round fixed and questions a re-review answered, each

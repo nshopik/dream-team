@@ -23,8 +23,9 @@ All notable changes to this plugin are documented in this file. The format is ba
 - `review-bench` runs reviewers at medium effort by default instead of high, and warms up its ledger with three medium and two xhigh qa-review runs; a run at max effort needs the user's approval.
 - `review-bench` weighs each ledger row by severity alone and no longer reads a row's `plausible` field, which halved the weight.
 - **Upgrade note:** Rescore a `review-bench` ledger that has `plausible` rows before comparing a new run with scores posted earlier.
-- `craft-it` runs issues labelled `documentation` on the light tier instead of a separate doc tier, and on every light-tier change makes one fix pass for 🔴 and 🟡 findings that only the dispatched reviewers that raised one re-check.
+- `craft-it` runs issues labelled `documentation` on the light tier instead of a separate doc tier, and on every light-tier change makes one fix pass for 🔴 and 🟡 findings that only the dispatched reviewers that raised one re-check when it fixed no `external-review` finding.
 - `craft-it`, on the light and full tiers, and `assemble-meta`, on the whole integration branch, run `external-review low` once when an `External reviewer:` line names a reviewer, settle its 🔴 and 🟡 findings before the MR opens, and report a skipped review with its reason.
+- `craft-it` and `assemble-meta` have the run's own reviewers re-review the fixes made for `external-review` findings before any lab work or the MR/PR, make one more fix for what they still block on, and hand the branch back when a second re-review still blocks.
 - The start report of `craft-it` and `assemble-meta` names the configured external reviewer, or `none`, under the branch.
 - `setup-dream-team` asks on every run, in own and upstream clones, whether to enable external review, and writes `External reviewer: codex` on a yes or `External reviewer: none` on a no to `CLAUDE.local.md`, or `AGENTS.local.md` on Codex.
 - `craft-it` takes a skill or prompt text change of under about 50 lines in one skill, whose proposal names the exact edit, on the light tier, with one inline edit and one reviewer, instead of the full loop.
