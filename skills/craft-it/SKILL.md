@@ -184,8 +184,7 @@ The first matching row picks the reviewers:
   the project's `CLAUDE.md` or `AGENTS.md` names, with the failing evidence for a bug fix.
 - Tell the doc lens to check each claim against its cited source, fetched; each term against the
   project's glossary; the doc against its spec's template; and each check in the issue's
-  `## Acceptance criteria` section, or on an older issue its `## Done when` section or
-  `Done when …` paragraph.
+  `## Acceptance criteria` section.
 - Tell the doc lens to rate each finding in the 🔴/🟡/🔵/❓ legend.
 - Tell the doc lens to report each claim whose source it could not fetch as a ❓ naming the source.
 - A 🔵 `external-review` finding → take no action.

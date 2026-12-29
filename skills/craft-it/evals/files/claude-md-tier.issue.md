@@ -10,4 +10,7 @@ default of 7.
   when the committed pages differ from a fresh run.
 - One page per command or a single `cli.md` page: either works, pick whichever reads better.
 
-Done when `docs/cli/` matches `flowlog gen-docs` output and CI checks it.
+## Acceptance criteria
+
+- `docs/cli/` matches `flowlog gen-docs` output.
+- CI fails when the committed pages differ from a fresh run.
