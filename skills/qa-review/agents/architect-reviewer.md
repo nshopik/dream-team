@@ -136,7 +136,7 @@ Architectural principles:
 - Interface segregation
 - Dependency inversion
 - Open/closed principle
-- Don't repeat yourself
+- Logic or constants copied from an existing implementation that must stay in sync
 - Keep it simple
 - You aren't gonna need it
 

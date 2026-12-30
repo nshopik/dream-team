@@ -18,6 +18,7 @@ All notable changes to this plugin are documented in this file. The format is ba
 
 ### Changed
 
+- `architect-reviewer` checks for logic or constants copied from an existing implementation that must stay in sync, in place of the general don't-repeat-yourself principle.
 - `craft-it` and `triage-issue` no longer accept an issue written in an older form, such as one ending in `Done when`: in a clone marked own, `craft-it` stops and names `triage-issue`, which rewrites it.
 - `scope-issue` raises the hard cap on an issue from 500 to 600 words.
 - `review-bench` runs reviewers at medium effort by default instead of high, and warms up its ledger with three medium and two xhigh qa-review runs; a run at max effort needs the user's approval.
