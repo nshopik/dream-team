@@ -51,6 +51,7 @@ All notable changes to this plugin are documented in this file. The format is ba
 ### Fixed
 
 - `craft-it` keeps a commit message reworded in a fix round when it was started with more than one word after its name.
+- `craft-it` and `triage-issue` count an issue with a collapsed `Original report` block as untriaged when the rest of its body is not in `scope-issue` form.
 
 ## [26.12.1] - 2026-12-17
 

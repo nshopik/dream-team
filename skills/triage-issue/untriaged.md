@@ -1,10 +1,10 @@
 # Untriaged
 
-An open issue is untriaged when its body has no collapsed `Original report` block and either
-holds:
+An open issue is untriaged when either holds:
 
-- Its body is not in the shape `scope-issue` gives its kind.
-- Its author is outside the project.
+- Its body, leaving out any collapsed `Original report` block, is not in the shape `scope-issue`
+  gives its kind.
+- Its author is outside the project and its body has no collapsed `Original report` block.
 
 Outside the project, by forge permission:
 
