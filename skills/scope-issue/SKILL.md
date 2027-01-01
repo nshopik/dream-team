@@ -45,6 +45,7 @@ who knew may be gone.
 - Proposal: the next step, under `## Proposal`. Always present, except a meta issue.
 - Proposal is concrete: a list of actions, a person to engage, or a research issue's questions.
 - `## Acceptance criteria` follows `## Proposal`: one plain `-` bullet per observable check. No `- [ ]` boxes. Not in a meta issue.
+- Issue goes on the forge tracker of a project that is not the user's → head the checks `## Expected behaviour` instead of `## Acceptance criteria`.
 - Never end at the problem.
 - Meta issue: a paragraph on the work it tracks, then the checklist. No bolded defect, no `## Proposal`.
 - One kind label: `bug`, `feature`, `maintenance`, `performance`, `research` or `meta`.

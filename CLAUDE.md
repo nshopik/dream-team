@@ -67,6 +67,9 @@ leaves the model to choose how. A line that tries to buy depth stays in every ru
 - A new skill, step or workflow that takes over a behaviour → grep the other skills,
   `WORKFLOW.md` and `README.md` for that behaviour, and update or cut each line that still
   describes it.
+- A change to the issue form (a heading, section or label) → every skill, script and eval prompt
+  uses only the new form, with no fallback for the old one.
+- An open issue in an old form → `triage-issue` rewrites it; no skill reads the old form.
 - Keep research findings mined from local session data (workflow journals, run counts) out of the
   repo and its issues; report them in chat only, even when craft-it's research tier says to
   post a findings comment.
