@@ -19,6 +19,7 @@ All notable changes to this plugin are documented in this file. The format is ba
 ### Changed
 
 - `architect-reviewer` checks for logic or constants copied from an existing implementation that must stay in sync, in place of the general don't-repeat-yourself principle.
+- `craft-it-loop` runs its implementer and fixer on Sonnet instead of Opus; the reviewers stay on Opus.
 - `craft-it` and `triage-issue` no longer accept an issue written in an older form, such as one ending in `Done when`: in a clone marked own, `craft-it` stops and names `triage-issue`, which rewrites it.
 - `scope-issue` heads the checks of an issue for another project's tracker `## Expected behaviour` instead of `## Acceptance criteria`.
 - `scope-issue` raises the hard cap on an issue from 500 to 600 words.
