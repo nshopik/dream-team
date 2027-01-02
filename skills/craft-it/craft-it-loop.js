@@ -148,11 +148,11 @@ const isDocsOnly = (files) => files.length > 0 &&
   files.every((f) => /\.(md|markdown|txt)$/i.test(f) && !/(^|\/)SKILL\.md$|(^|\/)agents\/[^/]+\.md$/.test(f))
 
 // A catalog agent carries its own `model:` in its frontmatter, which wins over
-// the session's unless the call overrides it — so every verdict and every stage
-// that writes code pins Opus, or a fix round would silently run weaker than the
-// implementation it is repairing.
+// the session's unless the call overrides it — so every verdict pins Opus. The
+// implementer and fixer share one pin, or a fix round would silently run weaker
+// than the implementation it is repairing.
 const reviewerRoster = (agentType) => ({ agentType, model: 'opus' })
-const IMPLEMENTER = { model: 'opus' }
+const IMPLEMENTER = { model: 'sonnet' }
 
 const MISSING_TYPES = new Set()
 const degrade = ({ agentType, ...o }) => o
